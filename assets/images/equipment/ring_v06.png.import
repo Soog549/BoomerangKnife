@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/ring_v06.png-4c9b6d031dd3e49990df08a7d950c32d
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.55
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

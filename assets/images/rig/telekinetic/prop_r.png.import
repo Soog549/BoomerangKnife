@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/prop_r.png-393de72feb0f8e71b0b5c86a4b6ad0b4.c
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.55
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

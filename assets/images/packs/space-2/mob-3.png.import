@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/mob-3.png-921623053f9ff5db61db6573957f34b5.ct
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.55
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

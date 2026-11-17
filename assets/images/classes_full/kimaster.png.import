@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/kimaster.png-4943a1b9f3b49ede9bd4fb318e1de5cc
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.55
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

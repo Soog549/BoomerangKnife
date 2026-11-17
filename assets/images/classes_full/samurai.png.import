@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/samurai.png-2df91c4e0f48e14f224aa4ee86d09250.
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.55
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

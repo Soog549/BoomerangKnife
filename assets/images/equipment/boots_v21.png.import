@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/boots_v21.png-c5b057e65b142706cb81d987fd4187d
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.55
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

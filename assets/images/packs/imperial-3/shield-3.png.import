@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/shield-3.png-a773d7e5611a8ae0a990c45eba42abd2
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.55
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
