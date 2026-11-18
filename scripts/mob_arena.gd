@@ -599,6 +599,8 @@ func _process(dt: float) -> void:
 			shop_btn_over.visible = over
 		if is_instance_valid(revive_btn):
 			revive_btn.visible = over
+			if over:
+				revive_btn.text = ("Возродиться (токен)" if GameState.revive_tokens > 0 else "Возродиться (20 кристаллов)")
 	if over:
 		queue_redraw()
 		return

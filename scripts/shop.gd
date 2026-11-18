@@ -42,7 +42,7 @@ func _ready() -> void:
 	add_child(title)
 
 	var wallet := Label.new()
-	wallet.text = "МОНЕТЫ %d  ·  КРИСТАЛЛЫ %d  ·  ОСКОЛКИ %d" % [GameState.coins, GameState.crystals, GameState.shards]
+	wallet.text = "МОНЕТЫ %d · КРИСТАЛЛЫ %d · ОСКОЛКИ %d · ТОКЕНЫ %d" % [GameState.coins, GameState.crystals, GameState.shards, GameState.revive_tokens]
 	wallet.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	wallet.position = Vector2(0, 54)
 	wallet.size = Vector2(_vp.x, 24)
@@ -260,9 +260,11 @@ func _build() -> void:
 			else:
 				var _it := Economy.find_equipment(_eid)
 				var _nm := str(_it.get("name", _eid))
+				var _q := str(_it.get("quality_name", ""))
+				var _maxed := _lvl >= 10
 				var _lvl := GameState.item_level(_eid)
 				var _uc := GameState.upgrade_cost(_eid)
-				_card("Заточка: " + _nm, "Уровень %d → %d" % [_lvl, _lvl + 1], "%d монет" % _uc, "УЛУЧШИТЬ", false, 0, "equip:" + _eid)
+				_card("Заточка: " + _nm, "%s · ур.%d/%d" % [_q, _lvl, 10], "МАКС" if _maxed else "%d монет" % _uc, "МАКС" if _maxed else "УЛУЧШИТЬ", _maxed, 0, "equip:" + _eid)
 
 
 func _buy(title: String, cost: int, cur: String) -> void:
@@ -289,6 +291,10 @@ func _buy(title: String, cost: int, cur: String) -> void:
 		return
 	if cur.begins_with("equip:"):
 		var _eid2 := cur.substr(6)
+		if GameState.item_level(_eid2) >= 10:
+			Toast.show("Максимальный уровень")
+			_build()
+			return
 		if GameState.upgrade_item(_eid2):
 			Toast.show("Улучшено: " + title)
 		else:
