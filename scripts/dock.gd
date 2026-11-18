@@ -216,10 +216,10 @@ func _apply_mode(path: String) -> void:
 	if path.find("chapter_intro") >= 0 or path.find("chapter_outro") >= 0 or path.find("cutscene") >= 0 or path.find("tv_cutscene") >= 0 or path.find("comic_reader") >= 0 or path.find("campaign") >= 0 or path.find("mission") >= 0:
 		_set_expanded(false)
 		return
-	if path.find("main_menu") >= 0:
-		visible = false
+	if not _is_battle:
+		if layer: layer.visible = false
 		return
-	visible = true
+	if layer: layer.visible = true
 	_set_expanded(not _is_menu)
 
 
@@ -241,9 +241,9 @@ func _set_expanded(v: bool) -> void:
 		if _is_menu:
 			_mini.visible = true
 			if _is_battle:
-				_mini.position = Vector2(UIKit.W * 0.5 - 59.0, UIKit.H - 196.0)
-				_mini.size = Vector2(118, BAR_H - 4)
-				_mini.text = "▼ HUD" if v else "◆ HUD"
+				_mini.position = Vector2(UIKit.W - 250.0, 12.0)
+				_mini.size = Vector2(110, 36)
+				_mini.text = "HUD"
 			elif v:
 				_mini.text = "▼ СКРЫТЬ"
 				_mini.position = Vector2(UIKit.W - 176, y - BAR_H - 6)

@@ -102,8 +102,8 @@ func _ready() -> void:
 func _normalize_layout() -> void:
 	var center := get_node_or_null("Center")
 	if center is Control:
-		(center as Control).position = Vector2(UIKit.M, 36)
-		(center as Control).size = Vector2(UIKit.W - UIKit.M * 2.0, UIKit.H - 72.0 - 64.0)
+		(center as Control).position = Vector2((UIKit.W - 720.0) * 0.5, 36)
+		(center as Control).size = Vector2(720.0, UIKit.H - 72.0 - 64.0)
 	var vb := get_node_or_null("Center/VBox")
 	if vb is Control:
 		(vb as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -294,9 +294,15 @@ func _add_footer() -> void:
 	var vb := get_node_or_null("Center/VBox")
 	if vb == null:
 		return
+	var sup := Button.new()
+	sup.text = tr("ПОДДЕРЖКА")
+	sup.custom_minimum_size = Vector2(0, 48)
+	sup.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/support.tscn"))
+	vb.add_child(sup)
 	var diag := Button.new()
 	diag.text = tr("ДИАГНОСТИКА")
 	diag.custom_minimum_size = Vector2(0, 48)
+	diag.visible = false
 	diag.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/diagnostics.tscn"))
 	vb.add_child(diag)
 	var ver := Label.new()
@@ -457,8 +463,8 @@ func _wrap_in_scroll() -> void:
 	var sc := ScrollContainer.new()
 	sc.name = "Scroll"
 	sc.set_anchors_preset(Control.PRESET_FULL_RECT)
-	sc.offset_left = 24.0
-	sc.offset_right = -24.0
+	sc.offset_left = (UIKit.W - 720.0) * 0.5
+	sc.offset_right = -(UIKit.W - 720.0) * 0.5
 	sc.offset_top = 96.0
 	sc.offset_bottom = -100.0
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -551,6 +557,8 @@ func _bring_back_to_front() -> void:
 		return
 	back.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	back.position = Vector2(36.0, vp.y - 96.0)
+	_dock_back = back
+	_dock_back_y = back.position.y
 	back.size = Vector2(200.0, 52.0)
 	back.z_index = 50
 	back.move_to_front()
@@ -744,7 +752,7 @@ func _toggle_theme(_d: int) -> void:
 	get_tree().reload_current_scene()
 
 func _apply_style_bg() -> void:
-	var p := "res://assets/images/packs/%s/bg.jpg" % GameState.style_pack
+	var p := GameState.pack_asset("bg.jpg")
 	if not ResourceLoader.exists(p):
 		return
 	var tr := TextureRect.new()
@@ -772,3 +780,11 @@ func _toggle_postfx(_d: int) -> void:
 		get_node("/root/PostFX").call("_apply")
 	AudioManager.play("click")
 	_rebuild_settings()
+
+var _dock_back: Button = null
+var _dock_back_y := 0.0
+
+
+func set_dock_inset(px: float) -> void:
+	if _dock_back != null and is_instance_valid(_dock_back):
+		_dock_back.position.y = _dock_back_y - px

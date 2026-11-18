@@ -3,13 +3,14 @@ extends Node2D
 ## радиус зависит от сложности; тап = бросок ножа (авто-прицел); WASD/стрелки + Пробел на ПК.
 ## ДиП-Флеш-17, 2026-10-21. Портрет 720x1280.
 
-const W := 720.0
-const H := 1280.0
+const W := 1280.0
+const H := 720.0
 const AREA_TOP := 140.0
 const AREA_BOTTOM := 1230.0
 const MOVE_SPEED := 460.0
 const DEAD := 0.13
 const TAP_MAX := 26.0
+var mob_defs: Dictionary = {}
 
 const MOB_TYPES := {
 	"runner":  {"hp": 20.0, "speed": 55.0, "cd": 1.4, "proj": "needle",  "col": Color(0.88, 0.30, 0.40), "r": 44.0},
@@ -32,6 +33,7 @@ const LOOT := [
 ]
 
 var hp := 100.0
+var _skill_cd := 0.0
 var max_hp := 100.0
 var shield := 50.0
 var max_shield := 50.0
@@ -44,7 +46,12 @@ var spawn_t := 0.0
 var wave_quota := 0
 var wave_killed := 0
 var wave_gap := 0.0
+var campaign_limit := 0
+var kills_total := 0
+var _won := false
 var over := false
+var _outro_shown := false
+var _low_hp_fired := false
 var t_anim := 0.0
 var flash := 0.0
 var shake := 0.0
@@ -68,6 +75,7 @@ var shop_layer: CanvasLayer
 var shop_panel: Control
 var shop_info: Label
 var replay_btn: Button
+var skill_btn: Button
 var shop_btn_over: Button
 var revive_btn: Button
 var toast_t := 0.0
@@ -110,6 +118,7 @@ var _mode_key := ""
 var _rig_state := "idle"
 var _rig_t := 0.0
 var avatar_tex: Texture2D = null
+var hero_tex: Texture2D = null
 var rig_head: Texture2D = null
 var rig_torso: Texture2D = null
 var rig_leg_l: Texture2D = null
@@ -121,7 +130,9 @@ var rig_prop_l: Texture2D = null
 var stick_r := 62.0
 
 func _ready() -> void:
+	GameState.reload_content()
 	_hud_font = UIKit.main_font()
+	mob_defs = _load_mobs()
 	if _hud_font == null:
 		_hud_font = ThemeDB.fallback_font
 	var dcfg: Dictionary = GameState.duel_config
@@ -159,11 +170,27 @@ func _ready() -> void:
 				arr.append(load(mp))
 		if not arr.is_empty():
 			mob_tex[kind] = arr
+	# канон-босс арены (по расе главы; дефолт — Кербер Разлома)
+	var _race := "navi"
+	var _idx := GameState.campaign_active
+	if _idx >= 0 and _idx < GameState.CAMPAIGN.size():
+		var _cn := int(GameState.CAMPAIGN[_idx].get("chapter", 1))
+		var _gl := FileAccess.open("res://assets/data/game-levels.json", FileAccess.READ)
+		if _gl:
+			var _gd = JSON.parse_string(_gl.get_as_text())
+			if _gd is Dictionary:
+				for _lv in _gd.get("levels", []):
+					if int(_lv.get("chapter", 0)) == _cn:
+						_race = str(_lv.get("people", _race))
+						break
+	var _bpk := GameState.pack_asset("boss-front.png")
+	if ResourceLoader.exists(_bpk):
+		mob_tex["boss"] = [load(_bpk)]
 	for pk in ["needle", "shuriken", "stone"]:
 		var pp := "res://assets/images/arena/proj-%s.png" % pk
 		if ResourceLoader.exists(pp):
 			proj_tex[pk] = load(pp)
-	var pbg := "res://assets/images/packs/%s/bg.jpg" % GameState.style_pack
+	var pbg := GameState.mode_bg()
 	if ResourceLoader.exists(pbg):
 		arena_bg = load(pbg)
 	elif ResourceLoader.exists("res://assets/images/arena/arena-bg.png"):
@@ -196,6 +223,9 @@ func _ready() -> void:
 		ap = "res://assets/images/avatars/avatar_%d.png" % GameState.avatar
 	if ResourceLoader.exists(ap):
 		avatar_tex = load(ap)
+	var _hp := GameState.pack_asset("hero-front.png")
+	if ResourceLoader.exists(_hp):
+		hero_tex = load(_hp)
 	var rp := "res://assets/images/rig/%s/" % CF[ci]
 	if ResourceLoader.exists(rp + "head.png"):
 		rig_head = load(rp + "head.png")
@@ -214,6 +244,8 @@ func _ready() -> void:
 	PauseUI.normalize(_pm)
 	_build_action_buttons()
 	_build_shop()
+	shop_panel.visible = false
+	_start_round()
 	_ground_mode = GameState.frontier_mode
 	if _ground_mode:
 		GameState.difficulty = "hard"
@@ -227,6 +259,9 @@ func _ready() -> void:
 		GameState.survival_arena = false
 		_ground_mode = true
 	_mode_key = "frontier" if GameState.frontier_mode else ("rush" if _rush_mode else ("survival" if _survival_arena else "arena"))
+	if GameState.campaign_active >= 0 and GameState.campaign_active < GameState.CAMPAIGN.size():
+		var prof: Dictionary = GameState.campaign_level()
+		campaign_limit = int(prof.get("waves", GameState.CAMPAIGN[GameState.campaign_active].get("waves", 5)))
 	if not GameState.tip_shown(_mode_key):
 		GameState.mark_tip(_mode_key)
 		var tips := {
@@ -254,6 +289,12 @@ func _ready() -> void:
 	replay_btn.visible = false
 	replay_btn.pressed.connect(_restart)
 	add_child(replay_btn)
+	skill_btn = Button.new()
+	skill_btn.text = tr("УМЕНИЕ")
+	skill_btn.position = Vector2(W - 300.0, H - 284.0)
+	skill_btn.size = Vector2(184, 60)
+	skill_btn.pressed.connect(_do_skill)
+	add_child(skill_btn)
 
 	shop_btn_over = Button.new()
 	shop_btn_over.text = tr("МАГАЗИН")
@@ -266,7 +307,7 @@ func _ready() -> void:
 	add_child(shop_btn_over)
 
 	revive_btn = Button.new()
-	revive_btn.text = tr("ВТОРОЙ ШАНС · 20 💎")
+	revive_btn.text = tr("ВТОРОЙ ШАНС · 20 ◆")
 	revive_btn.position = Vector2(W * 0.5 + 50.0, H * 0.38 + 228.0)
 	revive_btn.size = Vector2(200, 52)
 	revive_btn.visible = false
@@ -287,18 +328,18 @@ func _ready() -> void:
 func _spawn_mob() -> void:
 	mob_seq += 1
 	if _practice_kind != "":
-		var pt: Dictionary = MOB_TYPES[_practice_kind]
+		var pt: Dictionary = mob_defs[_practice_kind]
 		var ph: float = float(pt["hp"]) + float(wave) * 4.0
 		mobs.append({
-			"kind": _practice_kind, "x": randf_range(90.0, W - 90.0), "y": -40.0,
+			"kind": _practice_kind, "x": randf_range(90.0, W - 90.0), "y": -20.0,
 			"hp": ph * wave_hp_factor(), "max": ph * wave_hp_factor(), "cd": (float(pt["cd"]) + 0.8) * _diff_cd_mult(), "t": 0.0, "r": float(pt["r"]),
 			"col": pt["col"], "speed": float(pt["speed"]) * 0.7 * (1.0 + 0.03 * float(wave)) * (0.9 if GameState.companion_id == 3 else 1.0), "proj": str(pt["proj"]), "var": randi() % 2, "id": mob_seq,
 		})
 		return
 	if wave % 3 == 0 and not _boss_alive():
-		var bt: Dictionary = MOB_TYPES["boss"]
+		var bt: Dictionary = mob_defs["boss"]
 		mobs.append({
-			"kind": "boss", "x": W * 0.5, "y": -70.0,
+			"kind": "boss", "x": W * 0.5, "y": -36.0,
 			"hp": float(bt["hp"]) + float(wave) * 18.0, "max": float(bt["hp"]) + float(wave) * 18.0,
 			"cd": float(bt["cd"]) * _diff_cd_mult(), "t": 0.0, "r": float(bt["r"]),
 			"col": bt["col"], "speed": float(bt["speed"]), "proj": str(bt["proj"]), "var": randi() % 2, "id": mob_seq,
@@ -318,19 +359,30 @@ func _spawn_mob() -> void:
 	var k: String = str(kinds[randi() % kinds.size()])
 	if _rush_mode:
 		k = "boss"
-	var t: Dictionary = MOB_TYPES[k]
+	var t: Dictionary = mob_defs[k]
 	var diff := 1.0
 	if GameState.difficulty == "easy":
 		diff = 0.8
 	elif GameState.difficulty == "hard":
 		diff = 1.3
 	var base_hp: float = (float(t["hp"]) + float(wave) * 6.0) * diff
-	mobs.append({
-		"kind": k, "x": randf_range(90.0, W - 90.0), "y": -40.0,
+	var mob := {
+		"kind": k, "x": randf_range(90.0, W - 90.0), "y": -20.0,
 		"hp": base_hp, "max": base_hp,
 		"cd": float(t["cd"]) * _diff_cd_mult(), "t": 0.0, "r": float(t["r"]),
 		"col": t["col"], "speed": float(t["speed"]), "proj": str(t["proj"]), "var": randi() % 2, "id": mob_seq,
-	})
+	}
+	_roll_elite(mob)
+	mobs.append(mob)
+
+func _roll_elite(m: Dictionary) -> void:
+	if wave < 2 or str(m.get("kind", "")) == "boss" or randf() > 0.12:
+		return
+	m["elite"] = true
+	m["hp"] = float(m["hp"]) * 2.0
+	m["max"] = float(m["max"]) * 2.0
+	m["r"] = float(m["r"]) * 1.3
+	m["speed"] = float(m["speed"]) * 0.9
 
 func _boss_alive() -> bool:
 	for m in mobs:
@@ -349,9 +401,12 @@ func _input(e: InputEvent) -> void:
 		if e is InputEventMouseButton and (e as InputEventMouseButton).pressed:
 			GameState.arena_tutorial_done = true
 			GameState.save_settings()
-			shop_panel.visible = true
+			shop_panel.visible = false
 			return
 	if not started:
+		return
+	if e is InputEventKey and e.pressed and e.keycode == KEY_T:
+		_do_skill()
 		return
 	if OS.has_feature("mobile") or DisplayServer.is_touchscreen_available():
 		if e is InputEventScreenTouch:
@@ -440,9 +495,63 @@ func _restart() -> void:
 	drops.clear()
 	over = false
 	started = false
-	shop_panel.visible = true
-	_refresh_shop()
+	_start_round()
 	_spawn_mob()
+
+func _do_skill() -> void:
+	if _skill_cd > 0.0 or not started:
+		return
+	_skill_cd = 15.0
+	if str(GameState.profession) == "Работник":
+		coins += 50
+	else:
+		hp = min(max_hp, hp + 35.0)
+		shield = min(max_shield, shield + 15.0)
+	Toast.show("НАВЫК: " + str(GameState.profession))
+
+
+func _load_mobs() -> Dictionary:
+	var d: Dictionary = MOB_TYPES.duplicate(true)
+	var cat: Dictionary = GameState.catalog()
+	var ms = cat.get("mobs", []) if cat is Dictionary else []
+	if ms is Array:
+		for m in ms:
+			if not (m is Dictionary):
+				continue
+			var id := str(m.get("id", ""))
+			if id == "":
+				continue
+			var c: Array = m.get("color", [1.0, 1.0, 1.0])
+			d[id] = {
+				"hp": float(m.get("hp", 20.0)),
+				"speed": float(m.get("speed", 40.0)),
+				"cd": float(m.get("cd", 2.0)),
+				"proj": str(m.get("proj", "needle")),
+				"col": Color(float(c[0]), float(c[1]), float(c[2])),
+				"r": float(m.get("r", 40.0)),
+			}
+	return d
+
+
+func _apply_rules(event: String, ctx: Dictionary) -> void:
+	var acts: Array = GameState.eval_rules(event, ctx)
+	for a in acts:
+		var op := str(a.get("op", ""))
+		var v := float(a.get("value", 0))
+		match op:
+			"coins":
+				coins += int(v)
+			"score":
+				score += int(v)
+			"toast":
+				toast_text = str(a.get("text", ""))
+				toast_col = Color(1.0, 0.85, 0.3)
+				toast_t = 2.5
+			"heal":
+				hp = min(max_hp, hp + v)
+			"shield":
+				shield = min(max_shield, shield + v)
+
 
 func _throw_at(target: Vector2) -> void:
 	if paused or over:
@@ -471,6 +580,11 @@ func _throw_auto() -> void:
 		knives.append({"x": px, "y": py - 30.0, "sx": px, "sy": py - 30.0, "vx": 0.0, "vy": -950.0, "straight": true})
 
 func _process(dt: float) -> void:
+	if _won:
+		return
+	_skill_cd = maxf(0.0, _skill_cd - dt)
+	if skill_btn != null:
+		skill_btn.text = ("УМЕНИЕ" if _skill_cd <= 0.0 else "%.0fс" % _skill_cd)
 	_anim_t += dt
 	_comp_t += dt
 	_companion_tick()
@@ -568,9 +682,13 @@ func _process(dt: float) -> void:
 		AudioManager.play("level")
 	spawn_t += dt
 	if wave_quota <= 0:
+		_apply_rules("wave_clear", {"wave": wave})
+		_low_hp_fired = false
 		wave += 1
-		if wave >= 5:
-			GameState.campaign_win()
+		_apply_rules("wave_start", {"wave": wave})
+		if campaign_limit > 0 and wave > campaign_limit:
+			_victory()
+			return
 		wave_quota = 1 if _rush_mode else mini(3 + wave, 12)
 		wave_killed = 0
 		banner_n = wave
@@ -696,9 +814,14 @@ func _process(dt: float) -> void:
 					rings.append({"x": m["x"], "y": m["y"], "t": 0.3, "rad": float(m["r"])})
 					if float(m["hp"]) <= 0.0:
 						score += 10 + wave
+						if bool(m.get("elite", false)):
+							score += 25 + wave
+							GameState.add_coins(15)
 						combo += 1
+						_apply_rules("kill", {"wave": wave, "combo": combo})
 						combo_t = 2.0
 						mobs.erase(m)
+						kills_total += 1
 						break
 			kn["hit"] = hits_b
 			if bd < 30.0:
@@ -759,7 +882,11 @@ func _process(dt: float) -> void:
 			dmg_pop.append({"x": float(target["x"]), "y": float(target["y"]) - float(target["r"]), "txt": "15", "t": 0.0})
 			if float(target["hp"]) <= 0.0:
 				score += 10 + wave
+				if bool(target.get("elite", false)):
+					score += 25 + wave
+					GameState.add_coins(15)
 				combo += 1
+				_apply_rules("kill", {"wave": wave, "combo": combo})
 				combo_t = 2.0
 				best_combo = maxi(best_combo, combo)
 				if GameState.unlock_arena_ach("first_blood"):
@@ -789,6 +916,7 @@ func _process(dt: float) -> void:
 					toast_col = Color(1.0, 0.85, 0.3)
 					toast_t = 2.2
 				mobs.erase(target)
+				kills_total += 1
 			var hs: Array = kn.get("hit", [])
 			hs.append(int(target.get("id", -1)))
 			kn["hit"] = hs
@@ -815,10 +943,13 @@ func _process(dt: float) -> void:
 			elif str(dp["kind"]) == "loot":
 				var ri: int = int(dp.get("rar", 0))
 				var L: Dictionary = LOOT[clampi(ri, 0, 3)]
-				var rc: int = maxi(1, int(round(float(L["coins"]) * _reward_mult())))
+				var lucky := randf() < 0.12
+				var rc: int = maxi(1, int(round(float(L["coins"]) * _reward_mult() * (2.0 if lucky else 1.0))))
 				coins += rc
 				GameState.add_coins(rc)
 				score += int(L["score"])
+				if lucky:
+					Toast.show("Удачный дроп ×2!")
 				if ri >= 2:
 					relics += 1
 					GameState.relics_total += 1
@@ -862,10 +993,16 @@ func _process(dt: float) -> void:
 			GameState.save_settings()
 		if not GameState.training_mode:
 			over = true
+			if not _outro_shown:
+				_outro_shown = true
+				GameState.show_outro(false)
 	else:
 		regen_t += dt
 		if regen_t > 2.0 and shield < max_shield:
 			shield = min(max_shield, shield + 12.0 * dt)
+		if hp / max_hp <= 0.3 and not _low_hp_fired:
+			_low_hp_fired = true
+			_apply_rules("low_hp", {"wave": wave, "hp_pct": hp / max_hp})
 	queue_redraw()
 
 func _draw() -> void:
@@ -873,6 +1010,10 @@ func _draw() -> void:
 	var bx: float = 20.0
 	var by: float = 62.0
 	var bw: float = 300.0
+	draw_rect(Rect2(0, 0, W, 132), Color(0, 0, 0, 0.42))
+	if avatar_tex:
+		draw_texture_rect(avatar_tex, Rect2(16, 8, 44, 44), false)
+		draw_rect(Rect2(16, 8, 44, 44), Color(0.85, 0.7, 0.3), false, 2.0)
 	draw_rect(Rect2(bx - 2, by - 2, bw + 4, 22), Color(0, 0, 0, 0.55))
 	draw_rect(Rect2(bx, by, bw, 18), Color(0.18, 0.10, 0.10, 0.95))
 	var hpr: float = clampf(hp / maxf(1.0, max_hp), 0.0, 1.0)
@@ -902,6 +1043,7 @@ func _draw() -> void:
 			var msz: float = minf(mr * 2.4, W * 0.26)
 			var ph: float = float(m.get("var", 0)) * 1.7 + mx * 0.01
 			var mbob: float = sin(_anim_t * 3.6 + ph) * (3.4 if msz > 90.0 else 2.2)
+			draw_circle(Vector2(mx, my + mbob), msz * 0.46, Color(0.05, 0.06, 0.10, 0.45))
 			var msw: float = sin(_anim_t * 2.4 + ph) * 0.045
 			draw_set_transform(Vector2(mx, my + mbob), msw, Vector2.ONE)
 			draw_texture_rect(tx, Rect2(-msz * 0.5, -msz * 0.5, msz, msz), false)
@@ -918,6 +1060,9 @@ func _draw() -> void:
 			draw_circle(Vector2(mx, my), mr * 0.62, Color(0.05, 0.06, 0.09, 0.94))
 			draw_circle(Vector2(mx - mr * 0.12, my - mr * 0.12), mr * 0.24, mc.lightened(0.5))
 			draw_circle(Vector2(mx - mr * 0.12, my - mr * 0.12), mr * 0.1, Color(1, 1, 1, 0.9))
+		if bool(m.get("elite", false)):
+			draw_arc(Vector2(mx, my), mr + 5.0, 0.0, TAU, 28, Color(1.0, 0.84, 0.30), 3.0)
+			draw_arc(Vector2(mx, my), mr + 10.0, 0.0, TAU, 28, Color(1.0, 0.72, 0.20, 0.55), 2.0)
 		var fl: float = float(m.get("flash", 0.0))
 		if fl > 0.0:
 			draw_circle(Vector2(mx, my), mr + 2.0, Color(1, 1, 1, minf(0.9, fl * 4.0)))
@@ -989,29 +1134,35 @@ func _draw() -> void:
 	var sk: Dictionary = GameState.current_skin()
 	var hull: Color = sk.get("blade", Color(0.35, 0.75, 1.0))
 	var glow_c: Color = sk.get("blade", Color(0.5, 0.9, 1.0)).lightened(0.35)
-	draw_set_transform(Vector2(px, py), 0.0, Vector2(1.45, 1.45))
-	# выхлоп
-	for k in 3:
-		draw_circle(Vector2(0.0, 26.0 + k * 10.0), 9.0 - k * 2.0, Color(1.0, 0.65, 0.2, 0.55))
-	# корпус
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(0.0, -34.0), Vector2(22.0, 14.0), Vector2(8.0, 10.0),
-		Vector2(12.0, 26.0), Vector2(0.0, 18.0), Vector2(-12.0, 26.0),
-		Vector2(-8.0, 10.0), Vector2(-22.0, 14.0)]), hull.darkened(0.25))
-	# крылья
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(-18.0, 8.0), Vector2(-34.0, 24.0), Vector2(-14.0, 22.0)]), hull.darkened(0.5))
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(18.0, 8.0), Vector2(34.0, 24.0), Vector2(14.0, 22.0)]), hull.darkened(0.5))
-	# кабина
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(0.0, -20.0), Vector2(9.0, 4.0), Vector2(0.0, 8.0), Vector2(-9.0, 4.0)]), glow_c)
-	# двигатели
-	draw_line(Vector2(-10.0, 24.0), Vector2(-10.0, 34.0), Color(1.0, 0.6, 0.2, 0.8), 4.0)
-	draw_line(Vector2(10.0, 24.0), Vector2(10.0, 34.0), Color(1.0, 0.6, 0.2, 0.8), 4.0)
-	# контур корпуса
-	draw_arc(Vector2(0.0, -2.0), 30.0, 0.0, TAU, 24, glow_c.lightened(0.15), 2.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if hero_tex != null:
+		var hs: float = 156.0
+		var bob: float = sin(_anim_t * 3.0) * 3.0
+		draw_circle(Vector2(px, py + 46.0), 26.0, Color(0, 0, 0, 0.35))
+		draw_texture_rect(hero_tex, Rect2(px - hs * 0.5, py - hs * 0.70 + bob, hs, hs), false)
+	else:
+		draw_set_transform(Vector2(px, py), 0.0, Vector2(1.45, 1.45))
+		# выхлоп
+		for k in 3:
+			draw_circle(Vector2(0.0, 26.0 + k * 10.0), 9.0 - k * 2.0, Color(1.0, 0.65, 0.2, 0.55))
+		# корпус
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(0.0, -34.0), Vector2(22.0, 14.0), Vector2(8.0, 10.0),
+			Vector2(12.0, 26.0), Vector2(0.0, 18.0), Vector2(-12.0, 26.0),
+			Vector2(-8.0, 10.0), Vector2(-22.0, 14.0)]), hull.darkened(0.25))
+		# крылья
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(-18.0, 8.0), Vector2(-34.0, 24.0), Vector2(-14.0, 22.0)]), hull.darkened(0.5))
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(18.0, 8.0), Vector2(34.0, 24.0), Vector2(14.0, 22.0)]), hull.darkened(0.5))
+		# кабина
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(0.0, -20.0), Vector2(9.0, 4.0), Vector2(0.0, 8.0), Vector2(-9.0, 4.0)]), glow_c)
+		# двигатели
+		draw_line(Vector2(-10.0, 24.0), Vector2(-10.0, 34.0), Color(1.0, 0.6, 0.2, 0.8), 4.0)
+		draw_line(Vector2(10.0, 24.0), Vector2(10.0, 34.0), Color(1.0, 0.6, 0.2, 0.8), 4.0)
+		# контур корпуса
+		draw_arc(Vector2(0.0, -2.0), 30.0, 0.0, TAU, 24, glow_c.lightened(0.15), 2.0)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# ЩИТ = аура вокруг (не перекрывает обзор)
 	if shield > 0.0:
 		var sa: float = clampf(shield / max_shield, 0.15, 1.0)
@@ -1024,26 +1175,31 @@ func _draw() -> void:
 		draw_circle(joy_origin, stick_r, Color(0.15, 0.18, 0.25, 0.55))
 		draw_arc(joy_origin, stick_r, 0.0, TAU, 32, Color(0.4, 0.8, 1.0, 0.6), 2.0)
 		draw_circle(joy_origin + joy_vec * stick_r, 22.0, Color(0.4, 0.8, 1.0, 0.85))
-	# HUD — подложка, чтобы мобы не перекрывали текст
-	draw_rect(Rect2(0, 0, W, 232), Color(0.05, 0.06, 0.10, 0.5))
-	draw_set_transform(Vector2(0, 40))
-	draw_rect(Rect2(40, 56, W - 80, 16), Color(0.12, 0.12, 0.18))
-	var ratio: float = hp / max_hp
+	# HUD внизу
+	draw_rect(Rect2(0, H - 176.0, W, 176.0), Color(0.05, 0.06, 0.10, 0.55))
+	if avatar_tex:
+		draw_texture_rect(avatar_tex, Rect2(16, H - 62.0, 44, 44), false)
+		draw_rect(Rect2(16, H - 62.0, 44, 44), Color(0.85, 0.7, 0.3), false, 2.0)
+	var _hx: float = 72.0
+	var _hw: float = (W - 350.0) - _hx
+	var _hy: float = H - 150.0
+	draw_rect(Rect2(_hx, _hy, _hw, 18), Color(0.12, 0.12, 0.18))
+	var ratio: float = clampf(hp / maxf(1.0, max_hp), 0.0, 1.0)
 	var col := Color(0.9, 0.25, 0.25)
 	if ratio > 0.6:
 		col = Color(0.3, 0.85, 0.5)
 	elif ratio > 0.3:
 		col = Color(0.95, 0.75, 0.25)
-	draw_rect(Rect2(42, 58, (W - 84) * ratio, 12), col)
-	draw_rect(Rect2(40, 76, W - 80, 8), Color(0.10, 0.12, 0.20))
-	draw_rect(Rect2(42, 77, (W - 84) * (shield / max_shield), 6), glow_c)
-	draw_rect(Rect2(40, 56, W - 80, 16), glow_c.darkened(0.4), false, 2.0)
-	draw_rect(Rect2(40, 76, W - 80, 8), glow_c.darkened(0.4), false, 2.0)
-	draw_string(_hud_font, Vector2(44, 44), tr("HP %d/%d   ЩИТ %d") % [int(hp), int(max_hp), int(shield)], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 1, 1))
+	draw_rect(Rect2(_hx + 2, _hy + 2, (_hw - 4) * ratio, 14), col)
+	draw_rect(Rect2(_hx, _hy + 22, _hw, 8), Color(0.10, 0.12, 0.20))
+	if max_shield > 0.0:
+		draw_rect(Rect2(_hx + 2, _hy + 23, (_hw - 4) * clampf(shield / maxf(1.0, max_shield), 0.0, 1.0), 6), glow_c)
+	draw_rect(Rect2(_hx, _hy, _hw, 18), glow_c.darkened(0.4), false, 2.0)
+	draw_string(_hud_font, Vector2(_hx + 8, _hy + 14), tr("HP %d/%d   ЩИТ %d") % [int(hp), int(max_hp), int(shield)], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1))
 	if combo > 1:
-		draw_string(_hud_font, Vector2(0, 240), tr("КОМБО x%d") % combo, HORIZONTAL_ALIGNMENT_CENTER, W, 34, Color(1.0, 0.85, 0.3, minf(1.0, combo_t)))
+		draw_string(_hud_font, Vector2(0, H * 0.32), tr("КОМБО x%d") % combo, HORIZONTAL_ALIGNMENT_CENTER, W, 34, Color(1.0, 0.85, 0.3, minf(1.0, combo_t)))
 	if toast_t > 0.0:
-		draw_string(_hud_font, Vector2(0, 300), toast_text, HORIZONTAL_ALIGNMENT_CENTER, W, 30, Color(toast_col.r, toast_col.g, toast_col.b, minf(1.0, toast_t)))
+		draw_string(_hud_font, Vector2(0, H * 0.40), toast_text, HORIZONTAL_ALIGNMENT_CENTER, W, 30, Color(toast_col.r, toast_col.g, toast_col.b, minf(1.0, toast_t)))
 	for r in rings:
 		draw_arc(Vector2(float(r["x"]), float(r["y"])), float(r["rad"]), 0.0, TAU, 28, Color(1, 0.9, 0.5, maxf(0.0, float(r["t"]) / 0.35)), 4.0)
 	var hint := "Тяни в поле - движение · Тап - нож · WASD/Пробел"
@@ -1054,9 +1210,13 @@ func _draw() -> void:
 			hint = tr("WASD/стрелки - движение · ПКМ/пробел - бросок · нажимай и тяни - цель")
 	elif GameState.control_mode == "touch":
 		hint = tr("Тяни в поле - движение · Тап - бросок ножа")
-	draw_string(_hud_font, Vector2(44, 190), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.7, 0.9, 0.8))
-	draw_string(_hud_font, Vector2(44, 150), tr("СЧЁТ %d · МОНЕТЫ %d · ВОЛНА %d · НОЖИ %d") % [score, coins, wave, ammo], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 1, 1))
-	draw_set_transform(Vector2.ZERO)
+	var wave_line := ""
+	if campaign_limit > 0:
+		wave_line = tr("ВОЛНА %d/%d · УБИТО %d · СЧЁТ %d · НОЖИ %d") % [mini(wave, campaign_limit), campaign_limit, kills_total, score, ammo]
+	else:
+		wave_line = tr("ВОЛНА %d · УБИТО %d · СЧЁТ %d · НОЖИ %d") % [wave, kills_total, score, ammo]
+	draw_string(_hud_font, Vector2(_hx, H - 40.0), wave_line, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1))
+	draw_string(_hud_font, Vector2(W - 540.0, H - 64.0), hint, HORIZONTAL_ALIGNMENT_RIGHT, 520.0, 12, Color(0.7, 0.9, 0.8))
 	if flash > 0.0:
 		draw_rect(Rect2(0, 0, W, H), Color(1.0, 0.15, 0.2, 0.35 * flash))
 	for dp in dmg_pop:
@@ -1172,7 +1332,8 @@ func _build_shop() -> void:
 			wave_quota = 1 if _rush_mode else mini(3 + wave, 12)
 			wave_killed = 0
 			_start_round()))
-	vb.add_child(_shop_btn(tr("В МЕНЮ"), func() -> void: _to_menu()))
+	vb.add_child(_shop_btn(tr("В КАМПАНИЮ"), func() -> void:
+		get_tree().change_scene_to_file(GameState.exit_target())))
 	_refresh_shop()
 	shop_panel.visible = GameState.arena_tutorial_done
 
@@ -1270,25 +1431,26 @@ func _toggle_pause() -> void:
 
 func _to_menu() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	get_tree().change_scene_to_file(GameState.exit_target())
 
 
 func _build_action_buttons() -> void:
 	var x: float = 574.0
 	if GameState.btn_side == "left":
 		x = 26.0
+	var _by := H - 200.0
 	var melee_btn := Button.new()
 	melee_btn.text = "УДАР"
-	melee_btn.position = Vector2(x, 1080.0)
-	melee_btn.size = Vector2(120, 120)
-	melee_btn.modulate = Color(1, 1, 1, GameState.ui_alpha)
+	melee_btn.position = Vector2(W - 180.0, _by)
+	melee_btn.size = Vector2(108, 108)
+	melee_btn.modulate = Color(1, 1, 1, 1)
 	melee_btn.pressed.connect(_melee)
 	_pl.add_child(melee_btn)
 	var throw_btn := Button.new()
 	throw_btn.text = "БРОСОК"
-	throw_btn.position = Vector2(x - 132.0 if GameState.btn_side == "right" else x + 132.0, 1080.0)
-	throw_btn.size = Vector2(116, 116)
-	throw_btn.modulate = Color(1, 1, 1, GameState.ui_alpha)
+	throw_btn.position = Vector2(W - 300.0, _by)
+	throw_btn.size = Vector2(108, 108)
+	throw_btn.modulate = Color(1, 1, 1, 1)
 	throw_btn.pressed.connect(_throw_auto)
 	_pl.add_child(throw_btn)
 
@@ -1310,12 +1472,20 @@ func _melee() -> void:
 			if float(m["hp"]) <= 0.0:
 				score += 10 + wave
 				combo += 1
+				_apply_rules("kill", {"wave": wave, "combo": combo})
 				combo_t = 2.0
 				mobs.erase(m)
 			hit_any = true
 			break
 	if not hit_any:
 		rings.append({"x": px, "y": py, "t": 0.25, "rad": 70.0})
+
+
+func _victory() -> void:
+	if _won:
+		return
+	_won = true
+	GameState.show_victory(self, "Волн: %d · Убито: %d" % [campaign_limit, kills_total])
 
 
 func _toast_line(txt: String) -> void:
@@ -1495,6 +1665,7 @@ func _companion_tick() -> void:
 	if float(best["hp"]) <= 0.0:
 		score += 6 + wave
 		mobs.erase(best)
+		kills_total += 1
 
 
 func _draw_companion() -> void:
