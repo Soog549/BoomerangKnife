@@ -43,6 +43,7 @@ func _ready() -> void:
 	randomize()
 	speed_mult = GameState.knife_speed_mult()
 	_try_load_background()
+	_add_target_deck()
 	ScoreManager.reset()
 	_connect_ui()
 	_apply_boosters()
@@ -81,6 +82,25 @@ func _save_screenshot() -> void:
 	var path := "%s/shot_%s.png" % [dir, ts]
 	img.save_png(ProjectSettings.globalize_path(path))
 	print("SCRENSHOT:", ProjectSettings.globalize_path(path))
+
+func _add_target_deck() -> void:
+	var vp := get_viewport_rect().size
+	var deck := PanelContainer.new()
+	deck.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	deck.offset_left = 220.0
+	deck.offset_right = -220.0
+	deck.offset_top = -62.0
+	deck.offset_bottom = -10.0
+	deck.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	deck.add_theme_stylebox_override("panel", UIStyle.level2_style())
+	var l := Label.new()
+	l.text = "ТАП — бросок · ТЯНИ — сила · ПАУЗА справа"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 14)
+	l.add_theme_color_override("font_color", Color(0.83, 0.66, 0.26))
+	deck.add_child(l)
+	add_child(deck)
+
 
 func _try_load_background() -> void:
 	var _map := "res://assets/maps-web/target-range-01.png"
