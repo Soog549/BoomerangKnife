@@ -102,22 +102,6 @@ func _ready() -> void:
 			row.add_child(b)
 		vb.add_child(row)
 
-	if next_idx >= 0 and next_idx < GameState.CAMPAIGN.size():
-		var _cl := CanvasLayer.new()
-		_cl.layer = 20
-		add_child(_cl)
-		var nb := Button.new()
-		nb.text = tr("НАЧАТЬ")
-		nb.custom_minimum_size = Vector2(320, 64)
-		nb.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-		nb.offset_left = -160.0
-		nb.offset_right = 160.0
-		nb.offset_top = -170.0
-		nb.offset_bottom = -100.0
-		nb.pressed.connect(func() -> void:
-			AudioManager.play("level")
-			_story(next_idx))
-		_cl.add_child(nb)
 
 	var back := Button.new()
 	back.text = tr("НАЗАД")
@@ -163,27 +147,41 @@ func _story(idx: int) -> void:
 	p2.visible = false
 	root.add_child(p2)
 
-	# СТРАНИЦА 1 — КОМИКС
-	var story_path := str(e.get("story", ""))
-	if story_path != "" and ResourceLoader.exists(story_path):
-		var tex := TextureRect.new()
-		tex.texture = load(story_path)
-		tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tex.set_anchors_preset(Control.PRESET_FULL_RECT)
-		tex.offset_left = 40.0
-		tex.offset_right = -40.0
-		tex.offset_top = 24.0
-		tex.offset_bottom = -110.0
-		p1.add_child(tex)
+	# СТРАНИЦА 1 — КОМИКС (страницы главы)
+	var pages: Array = []
+	var chn := int(e.get("chapter", idx + 1))
+	for p in range(1, 21):
+		var cp := "res://assets/story-web/ch%02d-%02d.jpg" % [chn, p]
+		if ResourceLoader.exists(cp):
+			pages.append(cp)
+	if pages.is_empty():
+		var story_path := str(e.get("story", ""))
+		if story_path != "" and ResourceLoader.exists(story_path):
+			pages.append(story_path)
 	var hdr := Label.new()
-	hdr.text = "%s · %s" % [str(e["ep"]), tr(str(e["title"]))]
 	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hdr.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	hdr.offset_top = 2.0
 	hdr.add_theme_font_size_override("font_size", 17)
 	hdr.add_theme_color_override("font_color", Color(0.9, 0.8, 0.5))
 	p1.add_child(hdr)
+	var tex := TextureRect.new()
+	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tex.offset_left = 40.0
+	tex.offset_right = -40.0
+	tex.offset_top = 24.0
+	tex.offset_bottom = -110.0
+	p1.add_child(tex)
+	var page_i := [0]
+	var upd := func() -> void:
+		if pages.is_empty():
+			hdr.text = "%s · %s" % [str(e["ep"]), tr(str(e["title"]))]
+			return
+		tex.texture = load(pages[page_i[0]])
+		hdr.text = "%s · %s · КОМИКС %d/%d" % [str(e["ep"]), tr(str(e["title"])), page_i[0] + 1, pages.size()]
+	upd.call()
 	var dalee := Button.new()
 	dalee.text = tr("ДАЛЕЕ →")
 	dalee.custom_minimum_size = Vector2(240, 60)
@@ -192,7 +190,13 @@ func _story(idx: int) -> void:
 	dalee.offset_right = 120.0
 	dalee.offset_top = -92.0
 	dalee.offset_bottom = -28.0
-	dalee.pressed.connect(func() -> void: p1.visible = false; p2.visible = true)
+	dalee.pressed.connect(func() -> void:
+		if page_i[0] < pages.size() - 1:
+			page_i[0] += 1
+			upd.call()
+		else:
+			p1.visible = false
+			p2.visible = true)
 	p1.add_child(dalee)
 
 	# СТРАНИЦА 2 — ТЕКСТ + НАЧАТЬ
