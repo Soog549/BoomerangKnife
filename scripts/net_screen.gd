@@ -2,6 +2,7 @@ extends Control
 
 
 func _ready() -> void:
+	theme = UIStyle.make_theme()
 	var bg := ColorRect.new()
 	bg.color = GameState.ui_bg_color()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -15,11 +16,18 @@ func _ready() -> void:
 	add_child(vb)
 
 	var t := Label.new()
-	t.text = "СЕТЕВАЯ ИГРА (LAN)"
+	t.text = "СЕТЕВАЯ ИГРА · ТЕХНИЧЕСКИЕ РАБОТЫ (скоро)"
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t.add_theme_font_size_override("font_size", 22)
 	t.add_theme_color_override("font_color", GameState.accent())
 	vb.add_child(t)
+
+	var map_lbl := Label.new()
+	map_lbl.text = "КАРТА: RTS-BATTLEFIELD-01 · 3v3/5v5 · одна у всех"
+	map_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	map_lbl.add_theme_font_size_override("font_size", 15)
+	map_lbl.add_theme_color_override("font_color", Color(0.35, 0.86, 0.82))
+	vb.add_child(map_lbl)
 
 	var host_b := Button.new()
 	host_b.text = "СОЗДАТЬ ИГРУ (хост)"
