@@ -785,8 +785,9 @@ func _cmd_move(target: Vector2) -> void:
 		u["my"] = slots[i].y
 
 
-func _box_select(rect: Rect2) -> void:
-	selected.clear()
+func _box_select(rect: Rect2, add: bool = false) -> void:
+	if not add:
+		selected.clear()
 	for u in units:
 		if int(u["side"]) == 1 and rect.has_point(Vector2(u["x"], u["y"])):
 			selected.append(u)
@@ -1056,15 +1057,42 @@ func _unhandled_input(e: InputEvent) -> void:
 				return
 			if _hud_click(e.position):
 				return
+			var _wp := _s2w(e.position)
+			if pending_build != "":
+				if _wp.distance_to(pending_pos) < 70.0:
+					_commit_build()
+				else:
+					pending_pos = _wp
+				return
+			if build_tower_mode:
+				pending_build = "tower"; pending_pos = _wp; build_tower_mode = false; return
+			if build_mine_mode:
+				pending_build = "mine"; pending_pos = _wp; build_mine_mode = false; return
+			if build_farm_mode:
+				pending_build = "farm"; pending_pos = _wp; build_farm_mode = false; return
+			if build_wall_mode:
+				pending_build = "wall"; pending_pos = _wp; build_wall_mode = false; return
 			_sel_start = e.position
 			_selecting = true
 		elif e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
 			_selecting = false
 			var r := Rect2(_s2w(_sel_start), (e.position - _sel_start) / zoom).abs()
 			if r.size.length() > 16.0:
-				_box_select(r)
+				_box_select(r, e.shift_pressed or e.ctrl_pressed)
 			else:
-				selected.clear()
+				var _wp2 := _s2w(e.position)
+				var _hit: Variant = null
+				for u in units:
+					if int(u["side"]) == 1 and Vector2(float(u["x"]) - _wp2.x, float(u["y"]) - _wp2.y).length() < 26.0:
+						_hit = u
+						break
+				if _hit != null:
+					if e.shift_pressed or e.ctrl_pressed:
+						selected.append(_hit)
+					else:
+						selected = [_hit]
+				elif not (e.shift_pressed or e.ctrl_pressed):
+					selected.clear()
 		elif e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
 			_cmd_move(_s2w(e.position))
 			return

@@ -261,24 +261,24 @@ func _draw() -> void:
 				draw_circle(p + Vector2(6, 2), 22.0, Color(0, 0, 0, 0.18))
 				draw_rect(Rect2(p.x - 7, p.y - 44, 14, 46), Color(0.40, 0.26, 0.16))
 				draw_rect(Rect2(p.x - 7, p.y - 44, 6, 46), Color(0.30, 0.19, 0.11))
-				draw_circle(p + Vector2(0, -54), 26.0, Color(0.16, 0.48, 0.24))
-				draw_circle(p + Vector2(-14, -44), 18.0, Color(0.20, 0.56, 0.30))
-				draw_circle(p + Vector2(14, -44), 18.0, Color(0.20, 0.56, 0.30))
-				draw_circle(p + Vector2(0, -64), 16.0, Color(0.30, 0.68, 0.38))
+				draw_circle(p + Vector2(0, -54), 26.0, Color(0.10, 0.36, 0.42))
+				draw_circle(p + Vector2(-14, -44), 18.0, Color(0.14, 0.48, 0.52))
+				draw_circle(p + Vector2(14, -44), 18.0, Color(0.14, 0.48, 0.52))
+				draw_circle(p + Vector2(0, -64), 16.0, Color(0.24, 0.62, 0.58))
 			"stone":
 				draw_circle(p + Vector2(4, 5), 20.0, Color(0, 0, 0, 0.18))
 				var rock := PackedVector2Array([
 					p + Vector2(-18, 6), p + Vector2(-10, -14), p + Vector2(6, -18),
 					p + Vector2(18, -6), p + Vector2(16, 12), p + Vector2(0, 18),
 					p + Vector2(-14, 14)])
-				draw_colored_polygon(rock, Color(0.52, 0.56, 0.62))
-				draw_circle(p + Vector2(-6, -6), 6.0, Color(0.70, 0.74, 0.80))
+				draw_colored_polygon(rock, Color(0.38, 0.34, 0.28))
+				draw_circle(p + Vector2(-6, -6), 6.0, Color(0.86, 0.72, 0.42))
 			"berry":
 				draw_circle(p, 16.0, Color(0.24, 0.44, 0.28))
 				for bi in 5:
 					var ba: float = TAU * float(bi) / 5.0 + 0.4
-					draw_circle(p + Vector2(cos(ba), sin(ba)) * 8.0, 4.5, Color(0.90, 0.22, 0.42))
-				draw_circle(p, 4.0, Color(0.98, 0.42, 0.54))
+					draw_circle(p + Vector2(cos(ba), sin(ba)) * 8.0, 4.5, Color(0.95, 0.72, 0.25))
+				draw_circle(p, 4.0, Color(1.0, 0.86, 0.45))
 	# тени
 	for s in shadows:
 		draw_circle(s["pos"], 24.0, Color(0.15, 0.05, 0.25, 0.85))
