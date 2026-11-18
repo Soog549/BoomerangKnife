@@ -18,6 +18,11 @@ const DARK := Color(0.04, 0.05, 0.08, 0.94)
 
 func _ready() -> void:
 	theme = UIStyle.make_theme()
+	if GameState.mode_has("shop_owned"):
+		var _d = GameState.mode_load("shop_owned")
+		if _d is Dictionary:
+			_owned = _d.get("owned", {})
+			_rewarded = _d.get("rewarded", {})
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
@@ -200,6 +205,7 @@ func _buy(title: String, cost: int, cur: String) -> void:
 		elif title.find("кристалл") >= 0:
 			GameState.crystals += 10
 		GameState.save_settings()
+		GameState.mode_save("shop_owned", {"owned": _owned, "rewarded": _rewarded})
 		Toast.show("Получено: " + title)
 		_build()
 		return
@@ -217,6 +223,7 @@ func _buy(title: String, cost: int, cur: String) -> void:
 		GameState.crystals -= cost
 	_owned[title] = true
 	GameState.save_settings()
+	GameState.mode_save("shop_owned", {"owned": _owned, "rewarded": _rewarded})
 	Toast.show("Куплено: " + title)
 	_build()
 
