@@ -1178,7 +1178,7 @@ func _draw() -> void:
 		draw_arc(joy_origin, stick_r, 0.0, TAU, 32, Color(0.4, 0.8, 1.0, 0.6), 2.0)
 		draw_circle(joy_origin + joy_vec * stick_r, 22.0, Color(0.4, 0.8, 1.0, 0.85))
 	# HUD внизу
-	draw_rect(Rect2(0, H - 176.0, W, 176.0), Color(0.05, 0.06, 0.10, 0.55))
+	HUDKit.deck(self, Rect2(0, H - 176.0, W, 176.0))
 	if avatar_tex:
 		draw_texture_rect(avatar_tex, Rect2(16, H - 62.0, 44, 44), false)
 		draw_rect(Rect2(16, H - 62.0, 44, 44), Color(0.85, 0.7, 0.3), false, 2.0)
