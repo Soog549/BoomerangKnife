@@ -70,6 +70,11 @@ func _ready() -> void:
 			_spawn_mob(p["pos"])
 	for i in 3:
 		_spawn_mob(Vector2(1500 + i * 140, 900 + i * 90))
+	var _ks: Array = road_nodes.keys()
+	for i in 8:
+		if not _ks.is_empty():
+			var _np: Vector2 = road_nodes[_ks[randi() % _ks.size()]]
+			_spawn_mob(_np + Vector2(randf_range(-140, 140), randf_range(-140, 140)))
 	_build_hud()
 	queue_redraw()
 

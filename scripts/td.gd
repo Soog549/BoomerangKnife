@@ -442,6 +442,8 @@ func _draw() -> void:
 		draw_circle(core, 56.0, Color(0.2, 0.85, 0.5))
 		draw_circle(core, 36.0, Color(0.75, 1.0, 0.85))
 	draw_string(ThemeDB.fallback_font, Vector2(minf(core.x - 220.0, W - 440.0), core.y - 104.0), tr("ЯДРО %d/%d") % [core_hp, CORE_HP], HORIZONTAL_ALIGNMENT_CENTER, 440.0, 30, Color(1, 1, 1))
+	draw_rect(Rect2(0.0, float(H) - 150.0, float(W), 150.0), Color(0.04, 0.05, 0.08, 0.86))
+	draw_line(Vector2(0, float(H) - 150.0), Vector2(float(W), float(H) - 150.0), Color(0.83, 0.66, 0.26, 0.85), 2.0)
 	var _n: int = td_towers.size()
 	var _bw: float = (W - 48.0 - 12.0 * float(_n - 1)) / float(_n)
 	for i in _n:
