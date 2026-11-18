@@ -260,10 +260,10 @@ func _build() -> void:
 			else:
 				var _it := Economy.find_equipment(_eid)
 				var _nm := str(_it.get("name", _eid))
-				var _q := str(_it.get("quality_name", ""))
-				var _maxed := _lvl >= 10
 				var _lvl := GameState.item_level(_eid)
 				var _uc := GameState.upgrade_cost(_eid)
+				var _q := str(_it.get("quality_name", ""))
+				var _maxed: bool = _lvl >= 10
 				_card("Заточка: " + _nm, "%s · ур.%d/%d" % [_q, _lvl, 10], "МАКС" if _maxed else "%d монет" % _uc, "МАКС" if _maxed else "УЛУЧШИТЬ", _maxed, 0, "equip:" + _eid)
 
 
