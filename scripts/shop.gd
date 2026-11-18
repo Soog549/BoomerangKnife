@@ -197,11 +197,29 @@ func _build() -> void:
 		_note("Осколки — из дублей и наград. Обменивай на монеты/кристаллы; ковка оружия и апгрейд щитов — скоро.")
 		_card("50 монет", "Переплавка осколков", "3 осколка", "ПЕРЕПЛАВИТЬ", false, 3, "craft")
 		_card("10 кристаллов", "Переплавка осколков", "20 осколков", "ПЕРЕПЛАВИТЬ", false, 20, "craft")
-		_card("Заточка клинка", "Апгрейд оружия (скоро)", "30 осколков", "СКОРО", true)
+		_section("ЗАТОЧКА СНАРЯЖЕНИЯ")
+		for _slot in ["weapon", "shield"]:
+			var _eid := str(GameState.equipped.get(_slot, ""))
+			if _eid == "":
+				_card(("Оружие не экипировано" if _slot == "weapon" else "Щит не экипирован"), "Сначала выбери в профиле/снаряжении", "—", "СКОРО", true)
+			else:
+				var _it := Economy.find_equipment(_eid)
+				var _nm := str(_it.get("name", _eid))
+				var _lvl := GameState.item_level(_eid)
+				var _uc := GameState.upgrade_cost(_eid)
+				_card("Заточка: " + _nm, "Уровень %d → %d" % [_lvl, _lvl + 1], "%d монет" % _uc, "УЛУЧШИТЬ", false, 0, "equip:" + _eid)
 
 
 func _buy(title: String, cost: int, cur: String) -> void:
 	AudioManager.play("click")
+	if cur.begins_with("equip:"):
+		var _eid2 := cur.substr(6)
+		if GameState.upgrade_item(_eid2):
+			Toast.show("Улучшено: " + title)
+		else:
+			Toast.show("Нужно %d монет" % GameState.upgrade_cost(_eid2))
+		_build()
+		return
 	if cur == "craft":
 		if GameState.shards < cost:
 			Toast.show("Не хватает осколков")
