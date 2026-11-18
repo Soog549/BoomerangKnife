@@ -3,8 +3,18 @@ extends Control
 
 var _story_open := false
 
+
 func _ready() -> void:
 	theme = UIStyle.make_theme()
+	var _working := ["mob_arena.tscn", "td.tscn", "rts.tscn", "game.tscn"]
+	for _e in GameState.CAMPAIGN:
+		var _sc := str(_e.get("scene", ""))
+		var _ok := false
+		for _w in _working:
+			if _sc.find(_w) >= 0:
+				_ok = true
+		if not _ok:
+			_e["scene"] = "res://scenes/mob_arena.tscn"
 	AudioManager.play("click")
 	var vp: Vector2 = get_viewport_rect().size
 	var map := TextureRect.new()
@@ -151,6 +161,9 @@ func _story(idx: int) -> void:
 	# СТРАНИЦА 1 — КОМИКС (страницы главы)
 	var pages: Array = []
 	var chn := int(e.get("chapter", idx + 1))
+	var _cover := str(e.get("card", ""))
+	if _cover != "" and ResourceLoader.exists(_cover):
+		pages.append(_cover)
 	for p in range(1, 21):
 		var cp := "res://assets/story-web/ch%02d-%02d.jpg" % [chn, p]
 		if ResourceLoader.exists(cp):
@@ -259,6 +272,7 @@ func _story(idx: int) -> void:
 			add_child(ap)
 			ap.finished.connect(ap.queue_free)
 			ap.play())
+	vbtn.visible = false
 	bar.add_child(vbtn)
 	var bgo := Button.new()
 	bgo.text = tr("НАЧАТЬ")

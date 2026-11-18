@@ -1449,11 +1449,11 @@ func _build(kind: String) -> void:
 
 func _draw() -> void:
 	_build_rev()
-	if bg_tex != null:
-		draw_texture_rect(bg_tex, Rect2(0, 0, W, H), false, Color(0.78, 0.8, 0.88))
-	else:
-		draw_rect(Rect2(0, 0, W, H), Color(0.07, 0.08, 0.13))
 	draw_set_transform(Vector2(-cam_offset.x * zoom + _shake_off.x, -cam_offset.y * zoom + _shake_off.y), 0.0, Vector2(zoom, zoom))
+	if bg_tex != null:
+		draw_texture_rect(bg_tex, Rect2(0, 0, MAP_W, MAP_H), false, Color(0.78, 0.8, 0.88))
+	else:
+		draw_rect(Rect2(0, 0, MAP_W, MAP_H), Color(0.07, 0.08, 0.13))
 	if map_bg_tex:
 		draw_texture_rect(map_bg_tex, Rect2(0, 0, MAP_W, MAP_H), false)
 	# поле (карта больше вьюпорта — пан камерой)
@@ -1616,7 +1616,7 @@ func _draw() -> void:
 		draw_rect(r, Color(0.35, 0.95, 0.75, 0.15))
 		draw_rect(r, Color(0.35, 0.95, 0.75, 0.7), false, 2.0)
 	# ===== НИЖНЯЯ ПАНЕЛЬ: ИНФО (слева) =====
-	var _p0 := H - 274.0
+	var _p0 := H - 214.0
 	HUDKit.deck(self, Rect2(0, _p0, W, H - 8.0 - _p0))
 	var _cn := 1
 	var _idx := GameState.campaign_active

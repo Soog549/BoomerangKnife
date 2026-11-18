@@ -1959,7 +1959,7 @@ func hire_unit(uid: String) -> bool:
 
 
 # --- Кампания-РПГ: эпизоды S1 → режимы-встречи ---
-const CAMPAIGN := [
+var CAMPAIGN := [
 	{"ep": "E1", "title": "Эхо", "scene": "res://scenes/mob_arena.tscn", "flag": "", "loc": "forge", "chapter": 1, "summary": "Двенадцать лет назад мир треснул — не по земле, по памяти.", "story": "res://assets/images/story/s1-ch01.jpg", "location_id": "skit", "people": "svarghi", "modifier": "heat", "difficulty": "easy", "waves": 4, "boss": "нет", "goal": "выстоять волны и вернуть имя", "card": "res://assets/locations/skit/scene.jpg", "voice": "svarghi"},
 	{"ep": "E2", "title": "Кузня", "scene": "res://scenes/mob_arena.tscn", "flag": "training", "loc": "forge", "chapter": 2, "summary": "Скит держал горн так, будто держал чужую вину: осторожно, обеими руками, и всё равно боялся уронить.", "story": "res://assets/images/story/s1-ch02.jpg", "location_id": "pyro-m", "people": "svarghi", "modifier": "heat", "difficulty": "easy", "waves": 4, "boss": "нет", "goal": "выстоять волны и вернуть имя", "card": "res://assets/locations/pyro-m/scene.jpg", "voice": "svarghi"},
 	{"ep": "E3", "title": "Рынок имён", "scene": "res://scenes/quiz.tscn", "flag": "", "loc": "desert", "chapter": 3, "summary": "На Рынке торговали не вещами — именами. Хлеб был так себе, оружие — хуже, зато имя можно было выбрать по вкусу и по кошельку: тяжёлое, звонкое, с гарантией, или б/у, с чужой судьбой и скидкой.", "story": "res://assets/images/story/s1-ch03.jpg", "location_id": "rogue", "people": "stepnye", "modifier": "dust", "difficulty": "easy", "waves": 3, "boss": "нет", "goal": "пройти испытание памяти", "card": "res://assets/locations/rogue/scene.jpg", "voice": "stepnye"},
