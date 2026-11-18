@@ -2,14 +2,14 @@ extends Node2D
 
 ## Survival «ВЫЖИВАНИЕ-МИР»: день/ночь, голод, рассудок, сбор, крафт, лагерь.
 
-const W := 1600.0
-const H := 1600.0
+const W := 2400.0
+const H := 2400.0
 const DAY_LEN := 300.0
 const NIGHT_LEN := 180.0
 
-var player := Vector2(800, 800)
+var player := Vector2(1200, 1200)
 var _joy := Vector2.ZERO
-var target := Vector2(800, 800)
+var target := Vector2(1200, 1200)
 var has_target := false
 var cam: Camera2D
 var hud: Font
