@@ -72,19 +72,19 @@ func _ready() -> void:
 func _gen_world() -> void:
 	for i in 26:
 		var p := Vector2(randf_range(120, W - 120), randf_range(120, H - 120))
-		nodes.append({"type": "tree", "pos": p, "hp": 2})
+		nodes.append({"type": "tree", "pos": p, "hp": 2, "v": i % 3})
 	for i in 18:
 		var p := Vector2(randf_range(120, W - 120), randf_range(120, H - 120))
-		nodes.append({"type": "stone", "pos": p, "hp": 2})
+		nodes.append({"type": "stone", "pos": p, "hp": 2, "v": i % 3})
 	for i in 14:
 		var p := Vector2(randf_range(120, W - 120), randf_range(120, H - 120))
 		nodes.append({"type": "berry", "pos": p, "hp": 3})
 	for i in 12:
 		var p := Vector2(randf_range(120, W - 120), randf_range(120, H - 120))
-		nodes.append({"type": "flower", "pos": p, "hp": 1})
+		nodes.append({"type": "flower", "pos": p, "hp": 1, "v": i % 3})
 	for i in 6:
 		var p := Vector2(randf_range(120, W - 120), randf_range(120, H - 120))
-		nodes.append({"type": "mine", "pos": p, "hp": 4})
+		nodes.append({"type": "mine", "pos": p, "hp": 4, "v": i % 3})
 
 
 func _process(dt: float) -> void:
@@ -262,22 +262,33 @@ func _draw() -> void:
 		if int(n["hp"]) <= 0:
 			continue
 		var p: Vector2 = n["pos"]
+		var v: int = int(n.get("v", 0))
 		match str(n["type"]):
 			"tree":
 				draw_circle(p + Vector2(6, 2), 22.0, Color(0, 0, 0, 0.18))
 				draw_rect(Rect2(p.x - 7, p.y - 44, 14, 46), Color(0.40, 0.26, 0.16))
 				draw_rect(Rect2(p.x - 7, p.y - 44, 6, 46), Color(0.30, 0.19, 0.11))
-				draw_circle(p + Vector2(0, -54), 26.0, Color(0.10, 0.36, 0.42))
-				draw_circle(p + Vector2(-14, -44), 18.0, Color(0.14, 0.48, 0.52))
-				draw_circle(p + Vector2(14, -44), 18.0, Color(0.14, 0.48, 0.52))
-				draw_circle(p + Vector2(0, -64), 16.0, Color(0.24, 0.62, 0.58))
+				var leaf1 := Color(0.10, 0.36, 0.42)
+				var leaf2 := Color(0.14, 0.48, 0.52)
+				var leaf3 := Color(0.24, 0.62, 0.58)
+				if v == 1:
+					leaf1 = Color(0.30, 0.38, 0.14); leaf2 = Color(0.42, 0.50, 0.18); leaf3 = Color(0.60, 0.66, 0.24)
+				elif v == 2:
+					leaf1 = Color(0.28, 0.20, 0.44); leaf2 = Color(0.40, 0.28, 0.56); leaf3 = Color(0.56, 0.40, 0.70)
+				draw_circle(p + Vector2(0, -54), 26.0, leaf1)
+				draw_circle(p + Vector2(-14, -44), 18.0, leaf2)
+				draw_circle(p + Vector2(14, -44), 18.0, leaf2)
+				draw_circle(p + Vector2(0, -64), 16.0, leaf3)
 			"stone":
 				draw_circle(p + Vector2(4, 5), 20.0, Color(0, 0, 0, 0.18))
 				var rock := PackedVector2Array([
 					p + Vector2(-18, 6), p + Vector2(-10, -14), p + Vector2(6, -18),
 					p + Vector2(18, -6), p + Vector2(16, 12), p + Vector2(0, 18),
 					p + Vector2(-14, 14)])
-				draw_colored_polygon(rock, Color(0.38, 0.34, 0.28))
+				var sc := Color(0.38, 0.34, 0.28)
+				if v == 1: sc = Color(0.30, 0.32, 0.40)
+				elif v == 2: sc = Color(0.44, 0.28, 0.20)
+				draw_colored_polygon(rock, sc)
 				draw_circle(p + Vector2(-6, -6), 6.0, Color(0.86, 0.72, 0.42))
 			"berry":
 				draw_circle(p, 16.0, Color(0.24, 0.44, 0.28))
@@ -287,16 +298,22 @@ func _draw() -> void:
 				draw_circle(p, 4.0, Color(1.0, 0.86, 0.45))
 			"flower":
 				draw_line(p + Vector2(0, 8), p + Vector2(0, -10), Color(0.20, 0.55, 0.55), 3.0)
+				var fc := Color(0.95, 0.82, 0.40)
+				if v == 1: fc = Color(0.35, 0.85, 0.85)
+				elif v == 2: fc = Color(0.90, 0.45, 0.75)
 				for fi in 6:
 					var fa: float = TAU * float(fi) / 6.0
-					draw_circle(p + Vector2(cos(fa), sin(fa)) * 8.0, 5.0, Color(0.95, 0.82, 0.40))
+					draw_circle(p + Vector2(cos(fa), sin(fa)) * 8.0, 5.0, fc)
 				draw_circle(p, 4.0, Color(0.30, 0.85, 0.85))
 			"mine":
 				draw_circle(p + Vector2(4, 8), 20.0, Color(0, 0, 0, 0.18))
 				for mi in 3:
 					var ma: float = -PI / 2.0 + (float(mi) - 1.0) * 0.6
 					var tip := p + Vector2(cos(ma), sin(ma)) * 26.0
-					draw_line(p, tip, Color(0.35, 0.75, 0.78), 8.0)
+					var mc := Color(0.35, 0.75, 0.78)
+					if v == 1: mc = Color(0.85, 0.62, 0.20)
+					elif v == 2: mc = Color(0.62, 0.40, 0.85)
+					draw_line(p, tip, mc, 8.0)
 					draw_circle(tip, 5.0, Color(0.95, 0.82, 0.40))
 	# тени
 	for s in shadows:
@@ -320,6 +337,8 @@ func _draw() -> void:
 	draw_string(hud, tl + Vector2(18, 130), tr("Тап по ресурсу — собрать · тап по земле — идти"),
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.6, 0.8, 0.75, 0.9))
 	# крафт-панель
+	draw_rect(Rect2(tl.x, tl.y + vp.y - 150.0, vp.x, 150.0), Color(0.04, 0.05, 0.08, 0.82))
+	draw_line(Vector2(tl.x, tl.y + vp.y - 150.0), Vector2(tl.x + vp.x, tl.y + vp.y - 150.0), Color(0.83, 0.66, 0.26, 0.8), 2.0)
 	var by: float = vp.y - 108.0
 	for i in 4:
 		var r := Rect2(tl.x + 10 + i * (vp.x / 4.0), tl.y + by, vp.x / 4.0 - 14, 92)
