@@ -173,49 +173,43 @@ func _build_view(view: String) -> void:
 	if _root_board != null:
 		_root_board.queue_free()
 		_root_board = null
-	if view == "root":
-		menu_list.visible = false
-		_build_root_board()
-		return
-	menu_list.visible = true
-	for child in menu_list.get_children():
-		child.queue_free()
-	# DEDUPE_NAV — эти разделы уже есть в нижней панели
-	var bottom_nav_labels := ["ИМПЕРИЯ", "ПОКУПКИ", "КОЛЛЕКЦИЯ", "НАСТРОЙКИ"]
-	var items: Array = MENU_VIEWS.get(view, [])
-	if items.is_empty():
-		return
-	for item: Array in items:
-		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(0, 64)
-		btn.text = item[2]
-		match item[0]:
-			"sub":
-				var target: String = item[1]
-				btn.pressed.connect(func(): _build_view(target))
-			"go":
-				var path: String = item[1]
-				btn.pressed.connect(func(): _go(path))
-			"back":
-				btn.pressed.connect(func(): _build_view("root"))
-			"quit":
-				btn.pressed.connect(_on_quit_pressed)
-				if YandexSDK.is_web:
-					btn.visible = false
-		menu_list.add_child(btn)
+	menu_list.visible = false
+	_build_board(view)
 
-func _build_root_board() -> void:
+
+func _build_board(view: String) -> void:
 	_root_board = Control.new()
 	_root_board.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root_board.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root_board)
 	var vp := get_viewport_rect().size
-	var spots := [
-		Vector2(0.50, 0.26), Vector2(0.24, 0.43), Vector2(0.76, 0.43),
-		Vector2(0.24, 0.63), Vector2(0.76, 0.63), Vector2(0.50, 0.80)
-	]
-	var items: Array = MENU_VIEWS.get("root", [])
+	var title_text := ""
+	var spots: Array = []
+	if view == "root":
+		spots = [
+			Vector2(0.50, 0.26), Vector2(0.24, 0.43), Vector2(0.76, 0.43),
+			Vector2(0.24, 0.63), Vector2(0.76, 0.63), Vector2(0.50, 0.80)
+		]
+	else:
+		title_text = {"character": "ПЕРСОНАЖ", "rewards": "НАГРАДЫ"}.get(view, str(view).to_upper())
+		spots = [
+			Vector2(0.30, 0.34), Vector2(0.70, 0.34), Vector2(0.30, 0.52),
+			Vector2(0.70, 0.52), Vector2(0.30, 0.70), Vector2(0.70, 0.70)
+		]
+	if title_text != "":
+		var t := Label.new()
+		t.text = title_text
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		t.position = Vector2(0, vp.y * 0.13)
+		t.size = Vector2(vp.x, 34)
+		t.add_theme_font_size_override("font_size", 24)
+		t.add_theme_color_override("font_color", Color(0.83, 0.66, 0.26))
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_root_board.add_child(t)
+	var items: Array = MENU_VIEWS.get(view, [])
 	for i in items.size():
+		if i >= spots.size():
+			break
 		var item: Array = items[i]
 		var btn := Button.new()
 		btn.text = item[2]
