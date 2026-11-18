@@ -193,11 +193,29 @@ func _build() -> void:
 	elif _tab == 1:
 		_center_block("ЛАВКА", "ТЕХ РАБОТЫ", "Платные наборы, кристаллы и подписка появятся после запуска. Без pay-to-win: только косметика и удобство.")
 	else:
-		_center_block("КУЗНЯ", "ТЕХ РАБОТЫ", "Ковка оружия, апгрейд щитов и переплавка дублей — в разработке.")
+		_section("КУЗНЯ · ПЕРЕПЛАВКА")
+		_note("Осколки — из дублей и наград. Обменивай на монеты/кристаллы; ковка оружия и апгрейд щитов — скоро.")
+		_card("50 монет", "Переплавка осколков", "3 осколка", "ПЕРЕПЛАВИТЬ", false, 3, "craft")
+		_card("10 кристаллов", "Переплавка осколков", "20 осколков", "ПЕРЕПЛАВИТЬ", false, 20, "craft")
+		_card("Заточка клинка", "Апгрейд оружия (скоро)", "30 осколков", "СКОРО", true)
 
 
 func _buy(title: String, cost: int, cur: String) -> void:
 	AudioManager.play("click")
+	if cur == "craft":
+		if GameState.shards < cost:
+			Toast.show("Не хватает осколков")
+			return
+		GameState.shards -= cost
+		if title.find("монет") >= 0:
+			GameState.coins += 50
+		elif title.find("кристалл") >= 0:
+			GameState.crystals += 10
+		GameState.save_settings()
+		GameState.mode_save("shop_owned", {"owned": _owned, "rewarded": _rewarded})
+		Toast.show("Создано: " + title)
+		_build()
+		return
 	if cost < 0:
 		if _rewarded.has(title):
 			Toast.show("Уже получено")
