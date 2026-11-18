@@ -34,6 +34,7 @@ const MENU_VIEWS := {
 @onready var menu_list: VBoxContainer = $MenuList
 
 var _view := "root"
+var _root_board: Control = null
 static var _daily_autoshown := false
 
 
@@ -169,6 +170,14 @@ func _show_splash() -> void:
 
 func _build_view(view: String) -> void:
 	_view = view
+	if _root_board != null:
+		_root_board.queue_free()
+		_root_board = null
+	if view == "root":
+		menu_list.visible = false
+		_build_root_board()
+		return
+	menu_list.visible = true
 	for child in menu_list.get_children():
 		child.queue_free()
 	# DEDUPE_NAV — эти разделы уже есть в нижней панели
@@ -194,6 +203,41 @@ func _build_view(view: String) -> void:
 				if YandexSDK.is_web:
 					btn.visible = false
 		menu_list.add_child(btn)
+
+func _build_root_board() -> void:
+	_root_board = Control.new()
+	_root_board.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root_board.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_root_board)
+	var vp := get_viewport_rect().size
+	var spots := [
+		Vector2(0.50, 0.26), Vector2(0.24, 0.43), Vector2(0.76, 0.43),
+		Vector2(0.24, 0.63), Vector2(0.76, 0.63), Vector2(0.50, 0.80)
+	]
+	var items: Array = MENU_VIEWS.get("root", [])
+	for i in items.size():
+		var item: Array = items[i]
+		var btn := Button.new()
+		btn.text = item[2]
+		btn.custom_minimum_size = Vector2(300, 62)
+		btn.size = Vector2(300, 62)
+		btn.position = Vector2(vp.x * spots[i].x - 150.0, vp.y * spots[i].y - 31.0)
+		btn.add_theme_font_size_override("font_size", 18)
+		match item[0]:
+			"sub":
+				var target: String = item[1]
+				btn.pressed.connect(func(): _build_view(target))
+			"go":
+				var path: String = item[1]
+				btn.pressed.connect(func(): _go(path))
+			"back":
+				btn.pressed.connect(func(): _build_view("root"))
+			"quit":
+				btn.pressed.connect(_on_quit_pressed)
+				if YandexSDK.is_web:
+					btn.visible = false
+		_root_board.add_child(btn)
+
 
 const MODE_SCENES := ["game", "endless", "duel", "mob_arena", "td"]
 
@@ -284,7 +328,7 @@ func _add_menu_diorama() -> void:
 		hero.texture = load(hp)
 	hero.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	hero.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	hero.position = Vector2(vp.x * 0.70, vp.y * 0.27)
+	hero.position = Vector2(vp.x * 0.39, vp.y * 0.28)
 	hero.size = Vector2(vp.x * 0.24, vp.y * 0.62)
 	hero.modulate = Color(1, 1, 1, 0.42)
 	hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
