@@ -83,6 +83,21 @@ func _ready() -> void:
 		get_tree().change_scene_to_file("res://scenes/net_duel.tscn"))
 	vb.add_child(duel_b)
 
+	var rts_b := Button.new()
+	rts_b.text = "СТРАТЕГИЯ (LAN · 3v3/5v5)"
+	rts_b.custom_minimum_size = Vector2(0, 56)
+	rts_b.pressed.connect(func() -> void:
+		AudioManager.play("click")
+		NetManager.stop_discovery()
+		get_tree().change_scene_to_file("res://scenes/rts.tscn"))
+	vb.add_child(rts_b)
+
+	var rts_note := Label.new()
+	rts_note.text = "Карта RTS-01 · 6400×3600 · одна у всех. Сначала Host/Join."
+	rts_note.add_theme_font_size_override("font_size", 12)
+	rts_note.add_theme_color_override("font_color", Color(0.6, 0.85, 0.8))
+	vb.add_child(rts_note)
+
 	var leave_b := Button.new()
 	leave_b.text = "ОТКЛЮЧИТЬСЯ"
 	leave_b.custom_minimum_size = Vector2(0, 48)
