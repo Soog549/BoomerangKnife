@@ -70,6 +70,7 @@ func _ready() -> void:
 			_spawn_mob(p["pos"])
 	for i in 3:
 		_spawn_mob(Vector2(1500 + i * 140, 900 + i * 90))
+	_build_hud()
 	queue_redraw()
 
 
@@ -199,6 +200,7 @@ func _road_path(a: String, b: String) -> Array:
 
 
 func _process(dt: float) -> void:
+	_update_hud()
 	if path_pts.size() > 0:
 		var tp: Vector2 = path_pts[path_i]
 		var dd := tp - player
@@ -507,3 +509,54 @@ func _draw_net_mobs() -> void:
 		if not bool(e["alive"]):
 			continue
 		draw_circle(e["pos"], 22.0, Color(0.9, 0.3, 0.35))
+
+
+var _hud_lbl: Label = null
+var _hud_sub: Label = null
+
+
+func _build_hud() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	panel.offset_left = 180.0
+	panel.offset_right = -180.0
+	panel.offset_top = -92.0
+	panel.offset_bottom = -10.0
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.04, 0.05, 0.08, 0.92)
+	sb.border_color = Color(0.83, 0.66, 0.26, 0.9)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(14)
+	sb.content_margin_left = 18
+	sb.content_margin_right = 18
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 8
+	panel.add_theme_stylebox_override("panel", sb)
+	layer.add_child(panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 2)
+	panel.add_child(vb)
+	_hud_lbl = Label.new()
+	_hud_lbl.add_theme_font_size_override("font_size", 18)
+	_hud_lbl.add_theme_color_override("font_color", Color(0.95, 0.9, 0.75))
+	_hud_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.add_child(_hud_lbl)
+	_hud_sub = Label.new()
+	_hud_sub.add_theme_font_size_override("font_size", 14)
+	_hud_sub.add_theme_color_override("font_color", Color(0.55, 0.85, 0.9))
+	_hud_sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_sub.text = "ТАП — идти · СОБЕРИ МОРЫ · ДОЙДИ ДО ЦЕЛИ"
+	vb.add_child(_hud_sub)
+
+
+func _update_hud() -> void:
+	if _hud_lbl == null:
+		return
+	var total: int = maxi(1, path_pts.size())
+	var prog: int = int(clampf(float(path_i) / float(total), 0.0, 1.0) * 100.0)
+	var qs := "цель" if quest_state == 0 else ("в пути" if quest_state == 1 else "выполнено")
+	_hud_lbl.text = "ПУТЬ %d%% · МОРЫ %d · %s" % [prog, quest_killed, qs]
