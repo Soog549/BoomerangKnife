@@ -59,7 +59,7 @@ func _ready() -> void:
 	hud = UIKit.main_font()
 	if hud == null:
 		hud = ThemeDB.fallback_font
-	var bp := "res://assets/backgrounds-web/bg-forest.png"
+	var bp := "res://assets/backgrounds-web/map-sdxl-base-3.png"
 	if not ResourceLoader.exists(bp):
 		bp = GameState.mode_bg()
 	if ResourceLoader.exists(bp):

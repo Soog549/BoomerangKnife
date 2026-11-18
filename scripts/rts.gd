@@ -130,7 +130,7 @@ func _ready() -> void:
 	profession = str(GameState.profession)
 	skill_use = int(GameState.profession_level) * 5
 	is_client = multiplayer.multiplayer_peer != null and not multiplayer.is_server()
-	var bp := "res://assets/backgrounds-web/bg-forest.png"
+	var bp := "res://assets/backgrounds-web/map-sdxl-base-3.png"
 	if not ResourceLoader.exists(bp):
 		bp = GameState.mode_bg()
 	if ResourceLoader.exists(bp):
@@ -1101,6 +1101,14 @@ func _unhandled_input(e: InputEvent) -> void:
 			var fs := ["line", "column", "wedge", "box"]
 			formation = fs[(fs.find(formation) + 1) % fs.size()]
 			Toast.show("Строй: " + formation)
+		elif e.keycode == KEY_Q:
+			_cast_ability()
+		elif e.keycode == KEY_E:
+			var _order2 := ["hold", "aggr", "def"]
+			for u in selected:
+				var _i3: int = _order2.find(str(u.get("stance", "hold")))
+				u["stance"] = _order2[(_i3 + 1) % _order2.size()]
+			Toast.show("Стойка")
 		elif e.keycode >= KEY_1 and e.keycode <= KEY_9:
 			var g: int = int(e.keycode) - int(KEY_1) + 1
 			if e.ctrl_pressed:

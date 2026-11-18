@@ -108,7 +108,7 @@ func _ready() -> void:
 	var _ccp := GameState.chapter_char_path()
 	if _ccp != "":
 		boss_tex = load(_ccp)
-	var _tbgs := ["bg-citadel.png", "bg-forge.png", "bg-desert.png", "bg-ice.png"]
+	var _tbgs := ["map-sdxl-base-3.png", "map-imperia-v5.png", "map-painted.png"]
 	var pbg: String = "res://assets/backgrounds-web/" + str(_tbgs[randi() % _tbgs.size()])
 	if not ResourceLoader.exists(pbg):
 		pbg = GameState.mode_bg()
