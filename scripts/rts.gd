@@ -217,6 +217,13 @@ func _ready() -> void:
 		if _mb != "" and ResourceLoader.exists(_mb):
 			map_bg_tex = null
 	cam_offset = Vector2(float(my_base["x"]) - W / (2.0 * zoom), float(my_base["y"]) - H / (2.0 * zoom))
+	# --- стартовый отряд: герой + рабочий + лучник ---
+	gold = 250.0
+	wood = 100.0
+	stone = 50.0
+	_spawn(1, "hero", Vector2(float(my_base["x"]) - 120.0, float(my_base["y"]) + 70.0))
+	_spawn(1, "worker", Vector2(float(my_base["x"]) - 60.0, float(my_base["y"]) + 120.0))
+	_spawn(1, "archer", Vector2(float(my_base["x"]) - 190.0, float(my_base["y"]) + 120.0))
 	_clamp_cam()
 	var gl := FileAccess.open("res://assets/data/game-levels.json", FileAccess.READ)
 	if gl:
