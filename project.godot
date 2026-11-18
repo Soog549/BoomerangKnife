@@ -8,6 +8,10 @@ config_version=5
 
 ScoreManager="*res://scripts/score_manager.gd"
 GameState="*res://scripts/game_state.gd"
+EventBus="*res://scripts/event_bus.gd"
+ScreenFlow="*res://scripts/screen_flow.gd"
+ShotGrab="*res://scripts/shot_grab.gd"
+PerfOverlay="*res://scripts/perf_overlay.gd"
 L10N="*res://scripts/l10n.gd"
 AudioManager="*res://scripts/audio_manager.gd"
 FX="*res://scripts/fx.gd"
@@ -28,10 +32,13 @@ Toast="*res://scripts/toast.gd"
 UIPressFX="*res://scripts/ui_fx.gd"
 UIKit="*res://scripts/ui_kit.gd"
 PauseUI="*res://scripts/pause_ui.gd"
+ViewSystem="*res://scripts/view_system.gd"
+RTSController="*res://scripts/rts_controller.gd"
+Dock="*res://scripts/dock.gd"
 
 [application]
 
-config/version="1.0.282"
+config/version="1.0.297"
 config/name="BoomerangKnife"
 config/description="Hypercasual boomerang knife arcade: arena, tower defense, duels, endless."
 run/main_scene="res://scenes/main_menu.tscn"
@@ -41,18 +48,22 @@ config/quit_on_go_back=false
 
 [display]
 
-window/size/viewport_width=720
-window/size/viewport_height=1280
+window/size/viewport_width=1280
+window/size/viewport_height=720
 #window/size/window_width_override=360  # probe: native 720 for screenshots
 #window/size/window_height_override=640  # probe: native 720 for screenshots
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
+window/stretch/aspect="expand"
 window/size/resizable=true
-window/handheld/orientation=6
+window/handheld/orientation=4
 
 [gui]
 
 theme/custom="res://assets/theme/concept_theme.tres"
+
+[input_devices]
+pointing/emulate_touch_from_mouse=true
+pointing/emulate_mouse_from_touch=true
 
 [input]
 
@@ -64,8 +75,8 @@ ui_cancel={
 
 [rendering]
 
-renderer/rendering_method="mobile"
-renderer/rendering_method.mobile="mobile"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.10, 0.11, 0.18, 1)
 textures/vram_compression/import_etc2_astc=true
 
