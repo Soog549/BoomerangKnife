@@ -161,7 +161,9 @@ func _story(idx: int) -> void:
 	# СТРАНИЦА 1 — КОМИКС (страницы главы)
 	var pages: Array = []
 	var chn := int(e.get("chapter", idx + 1))
-	var _cover := str(e.get("card", ""))
+	var _cover := "res://assets/covers-web/ch%02d.jpg" % chn
+	if not ResourceLoader.exists(_cover):
+		_cover = str(e.get("card", ""))
 	if _cover != "" and ResourceLoader.exists(_cover):
 		pages.append(_cover)
 	for p in range(1, 21):
