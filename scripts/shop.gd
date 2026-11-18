@@ -4,6 +4,8 @@ extends Control
 ## Только реальные товары: герои/скины, оружие/щиты, расходники, валюта, наборы.
 
 var _tab := 0
+var _owned: Dictionary = {}
+var _rewarded: Dictionary = {}
 var _content: VBoxContainer
 var _tab_buttons: Array = []
 var _vp := Vector2(1280, 720)
@@ -111,7 +113,7 @@ func _note(text: String) -> void:
 	_content.add_child(l)
 
 
-func _card(title: String, sub: String, price: String, btn: String, soon: bool = false) -> void:
+func _card(title: String, sub: String, price: String, btn: String, soon: bool = false, cost: int = 0, cur: String = "") -> void:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = DARK
@@ -146,15 +148,14 @@ func _card(title: String, sub: String, price: String, btn: String, soon: bool = 
 	pr.add_theme_color_override("font_color", GOLD)
 	v.add_child(pr)
 	var b := Button.new()
-	b.text = btn
+	var _is_owned: bool = _owned.has(title)
+	b.text = "КУПЛЕНО" if _is_owned else btn
 	b.custom_minimum_size = Vector2(140, 44)
-	b.disabled = soon
+	b.disabled = soon or _is_owned
 	if soon:
 		b.text = "СКОРО"
-	else:
-		b.pressed.connect(func() -> void:
-			AudioManager.play("click")
-			Toast.show("Демо: " + title))
+	elif not _is_owned:
+		b.pressed.connect(func() -> void: _buy(title, cost, cur))
 	h.add_child(b)
 	_content.add_child(p)
 
@@ -163,21 +164,21 @@ func _build() -> void:
 	_clear()
 	if _tab == 0:
 		_section("РЫНОК · БЕСПЛАТНО")
-		_note("Игру можно пройти без покупок. Здесь только реальные товары: герои/скины, оружие/щиты, расходники, валюта, наборы. Стили не продаются.")
+		_note("Игру можно пройти без покупок. Только реальные товары: герои/скины, оружие/щиты, расходники, валюта, наборы. Стили не продаются.")
 		_section("ГЕРОИ / СКИНЫ")
-		_card("Инженер", "Скин героя-рабочего", "900 монет", "КУПИТЬ")
-		_card("Рыцарь", "Классический скин", "900 монет", "КУПИТЬ")
-		_card("Лучник", "Скин дальнего боя", "900 монет", "КУПИТЬ")
+		_card("Инженер", "Скин героя-рабочего", "900 монет", "КУПИТЬ", false, 900, "coins")
+		_card("Рыцарь", "Классический скин", "900 монет", "КУПИТЬ", false, 900, "coins")
+		_card("Лучник", "Скин дальнего боя", "900 монет", "КУПИТЬ", false, 900, "coins")
 		_section("ОРУЖИЕ / ЩИТЫ")
-		_card("Клинок", "Оружие ближнего боя", "600 монет", "КУПИТЬ")
-		_card("Щит стража", "Щит с реальными статами", "800 монет", "КУПИТЬ")
-		_card("Молот кузнеца", "Тяжёлое оружие", "1200 монет", "КУПИТЬ")
+		_card("Клинок", "Оружие ближнего боя", "600 монет", "КУПИТЬ", false, 600, "coins")
+		_card("Щит стража", "Щит с реальными статами", "800 монет", "КУПИТЬ", false, 800, "coins")
+		_card("Молот кузнеца", "Тяжёлое оружие", "1200 монет", "КУПИТЬ", false, 1200, "coins")
 		_section("РАСХОДНИКИ")
-		_card("Возрождение", "Один раз за забег", "50 кристаллов", "КУПИТЬ")
-		_card("XP-бустер", "На 1 час", "100 монет", "КУПИТЬ")
+		_card("Возрождение", "Один раз за забег", "50 кристаллов", "КУПИТЬ", false, 50, "crystals")
+		_card("XP-бустер", "На 1 час", "100 монет", "КУПИТЬ", false, 100, "coins")
 		_section("ВАЛЮТА")
-		_card("100 монет", "За просмотр рекламы", "бесплатно", "ПОЛУЧИТЬ")
-		_card("10 кристаллов", "За просмотр рекламы", "бесплатно", "ПОЛУЧИТЬ")
+		_card("100 монет", "За просмотр рекламы", "бесплатно", "ПОЛУЧИТЬ", false, -1, "free")
+		_card("10 кристаллов", "За просмотр рекламы", "бесплатно", "ПОЛУЧИТЬ", false, -1, "free")
 		_section("НАБОРЫ")
 		_card("Стартовый", "Скин + оружие + 300 монет", "300 кристаллов", "СКОРО", true)
 		_card("Боевой", "Возрождение + XP-бустер", "150 кристаллов", "СКОРО", true)
@@ -185,6 +186,39 @@ func _build() -> void:
 		_center_block("ЛАВКА", "ТЕХ РАБОТЫ", "Платные наборы, кристаллы и подписка появятся после запуска. Без pay-to-win: только косметика и удобство.")
 	else:
 		_center_block("КУЗНЯ", "ТЕХ РАБОТЫ", "Ковка оружия, апгрейд щитов и переплавка дублей — в разработке.")
+
+
+func _buy(title: String, cost: int, cur: String) -> void:
+	AudioManager.play("click")
+	if cost < 0:
+		if _rewarded.has(title):
+			Toast.show("Уже получено")
+			return
+		_rewarded[title] = true
+		if title.find("монет") >= 0:
+			GameState.coins += 100
+		elif title.find("кристалл") >= 0:
+			GameState.crystals += 10
+		GameState.save_settings()
+		Toast.show("Получено: " + title)
+		_build()
+		return
+	if _owned.has(title):
+		return
+	if cur == "coins":
+		if GameState.coins < cost:
+			Toast.show("Не хватает монет")
+			return
+		GameState.coins -= cost
+	elif cur == "crystals":
+		if GameState.crystals < cost:
+			Toast.show("Не хватает кристаллов")
+			return
+		GameState.crystals -= cost
+	_owned[title] = true
+	GameState.save_settings()
+	Toast.show("Куплено: " + title)
+	_build()
 
 
 func _center_block(title: String, big: String, note: String) -> void:
