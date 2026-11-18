@@ -84,6 +84,7 @@ const AVATAR_PATHS := [
 ]
 
 func _ready() -> void:
+	theme = UIStyle.make_theme()
 	_apply_style_bg()
 	_normalize_layout()
 	_add_personal_rows()

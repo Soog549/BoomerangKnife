@@ -9,6 +9,7 @@ var _secret_feedback := ""
 
 
 func _ready() -> void:
+	theme = UIStyle.make_theme()
 	var vp: Vector2 = get_viewport_rect().size
 	var bg := ColorRect.new()
 	bg.color = Color(0.035, 0.045, 0.065)

@@ -8,6 +8,7 @@ const MENU_VIEWS := {
 		["go", "res://scenes/campaign.tscn", "◆ КАМПАНИЯ"],
 		["go", "res://scenes/training.tscn", "◆ ТРЕНИРОВКА"],
 		["go", "res://scenes/archive.tscn", "◆ СЕКРЕТЫ ВЕРНА"],
+		["go", "res://scenes/shop.tscn", "ПОКУПКИ"],
 		["go", "res://scenes/settings.tscn", "◆ НАСТРОЙКИ"],
 		["quit", "", "ВЫХОД"],
 	],
@@ -47,6 +48,7 @@ func _on_stats_changed() -> void:
 
 
 func _ready() -> void:
+	theme = UIStyle.make_theme()
 	_apply_style_bg()
 	if not GameState.onboarding_done:
 		get_tree().call_deferred("change_scene_to_file", "res://scenes/onboarding.tscn")
@@ -55,6 +57,7 @@ func _ready() -> void:
 	_apply_pack_bg()
 	_show_splash()
 	_build_profile_panel()
+	_add_shop_corner()
 	AudioManager.play_for_style(GameState.style_pack)
 	Achievements.check_all()
 	GameState.apply_orientation()

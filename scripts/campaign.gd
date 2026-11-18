@@ -4,6 +4,7 @@ extends Control
 var _story_open := false
 
 func _ready() -> void:
+	theme = UIStyle.make_theme()
 	AudioManager.play("click")
 	var vp: Vector2 = get_viewport_rect().size
 	var map := TextureRect.new()

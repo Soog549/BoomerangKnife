@@ -11,6 +11,7 @@ const FAQ := [
 
 
 func _ready() -> void:
+	theme = UIStyle.make_theme()
 	var bg := ColorRect.new()
 	bg.color = GameState.ui_bg_color()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
