@@ -1,6 +1,7 @@
 extends Control
 
 func _ready() -> void:
+	theme = UIStyle.make_theme()
 	var vp: Vector2 = get_viewport_rect().size
 	var bg := ColorRect.new()
 	bg.color = Color(0.05, 0.06, 0.10)

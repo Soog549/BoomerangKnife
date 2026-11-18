@@ -7,6 +7,7 @@ extends Control
 @onready var rules_label: Label = $Center/Panel/VBox/RulesLabel
 
 func _ready() -> void:
+	theme = UIStyle.make_theme()
 	_apply_bg()
 	var _hb := get_node_or_null("UI/HomeButton")
 	if _hb != null:

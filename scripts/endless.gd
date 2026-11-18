@@ -31,6 +31,7 @@ var speed_mult := 1.0
 @onready var banner_demo: Control = $UI/BannerDemo
 
 func _ready() -> void:
+	theme = UIStyle.make_theme()
 	GameState.frontier_mode = true
 	get_tree().call_deferred("change_scene_to_file", "res://scenes/mob_arena.tscn")
 	return
