@@ -118,7 +118,7 @@ func _note(text: String) -> void:
 	_content.add_child(l)
 
 
-func _card(title: String, sub: String, price: String, btn: String, soon: bool = false, cost: int = 0, cur: String = "") -> void:
+func _card(title: String, sub: String, price: String, btn: String, soon: bool = false, cost: int = 0, cur: String = "", equip_idx: int = -1) -> void:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = DARK
@@ -154,11 +154,14 @@ func _card(title: String, sub: String, price: String, btn: String, soon: bool = 
 	v.add_child(pr)
 	var b := Button.new()
 	var _is_owned: bool = _owned.has(title)
-	b.text = "КУПЛЕНО" if _is_owned else btn
+	var _can_equip: bool = _is_owned and equip_idx >= 0 and GameState.avatar != equip_idx
+	b.text = "ВЫБРАТЬ" if _can_equip else ("ВЫБРАНО" if (_is_owned and equip_idx >= 0 and GameState.avatar == equip_idx) else ("КУПЛЕНО" if _is_owned else btn))
 	b.custom_minimum_size = Vector2(140, 44)
-	b.disabled = soon or _is_owned
+	b.disabled = soon or (_is_owned and not _can_equip)
 	if soon:
 		b.text = "СКОРО"
+	elif _can_equip:
+		b.pressed.connect(func() -> void: _equip(title, equip_idx))
 	elif not _is_owned:
 		b.pressed.connect(func() -> void: _buy(title, cost, cur))
 	h.add_child(b)
@@ -171,9 +174,9 @@ func _build() -> void:
 		_section("РЫНОК · БЕСПЛАТНО")
 		_note("Игру можно пройти без покупок. Только реальные товары: герои/скины, оружие/щиты, расходники, валюта, наборы. Стили не продаются.")
 		_section("ГЕРОИ / СКИНЫ")
-		_card("Инженер", "Скин героя-рабочего", "900 монет", "КУПИТЬ", false, 900, "coins")
-		_card("Рыцарь", "Классический скин", "900 монет", "КУПИТЬ", false, 900, "coins")
-		_card("Лучник", "Скин дальнего боя", "900 монет", "КУПИТЬ", false, 900, "coins")
+		_card("Инженер", "Скин героя-рабочего", "900 монет", "КУПИТЬ", false, 900, "coins", 17)
+		_card("Рыцарь", "Классический скин", "900 монет", "КУПИТЬ", false, 900, "coins", 4)
+		_card("Лучник", "Скин дальнего боя", "900 монет", "КУПИТЬ", false, 900, "coins", 3)
 		_section("ОРУЖИЕ / ЩИТЫ")
 		_card("Клинок", "Оружие ближнего боя", "600 монет", "КУПИТЬ", false, 600, "coins")
 		_card("Щит стража", "Щит с реальными статами", "800 монет", "КУПИТЬ", false, 800, "coins")
@@ -225,6 +228,14 @@ func _buy(title: String, cost: int, cur: String) -> void:
 	GameState.save_settings()
 	GameState.mode_save("shop_owned", {"owned": _owned, "rewarded": _rewarded})
 	Toast.show("Куплено: " + title)
+	_build()
+
+
+func _equip(title: String, idx: int) -> void:
+	AudioManager.play("click")
+	GameState.avatar = idx
+	GameState.save_settings()
+	Toast.show("Выбрано: " + title)
 	_build()
 
 
