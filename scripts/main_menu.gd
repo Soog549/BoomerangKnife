@@ -5,23 +5,11 @@ extends Control
 
 const MENU_VIEWS := {
 	"root": [
-		["sub", "empire", "◆ ИМПЕРИЯ"],
+		["go", "res://scenes/campaign.tscn", "◆ КАМПАНИЯ"],
+		["go", "res://scenes/training.tscn", "◆ ТРЕНИРОВКА"],
+		["go", "res://scenes/archive.tscn", "◆ СЕКРЕТЫ ВЕРНА"],
+		["go", "res://scenes/settings.tscn", "◆ НАСТРОЙКИ"],
 		["quit", "", "ВЫХОД"],
-	],
-	"empire": [
-		["sub", "play", "◆ ИГРАТЬ"],
-		["sub", "character", "◆ ПЕРСОНАЖ"],
-		["sub", "rewards", "◆ ЛИДЕРЫ И НАГРАДЫ"],
-		["go", "res://scenes/empire.tscn", "◆ МИРЫ И ХАБ"],
-		["back", "", "НАЗАД"],
-	],
-	"play": [
-		["go", "res://scenes/game.tscn", "◆ КАМПАНИЯ"],
-		["go", "res://scenes/endless.tscn", "◆ ЗАЩИТА РУБЕЖА"],
-		["go", "res://scenes/duel.tscn", "◆ ДУЭЛЬ"],
-		["go", "res://scenes/mob_arena.tscn", "◆ АРЕНА (МОБЫ)"],
-		["go", "res://scenes/td.tscn", "◆ ОБОРОНА"],
-		["back", "", "НАЗАД"],
 	],
 	"character": [
 		["go", "res://scenes/profile.tscn", "◆ ПРОФИЛЬ"],
@@ -45,17 +33,28 @@ const MENU_VIEWS := {
 @onready var menu_list: VBoxContainer = $MenuList
 
 var _view := "root"
+static var _daily_autoshown := false
+
+
+func _on_coins_changed(total: int) -> void:
+	if is_instance_valid(wallet_label):
+		wallet_label.text = tr("Монеты: %d") % total
+
+
+func _on_stats_changed() -> void:
+	if is_instance_valid(high_score_label):
+		high_score_label.text = tr("РЕКОРД: %d") % GameState.high_score
+
 
 func _ready() -> void:
 	_apply_style_bg()
 	if not GameState.onboarding_done:
-		get_tree().change_scene_to_file("res://scenes/onboarding.tscn")
+		get_tree().call_deferred("change_scene_to_file", "res://scenes/onboarding.tscn")
 		return
 	AudioManager.play("click")
 	_apply_pack_bg()
 	_show_splash()
 	_build_profile_panel()
-	_add_bottom_nav()
 	AudioManager.play_for_style(GameState.style_pack)
 	Achievements.check_all()
 	GameState.apply_orientation()
@@ -63,13 +62,14 @@ func _ready() -> void:
 	_build_view("root")
 	high_score_label.text = tr("РЕКОРД: %d") % GameState.high_score
 	wallet_label.text = tr("Монеты: %d") % GameState.coins
-	GameState.coins_changed.connect(func(total): if is_instance_valid(wallet_label): wallet_label.text = tr("Монеты: %d") % total)
-	GameState.stats_changed.connect(func(): if is_instance_valid(high_score_label): high_score_label.text = tr("РЕКОРД: %d") % GameState.high_score)
+	GameState.coins_changed.connect(_on_coins_changed)
+	GameState.stats_changed.connect(_on_stats_changed)
 	AdService.hide_banner()
 	# Яндекс Игры: LoadingAPI.ready() — главное меню готово к взаимодействию
 	YandexSDK.mark_ready()
 	# Автопоказ ежедневной награды (если доступна) — дружелюбное напоминание
-	if GameState.can_claim_daily():
+	if false and GameState.can_claim_daily():
+		_daily_autoshown = true
 		get_tree().call_deferred("change_scene_to_file", "res://scenes/daily_rewards.tscn")
 	if is_instance_valid(high_score_label):
 		high_score_label.visible = false
@@ -84,7 +84,7 @@ func _build_profile_panel() -> void:
 	notch_shift()
 	var panel := PanelContainer.new()
 	panel.position = Vector2(16, 54)
-	panel.custom_minimum_size = Vector2(420, 132)
+	panel.custom_minimum_size = Vector2(420, 150)
 	add_child(panel)
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 10)
@@ -98,12 +98,18 @@ func _build_profile_panel() -> void:
 	if ResourceLoader.exists(p):
 		av.texture = load(p)
 	av.custom_minimum_size = Vector2(68, 68)
+	av.mouse_filter = Control.MOUSE_FILTER_STOP
+	av.tooltip_text = tr("ПРОФИЛЬ / ИНВЕНТАРЬ")
+	av.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			AudioManager.play("click")
+			get_tree().change_scene_to_file("res://scenes/profile.tscn"))
 	av.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	av.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	hb.add_child(av)
 	var vb := VBoxContainer.new()
 	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vb.add_theme_constant_override("separation", 3)
+	vb.add_theme_constant_override("separation", 6)
 	hb.add_child(vb)
 	var lvl := Label.new()
 	lvl.text = "УРОВЕНЬ %d" % GameState.player_level
@@ -116,7 +122,7 @@ func _build_profile_panel() -> void:
 	bar.show_percentage = false
 	vb.add_child(bar)
 	var cls := Label.new()
-	cls.text = "СКИН: " + str(GameState.current_skin().get("label", "—"))
+	cls.text = "ГЕРОЙ: " + GameState.HERO_NAME
 	cls.add_theme_font_size_override("font_size", 14)
 	vb.add_child(cls)
 	if GameState.login_streak > 1:
@@ -125,10 +131,6 @@ func _build_profile_panel() -> void:
 		st.add_theme_font_size_override("font_size", 14)
 		st.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
 		vb.add_child(st)
-	var go_char := Button.new()
-	go_char.text = "▸ ПЕРСОНАЖ"
-	go_char.custom_minimum_size = Vector2(0, 34)
-	go_char.pressed.connect(func(): _go("res://scenes/profile.tscn"))
 	var coins_l := Label.new()
 	coins_l.text = "МОНЕТЫ %d" % GameState.coins
 	coins_l.add_theme_font_size_override("font_size", 14)
@@ -141,10 +143,9 @@ func _build_profile_panel() -> void:
 		dot.add_theme_font_size_override("font_size", 13)
 		dot.add_theme_color_override("font_color", Color(0.55, 0.95, 0.65))
 		vb.add_child(dot)
-	vb.add_child(go_char)
 
 func _show_splash() -> void:
-	var p := "res://assets/images/packs/%s/splash.jpg" % GameState.style_pack
+	var p := GameState.pack_asset("splash.jpg")
 	if not ResourceLoader.exists(p):
 		p = "res://assets/images/ui/splash-hd-1440x2560.png"
 	if not ResourceLoader.exists(p):
@@ -171,25 +172,6 @@ func _build_view(view: String) -> void:
 	var items: Array = MENU_VIEWS.get(view, [])
 	if items.is_empty():
 		return
-	if view == "root":
-		# Фиксированный слот под «ПРОДОЛЖИТЬ» — кнопки ниже не смещаются
-		var cont_box := VBoxContainer.new()
-		cont_box.name = "ContinueBox"
-		cont_box.custom_minimum_size = Vector2(0, 132)
-		cont_box.add_theme_constant_override("separation", 6)
-		menu_list.add_child(cont_box)
-		var modes_with := GameState.modes_with_saves()
-		while modes_with.size() > 2:
-			modes_with.pop_front()
-		for m in modes_with:
-			var mode: String = str(m)
-			var cont := Button.new()
-			cont.custom_minimum_size = Vector2(0, 62)
-			var summ: String = GameState.mode_summary(mode)
-			cont.text = tr("ПРОДОЛЖИТЬ: %s") % GameState.mode_label(mode) + (("  ·  " + summ) if summ != "" else "")
-			cont.add_theme_font_size_override("font_size", 17)
-			cont.pressed.connect(func(): _continue_mode(mode))
-			cont_box.add_child(cont)
 	for item: Array in items:
 		var btn := Button.new()
 		btn.custom_minimum_size = Vector2(0, 64)
@@ -252,7 +234,7 @@ func COINS_TABLO_build() -> void:
 
 func _apply_pack_bg() -> void:
 	var bg := get_node_or_null("Background")
-	var p := "res://assets/images/packs/%s/bg.jpg" % GameState.style_pack
+	var p := GameState.pack_asset("bg.jpg")
 	if bg != null and ResourceLoader.exists(p):
 		bg.texture = load(p)
 		if bg is TextureRect:
@@ -260,10 +242,26 @@ func _apply_pack_bg() -> void:
 			bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 
 
+func _add_tv_corner() -> void:
+	if has_node("TvCorner"):
+		return
+	var b := Button.new()
+	b.name = "TvCorner"
+	b.text = "ВИДЕО"
+	b.custom_minimum_size = Vector2(64, 56)
+	b.position = Vector2(UIKit.W - UIKit.M - 140.0, UIKit.M)
+	b.tooltip_text = "ТВ-ролик"
+	b.add_theme_font_size_override("font_size", 16)
+	b.pressed.connect(func() -> void:
+		AudioManager.play("click")
+		get_tree().change_scene_to_file("res://scenes/media_choice.tscn"))
+	add_child(b)
+
+
 func _add_shop_corner() -> void:
 	var b := Button.new()
 	b.name = "ShopCorner"
-	b.text = "🛒"
+	b.text = "◆"
 	b.custom_minimum_size = Vector2(64, 56)
 	b.position = Vector2(UIKit.W - UIKit.M - 64.0, UIKit.M)
 	b.tooltip_text = tr("МАГАЗИН")
@@ -295,14 +293,18 @@ func _continue_mode(mode: String) -> void:
 func _add_bottom_nav() -> void:
 	var vp: Vector2 = get_viewport_rect().size
 	var items := [
-		["ИГРАТЬ", "res://scenes/empire.tscn"],
+		["КАМПАНИЯ", "res://scenes/campaign.tscn"],
+		["ТРЕНИРОВКА", "res://scenes/training.tscn"],
+		["СЮЖЕТ", "res://scenes/cutscene_ch01.tscn"],
 		["ГЕРОЙ", "res://scenes/profile.tscn"],
+		["СКИЛЫ", "res://scenes/skills.tscn"],
+		["ГИЛЬДИИ", "res://scenes/guilds.tscn"],
 		["МАГАЗИН", "res://scenes/shop.tscn"],
 		["ЕЩЁ", "res://scenes/settings.tscn"],
 	]
 	var gap := 8.0
 	var left := 10.0
-	var bw: float = (vp.x - left * 2.0 - gap * 3.0) / 4.0
+	var bw: float = (vp.x - left * 2.0 - gap * float(items.size() - 1)) / float(items.size())
 	for i in items.size():
 		var b := Button.new()
 		b.name = "Nav%s" % str(i)
@@ -326,7 +328,7 @@ func _add_bottom_nav() -> void:
 			add_child(dot)
 
 func _apply_style_bg() -> void:
-	var p := "res://assets/images/packs/%s/bg.jpg" % GameState.style_pack
+	var p := GameState.pack_asset("bg.jpg")
 	if not ResourceLoader.exists(p):
 		return
 	var tr := TextureRect.new()
@@ -346,3 +348,19 @@ func hide_legacy_bg() -> void:
 			var nm := str(c.name).to_lower()
 			if nm.contains("bg") or nm.contains("background"):
 				(c as TextureRect).visible = false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F10:
+		_go("res://scenes/tv_cutscene.tscn")
+
+
+var _menu_base_y := 0.0
+
+
+func set_dock_inset(px: float) -> void:
+	if menu_list == null:
+		return
+	if _menu_base_y == 0.0:
+		_menu_base_y = menu_list.position.y
+	menu_list.position.y = _menu_base_y - px

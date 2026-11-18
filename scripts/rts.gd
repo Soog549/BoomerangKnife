@@ -42,6 +42,7 @@ var is_client := false
 var _gold_t := 0.0
 var _sel := ""
 var bg_tex: Texture2D = null
+var prop_tex: Dictionary = {}
 var selected: Array = []
 var formation := "line"
 var groups := {}
@@ -130,11 +131,15 @@ func _ready() -> void:
 	profession = str(GameState.profession)
 	skill_use = int(GameState.profession_level) * 5
 	is_client = multiplayer.multiplayer_peer != null and not multiplayer.is_server()
-	var bp := "res://assets/backgrounds-web/map-sdxl-base-3.png"
+	var bp := "res://assets/maps-web/rts-battlefield-01.png"
 	if not ResourceLoader.exists(bp):
 		bp = GameState.mode_bg()
 	if ResourceLoader.exists(bp):
 		bg_tex = load(bp)
+	for _k in ["tree", "rock"]:
+		var _pp := "res://assets/props-web/%s.png" % _k
+		if ResourceLoader.exists(_pp):
+			prop_tex[_k] = load(_pp)
 	var _bt := {}
 	for _i in [1, 2, 3]:
 		var _tp := GameState.pack_asset("tower-%d.png" % _i)
@@ -1453,6 +1458,11 @@ func _draw() -> void:
 		var dx := float(d.get("x", 0))
 		var dy := float(d.get("y", 0))
 		var ds := float(d.get("scale", 1.0))
+		var _pt = prop_tex.get(str(d.get("kind", "")))
+		if _pt != null:
+			var _ps := 96.0 * ds
+			draw_texture_rect(_pt, Rect2(dx - _ps * 0.5, dy - _ps * 0.8, _ps, _ps), false, Color(1, 1, 1, 0.95))
+			continue
 		if str(d.get("kind", "")) == "tree":
 			draw_rect(Rect2(dx - 3.0 * ds, dy - 2.0 * ds, 6.0 * ds, 14.0 * ds), Color(0.35, 0.25, 0.15))
 			draw_circle(Vector2(dx, dy - 6.0 * ds), 16.0 * ds, Color(0.2, 0.45, 0.22))
@@ -1949,6 +1959,15 @@ func _skill_effect() -> void:
 
 func _commit_build() -> void:
 	var pw := pending_pos
+	var _worker_ok := false
+	for u in selected:
+		if str(u["kind"]) == "worker" and Vector2(float(u["x"]) - pw.x, float(u["y"]) - pw.y).length() < 240.0:
+			_worker_ok = true
+			break
+	if not _worker_ok:
+		Toast.show("Нужен рабочий рядом")
+		pending_build = ""
+		return
 	match pending_build:
 		"tower":
 			if gold >= 60.0:

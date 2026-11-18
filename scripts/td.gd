@@ -31,6 +31,7 @@ var mob_td_tex: Texture2D = null
 var mob_texs: Array = []
 var boss_tex: Texture2D = null
 var bg_tex: Texture2D = null
+var prop_tex: Dictionary = {}
 var replay_btn: Button
 var paused := false
 var _pl: CanvasLayer
@@ -108,14 +109,18 @@ func _ready() -> void:
 	var _ccp := GameState.chapter_char_path()
 	if _ccp != "":
 		boss_tex = load(_ccp)
-	var _tbgs := ["map-sdxl-base-3.png", "map-imperia-v5.png", "map-painted.png"]
-	var pbg: String = "res://assets/backgrounds-web/" + str(_tbgs[randi() % _tbgs.size()])
+	var _tbgs := ["res://assets/maps-web/td-battlefield-01.png"]
+	var pbg: String = str(_tbgs[randi() % _tbgs.size()])
 	if not ResourceLoader.exists(pbg):
 		pbg = GameState.mode_bg()
 	if ResourceLoader.exists(pbg):
 		bg_tex = load(pbg)
 	elif ResourceLoader.exists("res://assets/images/arena/arena-bg.png"):
 		bg_tex = load("res://assets/images/arena/arena-bg.png")
+	for _k in ["tree", "rock"]:
+		var _pp := "res://assets/props-web/%s.png" % _k
+		if ResourceLoader.exists(_pp):
+			prop_tex[_k] = load(_pp)
 	path = _path_variant(randi() % 3)
 	position.y = 0.0
 	scale = Vector2(1280.0 / W, 720.0 / H)
@@ -159,20 +164,13 @@ func _load_towers() -> Array:
 
 
 func _path_variant(v: int) -> Array:
-	var lv: Dictionary = GameState.levels()
-	if lv is Dictionary and lv.has("td"):
-		var paths = lv["td"].get("paths", []) if lv["td"] is Dictionary else []
-		if paths is Array and paths.size() > 0:
-			var arr: Array = []
-			for p in paths[v % paths.size()]:
-				arr.append(Vector2(float(p[0]), float(p[1])))
-			if arr.size() >= 2:
-				return arr
-	if v == 0:
-		return [Vector2(-40, 540), Vector2(300, 540), Vector2(300, 180), Vector2(760, 180), Vector2(760, 820), Vector2(1200, 820), Vector2(1200, 300), Vector2(1600, 300), Vector2(1600, 660), Vector2(1830, 660)]
-	if v == 1:
-		return [Vector2(-40, 180), Vector2(520, 180), Vector2(520, 860), Vector2(1000, 860), Vector2(1000, 180), Vector2(1480, 180), Vector2(1480, 540), Vector2(1830, 540)]
-	return [Vector2(-40, 900), Vector2(400, 900), Vector2(400, 360), Vector2(900, 360), Vector2(900, 900), Vector2(1340, 900), Vector2(1340, 360), Vector2(1620, 360), Vector2(1620, 800), Vector2(1830, 800)]
+	# Плавная боевая дорога по новой карте (не атлас)
+	return [
+		Vector2(-40, 560), Vector2(240, 560), Vector2(470, 500),
+		Vector2(700, 560), Vector2(930, 620), Vector2(1160, 560),
+		Vector2(1390, 500), Vector2(1620, 560), Vector2(1830, 560)
+	]
+
 
 func _on_path(pos: Vector2) -> bool:
 	for i in range(path.size() - 1):
@@ -199,7 +197,7 @@ func _start_wave() -> void:
 		GameState.max_level_reached = wave
 		GameState.save_settings()
 	AudioManager.play("level")
-	spawn_left = 3 + wave * 2
+	spawn_left = 2 + wave * 2
 	spawn_t = 0.0
 	if wave % 5 == 0 and bounty_paid_wave != wave:
 		bounty_paid_wave = wave
@@ -270,12 +268,12 @@ func _process(dt: float) -> void:
 	t_anim += dt
 	if spawn_left <= 0 and mobs.is_empty():
 		wave_t += dt
-		if wave_t > 3.0:
+		if wave_t > 1.6:
 			wave_t = 0.0
 			_start_wave()
 	if spawn_left > 0:
 		spawn_t += dt
-		if spawn_t > 0.9:
+		if spawn_t > 0.55:
 			spawn_t = 0.0
 			spawn_left -= 1
 			var is_boss: bool = (wave % 5 == 0) and (spawn_left == 0)
@@ -396,6 +394,11 @@ func _draw() -> void:
 		draw_line(_road_pts[i], _road_pts[i + 1], Color(0.95, 0.80, 0.38, 0.75), 3.0)
 		draw_line(_road_pts[i], _road_pts[i + 1], Color(0.30, 0.80, 0.80, 0.35), 1.2)
 
+	for _i in 8:
+		var _dp := Vector2(50.0 + float((_i * 163) % int(W - 100)), 80.0 + float((_i * 227) % int(H - 300)))
+		var _dt = prop_tex.get("tree" if _i % 2 == 0 else "rock")
+		if _dt != null:
+			draw_texture_rect(_dt, Rect2(_dp.x - 34.0, _dp.y - 58.0, 68.0, 68.0), false, Color(1, 1, 1, 0.9))
 	for tw in towers:
 		var tt: Dictionary = td_towers[int(tw["type"])]
 		var c := Vector2(float(tw["x"]), float(tw["y"]))
