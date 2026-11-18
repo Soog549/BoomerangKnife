@@ -51,11 +51,11 @@ func begin() -> void:
 	# Привязываем панель к низу экрана по центру. Важно: задаём и offset_top,
 	# и offset_bottom, чтобы у контрола был ПОЛОЖИТЕЛЬНЫЙ размер (иначе панель
 	# с отрицательной высотой не отрисовывается корректно).
-	_set_anchors(_panel, 0.5, 1.0, 0.5, 1.0)
+	_set_anchors(_panel, 0.5, 0.0, 0.5, 0.0)
 	_panel.offset_left = -320.0
 	_panel.offset_right = 320.0
-	_panel.offset_top = -230.0
-	_panel.offset_bottom = -56.0
+	_panel.offset_top = 78.0
+	_panel.offset_bottom = 190.0
 	_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(_panel)
 

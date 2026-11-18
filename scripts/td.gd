@@ -1,12 +1,12 @@
 extends Node2D
-## TD-ПРОТОТИП (T1): путь, 3 типа башен, волны, ядро, экономика.
-## ДиП-Флеш-17, 2026-10-21. Портрет 720x1280.
+## TD (T1): путь, 3 типа башен, волны, ядро, экономика.
+## Ландшафт: логическое поле 1920x1080, масштаб в экран 1280x720 («отдалено», длинная тропа).
 
-const W := 720.0
-const H := 1280.0
-const CELL := 45.0
-const GX := 16
-const GY := 24
+const W := 1920.0
+const H := 1080.0
+const CELL := 60.0
+const GX := 32
+const GY := 18
 const CORE_HP := 20
 
 var path: Array = []
@@ -15,9 +15,10 @@ var mobs: Array = []
 var beams: Array = []
 var coins := 200
 var core_hp := CORE_HP
+var _skill_cd := 0.0
 var wave := 0
 var wave_t := 0.0
-var bounty_paid_wave := 0   # номер волны, за которую bounty уже выдан (защита от дублей) | wave whose bounty was paid (anti-duplicate)
+var bounty_paid_wave := 0
 var spawn_left := 0
 var spawn_t := 0.0
 var over := false
@@ -25,6 +26,7 @@ var sel_type := 0
 var t_anim := 0.0
 var tow_tex: Array = []
 var core_tex: Texture2D = null
+var gate_tex: Texture2D = null
 var mob_td_tex: Texture2D = null
 var mob_texs: Array = []
 var boss_tex: Texture2D = null
@@ -34,10 +36,15 @@ var paused := false
 var _pl: CanvasLayer
 var _pm: Control
 
+const CORE_POS := Vector2(1830, 540)
+var td_towers: Array = []
+
 const TOWER_TYPES := [
-	{"name": "СТРЕЛОК", "cost": 50, "dmg": 20.0, "cd": 0.55, "range": 165.0, "col": Color(0.35, 0.75, 1.0)},
-	{"name": "МОРОЗ",   "cost": 70, "dmg": 11.0, "cd": 0.9,  "range": 145.0, "col": Color(0.55, 0.9, 1.0)},
-	{"name": "ЭНЕРГИЯ", "cost": 90, "dmg": 50.0, "cd": 1.4,  "range": 185.0, "col": Color(1.0, 0.55, 0.9)},
+	{"name": "СТРЕЛОК", "cost": 50, "dmg": 20.0, "cd": 0.55, "range": 200.0, "col": Color(0.35, 0.75, 1.0)},
+	{"name": "МОРОЗ",   "cost": 70, "dmg": 11.0, "cd": 0.9,  "range": 175.0, "col": Color(0.55, 0.9, 1.0)},
+	{"name": "ЭНЕРГИЯ", "cost": 90, "dmg": 50.0, "cd": 1.4,  "range": 220.0, "col": Color(1.0, 0.55, 0.9)},
+	{"name": "ОГОНЬ",   "cost": 115, "dmg": 34.0, "cd": 1.05, "range": 160.0, "col": Color(1.0, 0.55, 0.2)},
+	{"name": "СНАЙПЕР", "cost": 140, "dmg": 95.0, "cd": 2.2,  "range": 340.0, "col": Color(0.95, 0.82, 0.35)},
 ]
 
 func _td_restore() -> void:
@@ -55,7 +62,9 @@ func _td_checkpoint() -> void:
 
 
 func _ready() -> void:
+	GameState.reload_content()
 	_td_restore()
+	td_towers = _load_towers()
 	PauseUI.normalize(get_node_or_null("UI/PauseMenu"))
 	var _hb := get_node_or_null("UI/HomeButton")
 	if _hb != null:
@@ -69,6 +78,9 @@ func _ready() -> void:
 			tow_tex.append(load(p))
 	if ResourceLoader.exists("res://assets/images/td/core.png"):
 		core_tex = load("res://assets/images/td/core.png")
+	var _gp := GameState.pack_asset("tower-3.png")
+	if ResourceLoader.exists(_gp):
+		gate_tex = load(_gp)
 	if ResourceLoader.exists("res://assets/images/arena/mob-runner-1.png"):
 		mob_td_tex = load("res://assets/images/arena/mob-runner-1.png")
 	for i in range(1, 4):
@@ -78,16 +90,38 @@ func _ready() -> void:
 	var bmp := "res://assets/images/packs/%s/boss-front.png" % GameState.style_pack
 	if ResourceLoader.exists(bmp):
 		boss_tex = load(bmp)
-	var pbg := "res://assets/images/packs/%s/bg.jpg" % GameState.style_pack
+	var _race := "svarghi"
+	var _idx := GameState.campaign_active
+	if _idx >= 0 and _idx < GameState.CAMPAIGN.size():
+		var _cn := int(GameState.CAMPAIGN[_idx].get("chapter", 1))
+		var _gl := FileAccess.open("res://assets/data/game-levels.json", FileAccess.READ)
+		if _gl:
+			var _gd = JSON.parse_string(_gl.get_as_text())
+			if _gd is Dictionary:
+				for _lv in _gd.get("levels", []):
+					if int(_lv.get("chapter", 0)) == _cn:
+						_race = str(_lv.get("people", _race))
+						break
+	var _cbp := "res://assets/rts/bosses/%s.jpg" % _race
+	if ResourceLoader.exists(_cbp):
+		boss_tex = load(_cbp)
+	var _ccp := GameState.chapter_char_path()
+	if _ccp != "":
+		boss_tex = load(_ccp)
+	var pbg := "res://assets/backgrounds-web/bg-citadel.png"
+	if not ResourceLoader.exists(pbg):
+		pbg = GameState.mode_bg()
 	if ResourceLoader.exists(pbg):
 		bg_tex = load(pbg)
 	elif ResourceLoader.exists("res://assets/images/arena/arena-bg.png"):
 		bg_tex = load("res://assets/images/arena/arena-bg.png")
 	path = _path_variant(randi() % 3)
+	position.y = 0.0
+	scale = Vector2(1280.0 / W, 720.0 / H)
 	replay_btn = Button.new()
 	replay_btn.text = tr("ПОВТОР")
-	replay_btn.position = Vector2(W / 2 - 120.0, H * 0.5 + 40.0)
-	replay_btn.size = Vector2(240, 56)
+	replay_btn.position = Vector2(W / 2 - 180.0, H * 0.5 + 100.0)
+	replay_btn.size = Vector2(360, 84)
 	replay_btn.visible = false
 	replay_btn.pressed.connect(func() -> void:
 		core_hp = CORE_HP
@@ -100,16 +134,44 @@ func _ready() -> void:
 		path = _path_variant(randi() % 3)
 		_start_wave())
 	add_child(replay_btn)
-	position.y = 30.0
 	_start_wave()
 	_build_pause()
 
+func _load_towers() -> Array:
+	var cat: Dictionary = GameState.catalog()
+	var bs = cat.get("buildings", []) if cat is Dictionary else []
+	if bs is Array and bs.size() > 0:
+		var arr: Array = []
+		for b in bs:
+			var c: Array = b.get("color", [0.5, 0.5, 0.5])
+			arr.append({
+				"name": str(b.get("name", "")),
+				"cost": int(b.get("cost", 50)),
+				"dmg": float(b.get("dmg", 20.0)),
+				"cd": float(b.get("cd", 1.0)),
+				"range": float(b.get("range", 200.0)),
+				"col": Color(float(c[0]), float(c[1]), float(c[2])),
+			})
+		if arr.size() > 0:
+			return arr
+	return TOWER_TYPES.duplicate(true)
+
+
 func _path_variant(v: int) -> Array:
+	var lv: Dictionary = GameState.levels()
+	if lv is Dictionary and lv.has("td"):
+		var paths = lv["td"].get("paths", []) if lv["td"] is Dictionary else []
+		if paths is Array and paths.size() > 0:
+			var arr: Array = []
+			for p in paths[v % paths.size()]:
+				arr.append(Vector2(float(p[0]), float(p[1])))
+			if arr.size() >= 2:
+				return arr
 	if v == 0:
-		return [Vector2(60, -40), Vector2(60, 180), Vector2(300, 180), Vector2(300, 380), Vector2(120, 380), Vector2(120, 600), Vector2(560, 600), Vector2(560, 780), Vector2(360, 780), Vector2(360, 840)]
+		return [Vector2(-40, 540), Vector2(300, 540), Vector2(300, 180), Vector2(760, 180), Vector2(760, 820), Vector2(1200, 820), Vector2(1200, 300), Vector2(1600, 300), Vector2(1600, 660), Vector2(1830, 660)]
 	if v == 1:
-		return [Vector2(360, -40), Vector2(360, 160), Vector2(620, 160), Vector2(620, 360), Vector2(120, 360), Vector2(120, 560), Vector2(600, 560), Vector2(600, 740), Vector2(240, 740), Vector2(240, 840), Vector2(360, 840)]
-	return [Vector2(60, 60), Vector2(660, 60), Vector2(660, 240), Vector2(120, 240), Vector2(120, 420), Vector2(620, 420), Vector2(620, 600), Vector2(160, 600), Vector2(160, 760), Vector2(560, 760), Vector2(360, 780), Vector2(360, 840)]
+		return [Vector2(-40, 180), Vector2(520, 180), Vector2(520, 860), Vector2(1000, 860), Vector2(1000, 180), Vector2(1480, 180), Vector2(1480, 540), Vector2(1830, 540)]
+	return [Vector2(-40, 900), Vector2(400, 900), Vector2(400, 360), Vector2(900, 360), Vector2(900, 900), Vector2(1340, 900), Vector2(1340, 360), Vector2(1620, 360), Vector2(1620, 800), Vector2(1830, 800)]
 
 func _on_path(pos: Vector2) -> bool:
 	for i in range(path.size() - 1):
@@ -117,16 +179,20 @@ func _on_path(pos: Vector2) -> bool:
 		var b: Vector2 = path[i + 1]
 		var seg := b - a
 		var rel := pos - a
-		if abs(rel.x) < 34.0 and abs(rel.y) < 34.0:
+		if abs(rel.x) < 44.0 and abs(rel.y) < 44.0:
 			return true
-		if seg.length() > 1.0 and abs((rel.cross(seg.normalized()))) < 34.0 and rel.dot(seg.normalized()) > -34.0 and rel.dot(seg.normalized()) < seg.length() + 34.0:
+		if seg.length() > 1.0 and abs((rel.cross(seg.normalized()))) < 44.0 and rel.dot(seg.normalized()) > -44.0 and rel.dot(seg.normalized()) < seg.length() + 44.0:
 			return true
 	return false
 
 func _start_wave() -> void:
 	wave += 1
-	if wave >= 5:
-		GameState.campaign_win()
+	var max_waves := 5
+	if GameState.campaign_active >= 0:
+		max_waves = int(GameState.campaign_level().get("waves", 5))
+	if wave >= max_waves:
+		GameState.show_victory(self, "Волн: %d" % wave)
+		return
 	_td_checkpoint()
 	if wave > GameState.max_level_reached:
 		GameState.max_level_reached = wave
@@ -134,8 +200,6 @@ func _start_wave() -> void:
 	AudioManager.play("level")
 	spawn_left = 3 + wave * 2
 	spawn_t = 0.0
-	# bounty за каждую 5-ю волну: 10 + 5*wave, один раз за волну
-	# bounty for every 5th wave: 10 + 5*wave, once per wave
 	if wave % 5 == 0 and bounty_paid_wave != wave:
 		bounty_paid_wave = wave
 		GameState.add_coins(10 + 5 * int(wave))
@@ -144,6 +208,12 @@ func _start_wave() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE:
 		_toggle_pause()
+		return
+	if e is InputEventKey and e.pressed and e.keycode == KEY_T:
+		if _skill_cd <= 0.0 and not over:
+			_skill_cd = 20.0
+			core_hp = mini(CORE_HP, core_hp + 5)
+			Toast.show("НАВЫК: ядро +5")
 		return
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 		var p: Vector2 = to_local((e as InputEventMouseButton).position)
@@ -159,38 +229,38 @@ func _unhandled_input(e: InputEvent) -> void:
 			path = _path_variant(randi() % 3)
 			_start_wave()
 			return
-		# выбор типа башни (низ экрана)
-		if p.y > float(H) - 190.0:
-			for i in 3:
-				var r := Rect2(12.0 + float(i) * 196.0, float(H) - 176.0, 186.0, 60.0)
+		if p.y > float(H) - 150.0:
+			var _n: int = td_towers.size()
+			var _bw: float = (W - 48.0 - 12.0 * float(_n - 1)) / float(_n)
+			for i in _n:
+				var r := Rect2(24.0 + float(i) * (_bw + 12.0), float(H) - 138.0, _bw, 114.0)
 				if r.has_point(p):
 					sel_type = i
 					return
 			return
-		# апгрейд существующей башни
 		for tw in towers:
-			if Vector2(float(tw["x"]), float(tw["y"])).distance_to(p) < 28.0:
+			if Vector2(float(tw["x"]), float(tw["y"])).distance_to(p) < 40.0:
 				var lvl: int = int(tw.get("lvl", 1))
 				if lvl < 3:
-					var ttu: Dictionary = TOWER_TYPES[int(tw["type"])]
+					var ttu: Dictionary = td_towers[int(tw["type"])]
 					var cost: int = int(float(ttu["cost"]) * 0.6 * float(lvl))
 					if coins >= cost:
 						coins -= cost
 						tw["lvl"] = lvl + 1
 				return
-		# постановка башни
 		var cell := Vector2(floor(p.x / CELL) * CELL + CELL * 0.5, floor(p.y / CELL) * CELL + CELL * 0.5)
-		if _on_path(cell) or p.y > 1060.0:
+		if _on_path(cell) or p.y > float(H) - 150.0:
 			return
 		for tw in towers:
-			if Vector2(tw["x"], tw["y"]).distance_to(cell) < 20.0:
+			if Vector2(tw["x"], tw["y"]).distance_to(cell) < 28.0:
 				return
-		var tt: Dictionary = TOWER_TYPES[sel_type]
+		var tt: Dictionary = td_towers[sel_type]
 		if coins >= int(tt["cost"]):
 			coins -= int(tt["cost"])
 			towers.append({"x": cell.x, "y": cell.y, "type": sel_type, "cd": 0.0, "lvl": 1})
 
 func _process(dt: float) -> void:
+	_skill_cd = maxf(0.0, _skill_cd - dt)
 	if replay_btn != null:
 		replay_btn.visible = over
 	if over:
@@ -210,18 +280,18 @@ func _process(dt: float) -> void:
 			var is_boss: bool = (wave % 5 == 0) and (spawn_left == 0)
 			var hp: float = 22.0 + float(wave) * 8.0
 			var spd: float = 17.0 + float(wave) * 0.7
-			var rr_m: float = 52.0
+			var rr_m: float = 38.0
 			if is_boss:
 				hp *= 5.0
 				spd *= 0.6
-				rr_m = 88.0
+				rr_m = 64.0
 			mobs.append({"t": 0.0, "hp": hp, "max": hp, "speed": spd, "r": rr_m, "boss": is_boss, "v": randi() % 3})
-	# мобы
 	var keep_m: Array = []
 	for m in mobs:
 		m["t"] = float(m["t"]) + float(m["speed"]) * dt / 10.0
 		if float(m["t"]) >= float(path.size() - 1):
 			core_hp -= 1
+			FX.flash(0.15, Color(1.0, 0.3, 0.3, 0.4))
 			if core_hp <= 0:
 				core_hp = 0
 				if not over:
@@ -231,17 +301,17 @@ func _process(dt: float) -> void:
 					GameState.save_settings()
 				over = true
 				GameState.mode_clear("td")
+				GameState.show_outro(false)
 			continue
 		keep_m.append(m)
 	mobs = keep_m
-	# башни
 	for tw in towers:
 		tw["cd"] = float(tw["cd"]) - dt
 		if float(tw["cd"]) > 0.0:
 			continue
-		var tt: Dictionary = TOWER_TYPES[int(tw["type"])]
+		var tt: Dictionary = td_towers[int(tw["type"])]
 		var lvl: int = int(tw.get("lvl", 1))
-		var rng: float = float(tt["range"]) + 18.0 * float(lvl - 1)
+		var rng: float = float(tt["range"]) + 24.0 * float(lvl - 1)
 		var dmg: float = float(tt["dmg"]) * 0.9 * (1.0 + 0.6 * float(lvl - 1))
 		var best: Dictionary = {}
 		var bd: float = 1e9
@@ -259,7 +329,6 @@ func _process(dt: float) -> void:
 				coins += 10
 				AudioManager.play("coin")
 				mobs.erase(best)
-	# лучи
 	var keep_b: Array = []
 	for b in beams:
 		b["t"] = float(b["t"]) - dt
@@ -275,53 +344,78 @@ func _mob_pos(m: Dictionary) -> Vector2:
 	var b: Vector2 = path[mini(i + 1, path.size() - 1)]
 	return a.lerp(b, f)
 
+func _road_band(pts: Array, hw: float) -> PackedVector2Array:
+	var left: Array = []
+	var right: Array = []
+	var n: int = pts.size()
+	for i in n:
+		var p: Vector2 = pts[i]
+		var nrm: Vector2
+		if i == 0:
+			nrm = (pts[1] - pts[0]).normalized().orthogonal()
+		elif i == n - 1:
+			nrm = (pts[i] - pts[i - 1]).normalized().orthogonal()
+		else:
+			var n0: Vector2 = (pts[i] - pts[i - 1]).normalized().orthogonal()
+			var n1: Vector2 = (pts[i + 1] - pts[i]).normalized().orthogonal()
+			var m: Vector2 = n0 + n1
+			if m.length() < 0.001:
+				nrm = n0
+			else:
+				m = m.normalized()
+				nrm = m / maxf(0.2, m.dot(n0))
+		left.append(p + nrm * hw)
+		right.append(p - nrm * hw)
+	var poly := PackedVector2Array()
+	for v in left:
+		poly.append(v)
+	for i in range(right.size() - 1, -1, -1):
+		poly.append(right[i])
+	return poly
+
+
 func _draw() -> void:
 	if bg_tex:
 		draw_texture_rect(bg_tex, Rect2(0, 0, W, H), false)
 	else:
 		draw_rect(Rect2(0, 0, W, H), Color(0.05, 0.06, 0.10))
-	# сетка
 	for x in range(GX + 1):
 		draw_line(Vector2(x * CELL, 0), Vector2(x * CELL, GY * CELL), Color(1, 1, 1, 0.045))
-	for y in range(15):
+	for y in range(GY + 1):
 		draw_line(Vector2(0, y * CELL), Vector2(W, y * CELL), Color(1, 1, 1, 0.045))
-	# путь
-	for i in range(path.size() - 1):
-		draw_line(path[i], path[i + 1], Color(0.16, 0.13, 0.11, 0.92), 64.0)
-		draw_line(path[i], path[i + 1], Color(0.62, 0.50, 0.32), 40.0)
-	# стык тропы с ядром
-	if path.size() >= 2:
-		var last: Vector2 = path[path.size() - 1]
-		draw_line(last, Vector2(360, 1006), Color(0.16, 0.13, 0.11, 0.92), 64.0)
-		draw_line(last, Vector2(360, 1006), Color(0.62, 0.50, 0.32), 40.0)
-		draw_circle(last, 32.0, Color(0.16, 0.13, 0.11, 0.92))
-		draw_circle(last, 20.0, Color(0.62, 0.50, 0.32))
+	var _road_pts: Array = path.duplicate()
+	_road_pts.append(CORE_POS)
+	draw_colored_polygon(_road_band(_road_pts, 59.0), Color(0.10, 0.08, 0.07, 0.95))
+	for _pt in _road_pts:
+		draw_circle(_pt, 59.0, Color(0.10, 0.08, 0.07, 0.95))
+	draw_colored_polygon(_road_band(_road_pts, 42.0), Color(0.70, 0.56, 0.34))
+	for _pt in _road_pts:
+		draw_circle(_pt, 42.0, Color(0.70, 0.56, 0.34))
+	for i in range(_road_pts.size() - 1):
+		draw_line(_road_pts[i], _road_pts[i + 1], Color(0.90, 0.78, 0.5, 0.55), 3.0)
 
-	# башни
 	for tw in towers:
-		var tt: Dictionary = TOWER_TYPES[int(tw["type"])]
+		var tt: Dictionary = td_towers[int(tw["type"])]
 		var c := Vector2(float(tw["x"]), float(tw["y"]))
 		var lvl: int = int(tw.get("lvl", 1))
 		if not tow_tex.is_empty():
 			var tx: Texture2D = tow_tex[int(tw["type"]) % tow_tex.size()]
-			var tsz: float = 56.0 + 6.0 * float(lvl - 1)
+			var tsz: float = 80.0 + 9.0 * float(lvl - 1)
 			draw_texture_rect(tx, Rect2(c.x - tsz * 0.5, c.y - tsz * 0.5, tsz, tsz), false)
 		else:
-			draw_circle(c, 22.0 + 3.0 * float(lvl - 1), tt["col"])
-			draw_circle(c, 12.0, Color(1, 1, 1, 0.85))
+			draw_circle(c, 32.0 + 4.0 * float(lvl - 1), tt["col"])
+			draw_circle(c, 17.0, Color(1, 1, 1, 0.85))
 		for k in lvl:
-			draw_circle(c + Vector2(-10.0 + 10.0 * float(k), 24.0), 3.0, Color(1.0, 0.9, 0.4))
-	# лучи
+			draw_circle(c + Vector2(-14.0 + 14.0 * float(k), 34.0), 4.0, Color(1.0, 0.9, 0.4))
 	for b in beams:
-		draw_line(b["a"], b["b"], Color(1, 1, 1, 0.8), 3.0)
-		draw_line(b["a"], b["b"], b["col"], 1.5)
-	# мобы
+		draw_line(b["a"], b["b"], Color(1, 1, 1, 0.8), 4.0)
+		draw_line(b["a"], b["b"], b["col"], 2.0)
 	for m in mobs:
 		var mp := _mob_pos(m)
-		var mr: float = float(m.get("r", 14.0))
+		var mr: float = float(m.get("r", 20.0))
 		var mc := Color(0.9, 0.25, 0.35) if bool(m.get("boss", false)) else Color(0.9, 0.3, 0.4)
 		if not mob_texs.is_empty() or boss_tex != null or mob_td_tex:
-			var msz: float = minf(mr * 3.2, 672.0 * 0.30)
+			var msz: float = minf(mr * 3.2, W * 0.16)
 			var mtex: Texture2D = mob_td_tex
 			if bool(m.get("boss", false)) and boss_tex != null:
 				mtex = boss_tex
@@ -334,47 +428,44 @@ func _draw() -> void:
 			if bool(m.get("boss", false)):
 				draw_circle(mp, mr * 0.55, Color(1.0, 0.8, 0.25))
 		var w: float = mr * 2.0 * (float(m["hp"]) / float(m["max"]))
-		draw_rect(Rect2(mp.x - mr, mp.y - mr - 8.0, w, 4.0), Color(1, 0.4, 0.4))
-	# ядро
-	var core := Vector2(360, 1040)
-	# Ворота Империи (наш стиль) вокруг ядра
-	draw_rect(Rect2(298, 966, 28, 110), Color(0.85, 0.70, 0.30))
-	draw_rect(Rect2(394, 966, 28, 110), Color(0.85, 0.70, 0.30))
-	draw_rect(Rect2(306, 966, 12, 110), Color(0.55, 0.12, 0.12))
-	draw_rect(Rect2(402, 966, 12, 110), Color(0.55, 0.12, 0.12))
+		draw_rect(Rect2(mp.x - mr, mp.y - mr - 12.0, w, 6.0), Color(1, 0.4, 0.4))
+	var core: Vector2 = CORE_POS
+	if gate_tex:
+		draw_texture_rect(gate_tex, Rect2(core.x - 130.0, core.y - 150.0, 260.0, 300.0), false)
+	draw_rect(Rect2(core.x - 156.0, core.y - 100.0, 22, 200), Color(0.85, 0.70, 0.30))
+	draw_rect(Rect2(core.x + 134.0, core.y - 100.0, 22, 200), Color(0.85, 0.70, 0.30))
 	if core_tex:
-		draw_texture_rect(core_tex, Rect2(core.x - 46.0, core.y - 46.0, 92.0, 92.0), false)
+		draw_texture_rect(core_tex, Rect2(core.x - 64.0, core.y - 64.0, 128.0, 128.0), false)
 	else:
-		draw_circle(core, 40.0, Color(0.2, 0.85, 0.5))
-		draw_circle(core, 26.0, Color(0.75, 1.0, 0.85))
-	draw_string(ThemeDB.fallback_font, Vector2(0, core.y - 74.0), tr("ЯДРО %d/%d") % [core_hp, CORE_HP], HORIZONTAL_ALIGNMENT_CENTER, W, 20, Color(1, 1, 1))
-	# кнопки типов
-	for i in 3:
-		var tt: Dictionary = TOWER_TYPES[i]
+		draw_circle(core, 56.0, Color(0.2, 0.85, 0.5))
+		draw_circle(core, 36.0, Color(0.75, 1.0, 0.85))
+	draw_string(ThemeDB.fallback_font, Vector2(minf(core.x - 220.0, W - 440.0), core.y - 104.0), tr("ЯДРО %d/%d") % [core_hp, CORE_HP], HORIZONTAL_ALIGNMENT_CENTER, 440.0, 30, Color(1, 1, 1))
+	var _n: int = td_towers.size()
+	var _bw: float = (W - 48.0 - 12.0 * float(_n - 1)) / float(_n)
+	for i in _n:
+		var tt: Dictionary = td_towers[i]
 		var sel: bool = i == sel_type
-		var r := Rect2(12.0 + float(i) * 196.0, float(H) - 176.0, 186.0, 60.0)
+		var r := Rect2(24.0 + float(i) * (_bw + 12.0), float(H) - 138.0, _bw, 114.0)
 		var accent: Color = tt["col"]
-		draw_rect(Rect2(r.position + Vector2(0, 3), r.size), Color(0, 0, 0, 0.35))
+		draw_rect(Rect2(r.position + Vector2(0, 5), r.size), Color(0, 0, 0, 0.35))
 		draw_rect(r, Color(0.10, 0.12, 0.18, 0.92))
-		draw_rect(Rect2(r.position, Vector2(6.0, r.size.y)), accent)
-		draw_rect(r, accent if sel else Color(accent.r, accent.g, accent.b, 0.45), false, 3.0 if sel else 2.0)
-		draw_string(ThemeDB.fallback_font, Vector2(r.position.x + 16.0, r.position.y + 27.0),
-			tr(str(tt["name"])), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(1, 1, 1))
-		draw_circle(Vector2(r.position.x + 22.0, r.position.y + 46.0), 6.0, Color(0.95, 0.78, 0.25))
-		draw_string(ThemeDB.fallback_font, Vector2(r.position.x + 34.0, r.position.y + 51.0),
-			"%d" % int(tt["cost"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1.0, 0.88, 0.55))
-		if sel:
-			draw_string(ThemeDB.fallback_font, Vector2(r.position.x + 128.0, r.position.y + 51.0),
-				tr("ВЫБРАН"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.95, 0.7, 0.9))
-	draw_string(ThemeDB.fallback_font, Vector2(0, float(H) - 200.0), tr("Выбери башню и коснись поля · коснись башни — апгрейд"), HORIZONTAL_ALIGNMENT_CENTER, W, 16, Color(0.85, 0.88, 0.95))
-	# HUD
-	draw_rect(Rect2(0, 0, W, 46), Color(0, 0, 0, 0.5))
-	draw_string(ThemeDB.fallback_font, Vector2(20, 30), tr("TD ПРОТОТИП  ВОЛНА %d  МОНЕТЫ %d") % [wave, coins], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 1, 1))
+		draw_rect(Rect2(r.position, Vector2(9.0, r.size.y)), accent)
+		draw_rect(r, accent if sel else Color(accent.r, accent.g, accent.b, 0.45), false, 4.0 if sel else 3.0)
+		draw_string(ThemeDB.fallback_font, Vector2(r.position.x + 24.0, r.position.y + 42.0),
+			tr(str(tt["name"])), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(1, 1, 1))
+		draw_circle(Vector2(r.position.x + 32.0, r.position.y + 78.0), 9.0, Color(0.95, 0.78, 0.25))
+		draw_string(ThemeDB.fallback_font, Vector2(r.position.x + 50.0, r.position.y + 86.0),
+			"%d" % int(tt["cost"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(1.0, 0.88, 0.55))
+		draw_string(ThemeDB.fallback_font, Vector2(r.position.x + 200.0, r.position.y + 86.0),
+			tr("ВЫБРАН") if sel else "", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1.0, 0.95, 0.7, 0.9))
+	draw_string(ThemeDB.fallback_font, Vector2(0, float(H) - 156.0), tr("Выбери башню и коснись поля · коснись башни — апгрейд"), HORIZONTAL_ALIGNMENT_CENTER, W, 24, Color(0.85, 0.88, 0.95))
+	draw_rect(Rect2(0, 0, W, 66), Color(0, 0, 0, 0.5))
+	draw_string(ThemeDB.fallback_font, Vector2(28, 44), tr("ОБОРОНА  ВОЛНА %d  МОНЕТЫ %d") % [wave, coins], HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1, 1, 1))
 
 	if over:
-		draw_rect(Rect2(0, 400, W, 180), Color(0, 0, 0, 0.75))
-		draw_string(ThemeDB.fallback_font, Vector2(0, 470), tr("ЯДРО ПАЛО"), HORIZONTAL_ALIGNMENT_CENTER, W, 44, Color(1, 0.35, 0.35))
-		draw_string(ThemeDB.fallback_font, Vector2(0, 520), tr("Клик - рестарт"), HORIZONTAL_ALIGNMENT_CENTER, W, 22, Color(1, 1, 1))
+		draw_rect(Rect2(0, H * 0.5 - 135.0, W, 270), Color(0, 0, 0, 0.75))
+		draw_string(ThemeDB.fallback_font, Vector2(0, H * 0.5 - 30.0), tr("ЯДРО ПАЛО"), HORIZONTAL_ALIGNMENT_CENTER, W, 66, Color(1, 0.35, 0.35))
+		draw_string(ThemeDB.fallback_font, Vector2(0, H * 0.5 + 45.0), tr("Клик - рестарт"), HORIZONTAL_ALIGNMENT_CENTER, W, 33, Color(1, 1, 1))
 
 func _build_pause() -> void:
 	_pl = CanvasLayer.new()
@@ -391,23 +482,23 @@ func _build_pause() -> void:
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_pm.add_child(dim)
 	var vb := VBoxContainer.new()
-	vb.position = Vector2(W * 0.5 - 150.0, H * 0.40)
-	vb.size = Vector2(300.0, 200.0)
+	vb.position = Vector2(W * 0.5 - 225.0, H * 0.36)
+	vb.size = Vector2(450.0, 300.0)
 	_pm.add_child(vb)
 	var b1 := Button.new()
 	b1.text = tr("ПРОДОЛЖИТЬ")
-	b1.custom_minimum_size = Vector2(300, 60)
+	b1.custom_minimum_size = Vector2(450, 90)
 	b1.pressed.connect(_toggle_pause)
 	vb.add_child(b1)
 	var b2 := Button.new()
 	b2.text = tr("В МЕНЮ")
-	b2.custom_minimum_size = Vector2(300, 60)
+	b2.custom_minimum_size = Vector2(450, 90)
 	b2.pressed.connect(_to_menu)
 	vb.add_child(b2)
 	var pb := Button.new()
 	pb.text = "II"
-	pb.position = Vector2(W - 84.0, 24.0)
-	pb.size = Vector2(56, 44)
+	pb.position = Vector2(W - 126.0, 30.0)
+	pb.size = Vector2(84, 66)
 	pb.process_mode = Node.PROCESS_MODE_ALWAYS
 	pb.pressed.connect(_toggle_pause)
 	add_child(pb)
@@ -419,4 +510,4 @@ func _toggle_pause() -> void:
 
 func _to_menu() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	get_tree().change_scene_to_file(GameState.exit_target())

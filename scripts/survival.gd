@@ -8,10 +8,12 @@ const DAY_LEN := 300.0
 const NIGHT_LEN := 180.0
 
 var player := Vector2(800, 800)
+var _joy := Vector2.ZERO
 var target := Vector2(800, 800)
 var has_target := false
 var cam: Camera2D
 var hud: Font
+var bg_tex: Texture2D = null
 
 var hp := 100.0
 var hunger := 100.0
@@ -38,9 +40,30 @@ func _ready() -> void:
 	cam.position = player
 	add_child(cam)
 	cam.make_current()
+	cam.zoom = Vector2(0.8, 0.8)
+	var _mm = load("res://scripts/minimap_draw.gd").new()
+	_mm.host = self
+	_mm.world = Vector2(W, H)
+	var _ml := CanvasLayer.new()
+	_ml.layer = 5
+	add_child(_ml)
+	_ml.add_child(_mm)
+	var _jl := CanvasLayer.new()
+	_jl.layer = 6
+	add_child(_jl)
+	var _js = load("res://scripts/virtual_joystick.gd").new()
+	var vp_s: Vector2 = get_viewport_rect().size
+	_js.zone = Rect2(0.0, vp_s.y * 0.4, vp_s.x * 0.42, vp_s.y * 0.45)
+	_js.moved.connect(func(v: Vector2) -> void: _joy = v)
+	_jl.add_child(_js)
 	hud = UIKit.main_font()
 	if hud == null:
 		hud = ThemeDB.fallback_font
+	var bp := "res://assets/backgrounds-web/bg-forest.png"
+	if not ResourceLoader.exists(bp):
+		bp = GameState.mode_bg()
+	if ResourceLoader.exists(bp):
+		bg_tex = load(bp)
 	_gen_world()
 	_load_world()
 	queue_redraw()
@@ -62,6 +85,10 @@ func _process(dt: float) -> void:
 	if dead:
 		return
 	_t += dt
+	if _joy.length() > 0.01:
+		player += _joy * 260.0 * dt
+		player.x = clampf(player.x, 0.0, W)
+		player.y = clampf(player.y, 0.0, H)
 	# время
 	var total := DAY_LEN + NIGHT_LEN
 	phase += dt / total
@@ -70,7 +97,8 @@ func _process(dt: float) -> void:
 		day += 1
 		_save_world()
 		if day >= 2:
-			GameState.campaign_win()
+			GameState.show_victory(self, "Дней: %d" % day)
+			return
 	is_night = phase >= (DAY_LEN / total)
 	# голод
 	hunger = maxf(0.0, hunger - dt * (100.0 / 480.0))
@@ -93,6 +121,7 @@ func _process(dt: float) -> void:
 		s["pos"] += (player - s["pos"]).normalized() * 46.0 * dt
 		if s["pos"].distance_to(player) < 40.0:
 			hp -= dt * 4.0
+			FX.shake(0.2, 3.0)
 			sanity = maxf(0.0, sanity - dt * 1.4)
 	# движение
 	if has_target:
@@ -106,8 +135,13 @@ func _process(dt: float) -> void:
 
 
 func _dead() -> void:
+	if dead:
+		return
 	dead = true
 	shadows.clear()
+	FX.shake(0.6, 7.0)
+	FX.flash(0.25, Color(1.0, 0.2, 0.2, 0.5))
+	GameState.show_outro(false)
 	Toast.show("Смерть. День потерян (был %d)" % day)
 
 
@@ -151,10 +185,10 @@ func _unhandled_input(e: InputEvent) -> void:
 					FX.impact("crit")
 			shadows = shadows.filter(func(x): return float(x["hp"]) > 0.0)
 		target = wp
-		has_target = true
+		has_target = false
 	elif e is InputEventScreenDrag:
 		target = get_global_mouse_position()
-		has_target = true
+		has_target = false
 
 
 func _craft(slot: int) -> void:
@@ -204,6 +238,9 @@ func _draw() -> void:
 	var night := is_night
 	var bg := Color(0.05, 0.06, 0.10) if night else Color(0.12, 0.16, 0.14)
 	draw_rect(Rect2(-400, -400, W + 800, H + 800), bg)
+	if bg_tex != null:
+		var tint := Color(0.30, 0.34, 0.46) if night else Color(0.62, 0.66, 0.72)
+		draw_texture_rect(bg_tex, Rect2(0, 0, W, H), false, tint)
 	# сетка земли
 	for x in range(0, int(W), 200):
 		for y in range(0, int(H), 200):

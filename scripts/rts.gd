@@ -130,7 +130,9 @@ func _ready() -> void:
 	profession = str(GameState.profession)
 	skill_use = int(GameState.profession_level) * 5
 	is_client = multiplayer.multiplayer_peer != null and not multiplayer.is_server()
-	var bp := GameState.mode_bg()
+	var bp := "res://assets/backgrounds-web/bg-forest.png"
+	if not ResourceLoader.exists(bp):
+		bp = GameState.mode_bg()
 	if ResourceLoader.exists(bp):
 		bg_tex = load(bp)
 	var _bt := {}

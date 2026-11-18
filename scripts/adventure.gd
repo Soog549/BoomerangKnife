@@ -26,6 +26,24 @@ var remote: Dictionary = {}
 var net_mobs: Dictionary = {}
 var _net_t := 0.0
 var comp_pos := Vector2(1240, 1240)
+var road_nodes: Dictionary = {}
+var road_edges: Array = []
+var road_wp: Dictionary = {}
+var path_pts: Array = []
+var path_i := 0
+var road_pois: Array = []
+var map_tex: Texture2D = null
+var sub_tex: Texture2D = null
+var loc_bg_tex: Texture2D = null
+var npc_lines: Dictionary = {}
+var talk_i := 0
+var secret_spots: Array = [
+	{"id": "echo", "pos": Vector2(720, 840)},
+	{"id": "rift", "pos": Vector2(1720, 1120)},
+	{"id": "ice", "pos": Vector2(1240, 1760)},
+]
+const SUBMAPS := {1: "sub-city", 3: "sub-forge", 5: "sub-rift", 7: "sub-arena"}
+const LOC_NODE := {0: "forest", 1: "city", 2: "ice", 3: "forge", 4: "forest", 5: "rift", 6: "desert", 7: "rift"}
 
 
 func _ready() -> void:
@@ -36,6 +54,20 @@ func _ready() -> void:
 	cam.position = player
 	add_child(cam)
 	cam.make_current()
+	cam.zoom = Vector2(0.6, 0.6)
+	var _mm = load("res://scripts/minimap_draw.gd").new()
+	_mm.host = self
+	_mm.world = WORLD
+	var _ml := CanvasLayer.new()
+	_ml.layer = 5
+	add_child(_ml)
+	_ml.add_child(_mm)
+	_load_roads()
+	_load_maps()
+	_load_npc()
+	for p in road_pois:
+		if str(p["type"]) == "danger":
+			_spawn_mob(p["pos"])
 	for i in 3:
 		_spawn_mob(Vector2(1500 + i * 140, 900 + i * 90))
 	queue_redraw()
@@ -45,8 +77,139 @@ func _spawn_mob(p: Vector2) -> void:
 	mobs.append({"pos": p, "hp": 3, "alive": true, "t": randf() * 6.0})
 
 
+func _load_roads() -> void:
+	var f := FileAccess.open("res://assets/data/roads.json", FileAccess.READ)
+	if f == null:
+		return
+	var d = JSON.parse_string(f.get_as_text())
+	if typeof(d) != TYPE_DICTIONARY:
+		return
+	var nodes: Dictionary = d.get("nodes", {})
+	for k in nodes.keys():
+		var n: Dictionary = nodes[k]
+		road_nodes[str(k)] = Vector2(float(n["x"]) * WORLD.x, float(n["y"]) * WORLD.y)
+	for e in d.get("edges", []):
+		road_edges.append([str(e["a"]), str(e["b"]), str(e.get("kind", "artery"))])
+	var w: Dictionary = d.get("waypoints", {})
+	for k in w.keys():
+		var arr: Array = []
+		for p in w[k]:
+			arr.append(Vector2(float(p[0]) * WORLD.x, float(p[1]) * WORLD.y))
+		road_wp[str(k)] = arr
+	for p in d.get("pois", []):
+		road_pois.append({"pos": Vector2(float(p["x"]) * WORLD.x, float(p["y"]) * WORLD.y),
+			"type": str(p.get("type", "")), "label": str(p.get("label", ""))})
+
+
+func _load_maps() -> void:
+	var mp := "res://assets/backgrounds-web/map-imperia-v5.png"
+	if ResourceLoader.exists(mp):
+		map_tex = load(mp)
+	var lb := GameState.location_bg()
+	if lb != "" and ResourceLoader.exists(lb):
+		loc_bg_tex = load(lb)
+	var sp := GameState.location_sub()
+	if sp != "" and ResourceLoader.exists(sp):
+		sub_tex = load(sp)
+
+
+func _load_npc() -> void:
+	var f := FileAccess.open("res://assets/data/npc-dialogue.json", FileAccess.READ)
+	if f == null:
+		return
+	var d = JSON.parse_string(f.get_as_text())
+	if typeof(d) == TYPE_DICTIONARY:
+		var s = d.get("situations", {})
+		if typeof(s) == TYPE_DICTIONARY:
+			npc_lines = s
+
+
+func _npc_line(n: Dictionary) -> String:
+	var sit := "greeting"
+	if bool(n.get("quest", false)) and quest_state == 0:
+		sit = "quest"
+	elif str(n.get("name", "")) == "Торговка":
+		sit = "trade"
+	elif str(n.get("name", "")) == "Страж":
+		sit = "battle"
+	var arr = npc_lines.get(sit, [])
+	if typeof(arr) != TYPE_ARRAY or arr.is_empty():
+		return str(n.get("line", ""))
+	talk_i += 1
+	return str(arr[talk_i % arr.size()])
+
+
+func _nearest_node(p: Vector2) -> String:
+	var best := ""
+	var bd := 1e18
+	for k in road_nodes.keys():
+		var dd: float = (road_nodes[k] as Vector2).distance_squared_to(p)
+		if dd < bd:
+			bd = dd
+			best = str(k)
+	return best
+
+
+func _road_path(a: String, b: String) -> Array:
+	if a == "" or b == "" or a == b:
+		return []
+	var adj: Dictionary = {}
+	for e in road_edges:
+		var x: String = e[0]
+		var y: String = e[1]
+		if not adj.has(x):
+			adj[x] = []
+		if not adj.has(y):
+			adj[y] = []
+		adj[x].append(y)
+		adj[y].append(x)
+	var q: Array = [a]
+	var prev: Dictionary = {a: ""}
+	var found := false
+	while q.size() > 0:
+		var u: String = q.pop_front()
+		if u == b:
+			found = true
+			break
+		for v in adj.get(u, []):
+			if not prev.has(v):
+				prev[v] = u
+				q.append(v)
+	if not found:
+		return []
+	var seq: Array = []
+	var u2 := b
+	while u2 != "":
+		seq.push_front(u2)
+		u2 = prev.get(u2, "")
+	var pts: Array = []
+	for i in range(seq.size() - 1):
+		var a1: String = seq[i]
+		var b1: String = seq[i + 1]
+		var wps: Array = road_wp.get(a1 + "-" + b1, [])
+		if wps.is_empty():
+			wps = road_wp.get(b1 + "-" + a1, [])
+		var seg: Array = [road_nodes[a1]]
+		seg.append_array(wps)
+		seg.append(road_nodes[b1])
+		if i > 0:
+			seg.remove_at(0)
+		pts.append_array(seg)
+	return pts
+
+
 func _process(dt: float) -> void:
-	if has_target:
+	if path_pts.size() > 0:
+		var tp: Vector2 = path_pts[path_i]
+		var dd := tp - player
+		if dd.length() > 6.0:
+			player += dd.normalized() * p_speed * dt
+		else:
+			path_i += 1
+			if path_i >= path_pts.size():
+				path_pts.clear()
+				path_i = 0
+	elif has_target:
 		var d := target - player
 		if d.length() > 6.0:
 			player += d.normalized() * p_speed * dt
@@ -85,7 +248,7 @@ func _process(dt: float) -> void:
 					quest_killed += 1
 					if quest_killed >= 3:
 						quest_state = 2
-						GameState.campaign_win()
+						GameState.show_victory(self, "Убито: %d" % quest_killed)
 						_say("Кузнец", "Вернись к кузнецу — он ждёт.")
 	for m in mobs:
 		if m["alive"]:
@@ -100,7 +263,7 @@ func _process(dt: float) -> void:
 					quest_killed += 1
 					if quest_killed >= 3:
 						quest_state = 2
-						GameState.campaign_win()
+						GameState.show_victory(self, "Убито: %d" % quest_killed)
 						_say("Кузнец", "Вернись к кузнецу — он ждёт.")
 	queue_redraw()
 
@@ -112,10 +275,18 @@ func _say(who: String, text: String) -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch and e.pressed:
-		var wp: Vector2 = get_global_mouse_position()
+		var wp := get_global_mouse_position()
+		for h in secret_spots:
+			if GameState.secret_found(str(h["id"])):
+				continue
+			if wp.distance_to(h["pos"]) < 70.0:
+				var r: Dictionary = GameState.grant_secret(str(h["id"]))
+				if not r.is_empty():
+					_say("Память", "Искра: %s · +%d монет" % [str(r.get("title", "")), int(r.get("coins", 0))])
+				return
 		for n in npcs:
 			if wp.distance_to(n["pos"]) < 60.0:
-				_say(str(n["name"]), str(n["line"]))
+				_say(str(n["name"]), _npc_line(n))
 				if bool(n["quest"]) and quest_state == 0:
 					quest_state = 1
 					_say(str(n["name"]), "Принеси три шкуры из Разлома — и я дам тебе силу.")
@@ -129,8 +300,17 @@ func _unhandled_input(e: InputEvent) -> void:
 						GameState.save_settings()
 						_say("АВРОРА", "Теперь я пойду с тобой. Не спорь.")
 				return
-		target = wp
-		has_target = true
+		var from := _nearest_node(player)
+		var to := _nearest_node(wp)
+		var rpts := _road_path(from, to)
+		if rpts.size() >= 2:
+			path_pts = rpts
+			path_pts.append(wp)
+			path_i = 0
+			has_target = false
+		else:
+			target = wp
+			has_target = true
 	elif e is InputEventScreenDrag:
 		target = get_global_mouse_position()
 		has_target = true
@@ -138,14 +318,62 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(-400, -400, WORLD.x + 800, WORLD.y + 800), Color(0.06, 0.08, 0.12))
-	# плитка земли
-	for x in range(0, int(WORLD.x), 160):
-		for y in range(0, int(WORLD.y), 160):
-			var parity: int = int(x / 160) + int(y / 160)
-			var c := Color(0.10, 0.13, 0.18) if parity % 2 == 0 else Color(0.09, 0.12, 0.16)
-			draw_rect(Rect2(x, y, 158, 158), c)
-	# дорога
-	draw_rect(Rect2(0, 1150, WORLD.x, 90), Color(0.16, 0.14, 0.12))
+	if loc_bg_tex != null:
+		draw_texture_rect(loc_bg_tex, Rect2(0, 0, WORLD.x, WORLD.y), false, Color(0.62, 0.66, 0.72))
+		draw_rect(Rect2(0, 0, WORLD.x, WORLD.y), Color(0.03, 0.05, 0.07, 0.30))
+	else:
+		# плитка земли
+		for x in range(0, int(WORLD.x), 160):
+			for y in range(0, int(WORLD.y), 160):
+				var parity: int = int(x / 160) + int(y / 160)
+				var c := Color(0.10, 0.13, 0.18) if parity % 2 == 0 else Color(0.09, 0.12, 0.16)
+				draw_rect(Rect2(x, y, 158, 158), c)
+	# дороги и тропы
+	for e in road_edges:
+		var key: String = str(e[0]) + "-" + str(e[1])
+		var kind: String = str(e[2]) if e.size() > 2 else "artery"
+		var wps: Array = road_wp.get(key, [])
+		if wps.is_empty():
+			wps = road_wp.get(str(e[1]) + "-" + str(e[0]), [])
+		var seg: Array = [road_nodes[str(e[0])]]
+		seg.append_array(wps)
+		seg.append(road_nodes[str(e[1])])
+		var pa := PackedVector2Array(seg)
+		if kind == "trail":
+			draw_polyline(pa, Color(0.20, 0.17, 0.12), 12.0)
+			draw_polyline(pa, Color(0.34, 0.28, 0.18), 7.0)
+		elif kind == "ring":
+			draw_polyline(pa, Color(0.24, 0.20, 0.15), 26.0)
+			draw_polyline(pa, Color(0.44, 0.34, 0.20), 17.0)
+		else:
+			draw_polyline(pa, Color(0.24, 0.16, 0.12), 34.0)
+			draw_polyline(pa, Color(0.56, 0.26, 0.16), 23.0)
+			draw_polyline(pa, Color(0.72, 0.42, 0.22), 10.0)
+	for k in road_nodes.keys():
+		draw_circle(road_nodes[k], 16.0, Color(0.98, 0.80, 0.35, 0.9))
+	var poi_col := {
+		"danger": Color(0.80, 0.25, 0.22), "fish": Color(0.27, 0.55, 0.75),
+		"hunt": Color(0.38, 0.63, 0.33), "trade": Color(0.83, 0.66, 0.26),
+		"arena": Color(0.78, 0.36, 0.56), "lore": Color(0.16, 0.83, 0.78)
+	}
+	for p in road_pois:
+		var c: Color = poi_col.get(str(p["type"]), Color(0.7, 0.7, 0.7))
+		var pp: Vector2 = p["pos"]
+		draw_circle(pp, 14.0, Color(0, 0, 0, 0.25))
+		draw_circle(pp, 10.0, c)
+		draw_string(_hud_font, pp + Vector2(14, 5), str(p["label"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.95, 0.85))
+	for h in secret_spots:
+		if GameState.secret_found(str(h["id"])):
+			continue
+		var hp2: Vector2 = h["pos"]
+		draw_circle(hp2, 22.0, Color(0.17, 0.83, 0.78, 0.18))
+		var dp := PackedVector2Array([hp2 + Vector2(0, -11), hp2 + Vector2(9, 0), hp2 + Vector2(0, 11), hp2 + Vector2(-9, 0)])
+		draw_colored_polygon(dp, Color(0.17, 0.83, 0.78, 0.92))
+	if path_pts.size() > 1:
+		var hp: Array = [player]
+		for i in range(path_i, path_pts.size()):
+			hp.append(path_pts[i])
+		draw_polyline(PackedVector2Array(hp), Color(0.16, 0.83, 0.78, 0.85), 8.0)
 	# NPC
 	for n in npcs:
 		var p: Vector2 = n["pos"]
@@ -184,9 +412,36 @@ func _draw() -> void:
 	var top_left: Vector2 = cam.position - vp * 0.5
 	draw_string(_hud_font, top_left + Vector2(20, 40), "КВЕСТ: %s" % _quest_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.86, 0.45))
 	draw_string(_hud_font, top_left + Vector2(20, 64), tr("Тап по NPC — говорить · тап по земле — идти"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.6, 0.8, 0.75, 0.9))
+	_draw_minimap(top_left, vp)
 	if bubble_t > 0.0:
 		draw_rect(Rect2(top_left + Vector2(20, vp.y - 160), Vector2(vp.x - 40, 70)), Color(0, 0, 0, 0.75))
 		draw_string(_hud_font, top_left + Vector2(34, vp.y - 118), bubble, HORIZONTAL_ALIGNMENT_LEFT, vp.x - 70, 15, Color(1, 1, 1))
+
+
+func _draw_minimap(tl: Vector2, vp: Vector2) -> void:
+	if map_tex == null and sub_tex == null:
+		return
+	var sz := Vector2(236, 236) if sub_tex == null else Vector2(236, 180)
+	var pos := tl + Vector2(vp.x - sz.x - 20, 18)
+	draw_rect(Rect2(pos - Vector2(6, 6), sz + Vector2(12, 12)), Color(0.04, 0.06, 0.09, 0.88))
+	draw_rect(Rect2(pos - Vector2(6, 6), sz + Vector2(12, 12)), Color(0.17, 0.83, 0.78, 0.85), false, 2.0)
+	if sub_tex != null:
+		draw_texture_rect(sub_tex, Rect2(pos, sz), false)
+		var nm := ""
+		if GameState.current_location >= 0 and GameState.current_location < GameState.LOCATIONS.size():
+			nm = str(GameState.LOCATIONS[GameState.current_location]["name"])
+		draw_string(_hud_font, pos + Vector2(6, sz.y + 17), nm, HORIZONTAL_ALIGNMENT_LEFT, sz.x - 12, 12, Color(1, 0.9, 0.7))
+	elif map_tex != null:
+		draw_texture_rect(map_tex, Rect2(pos, sz), false)
+		var nk: String = GameState.location_node()
+		if nk == "":
+			nk = str(LOC_NODE.get(GameState.current_location, "market"))
+		if road_nodes.has(nk):
+			var mp: Vector2 = road_nodes[nk]
+			var pp := pos + Vector2(mp.x / WORLD.x, mp.y / WORLD.y) * sz
+			draw_circle(pp, 9.0, Color(1, 0.85, 0.3, 0.35))
+			draw_circle(pp, 5.0, Color(1, 0.85, 0.3))
+		draw_string(_hud_font, pos + Vector2(6, sz.y + 17), "КАРТА ИМПЕРИИ", HORIZONTAL_ALIGNMENT_LEFT, sz.x - 12, 12, Color(1, 0.9, 0.7))
 
 
 func _quest_text() -> String:
