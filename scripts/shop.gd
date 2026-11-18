@@ -190,6 +190,17 @@ func _item_card(it: Dictionary, slot: String) -> void:
 	_card(nm, "%s · ур.%d" % [slot.to_upper(), lvl], "%d монет" % price, "КУПИТЬ", false, price, "item:" + eid, -1, eid)
 
 
+func _slot_label(slot: String) -> String:
+	match slot:
+		"weapon": return "ОРУЖИЕ"
+		"shield": return "ЩИТ"
+		"helmet": return "ШЛЕМ"
+		"armor": return "БРОНЯ"
+		"boots": return "САПОГИ"
+		"ring": return "КОЛЬЦО"
+	return slot.to_upper()
+
+
 func _buy_item(title: String, eid: String, price: int) -> void:
 	AudioManager.play("click")
 	if GameState.coins < price:
