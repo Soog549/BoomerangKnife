@@ -1,7 +1,7 @@
 extends Control
 
 ## Главное меню: общий список разделов, внутри — под-кнопки.
-## Разделы: ИГРАТЬ / ПЕРСОНАЖ / ЛИДЕРЫ И НАГРАДЫ / МАГАЗИН / НАСТРОЙКИ.
+## Разделы: ИГРАТЬ / ПЕРСОНАЖ / ЛИДЕРЫ И НАГРАДЫ / ПОКУПКИ / НАСТРОЙКИ.
 
 const MENU_VIEWS := {
 	"root": [
@@ -58,6 +58,7 @@ func _ready() -> void:
 	_show_splash()
 	_build_profile_panel()
 	_add_shop_corner()
+	_add_menu_diorama()
 	AudioManager.play_for_style(GameState.style_pack)
 	Achievements.check_all()
 	GameState.apply_orientation()
@@ -171,7 +172,7 @@ func _build_view(view: String) -> void:
 	for child in menu_list.get_children():
 		child.queue_free()
 	# DEDUPE_NAV — эти разделы уже есть в нижней панели
-	var bottom_nav_labels := ["ИМПЕРИЯ", "МАГАЗИН", "КОЛЛЕКЦИЯ", "НАСТРОЙКИ"]
+	var bottom_nav_labels := ["ИМПЕРИЯ", "ПОКУПКИ", "КОЛЛЕКЦИЯ", "НАСТРОЙКИ"]
 	var items: Array = MENU_VIEWS.get(view, [])
 	if items.is_empty():
 		return
@@ -261,13 +262,52 @@ func _add_tv_corner() -> void:
 	add_child(b)
 
 
+func _add_menu_diorama() -> void:
+	var vp := get_viewport_rect().size
+	var map := TextureRect.new()
+	var mp := "res://assets/maps-web/campaign-field-01.png"
+	if ResourceLoader.exists(mp):
+		map.texture = load(mp)
+	map.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	map.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	map.position = Vector2(vp.x * 0.015, vp.y * 0.50)
+	map.size = Vector2(vp.x * 0.30, vp.y * 0.44)
+	map.modulate = Color(1, 1, 1, 0.16)
+	map.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(map)
+	move_child(map, 1)
+	var hp := "res://assets/images/packs/%s/hero-front.png" % GameState.style_pack
+	if not ResourceLoader.exists(hp):
+		hp = "res://assets/images/classes_full/warrior.png"
+	var hero := TextureRect.new()
+	if ResourceLoader.exists(hp):
+		hero.texture = load(hp)
+	hero.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	hero.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	hero.position = Vector2(vp.x * 0.70, vp.y * 0.27)
+	hero.size = Vector2(vp.x * 0.24, vp.y * 0.62)
+	hero.modulate = Color(1, 1, 1, 0.42)
+	hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(hero)
+	move_child(hero, 1)
+	var t := Label.new()
+	t.text = "ИМПЕРИЯ · ВОЗВРАЩЕНИЕ"
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.position = Vector2(0, vp.y * 0.025)
+	t.size = Vector2(vp.x, 32)
+	t.add_theme_font_size_override("font_size", 18)
+	t.add_theme_color_override("font_color", Color(0.83, 0.66, 0.26, 0.75))
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(t)
+
+
 func _add_shop_corner() -> void:
 	var b := Button.new()
 	b.name = "ShopCorner"
 	b.text = "◆"
 	b.custom_minimum_size = Vector2(64, 56)
 	b.position = Vector2(UIKit.W - UIKit.M - 64.0, UIKit.M)
-	b.tooltip_text = tr("МАГАЗИН")
+	b.tooltip_text = tr("ПОКУПКИ")
 	b.pressed.connect(func() -> void:
 		AudioManager.play("click")
 		get_tree().change_scene_to_file("res://scenes/shop.tscn"))
@@ -302,7 +342,7 @@ func _add_bottom_nav() -> void:
 		["ГЕРОЙ", "res://scenes/profile.tscn"],
 		["СКИЛЫ", "res://scenes/skills.tscn"],
 		["ГИЛЬДИИ", "res://scenes/guilds.tscn"],
-		["МАГАЗИН", "res://scenes/shop.tscn"],
+		["ПОКУПКИ", "res://scenes/shop.tscn"],
 		["ЕЩЁ", "res://scenes/settings.tscn"],
 	]
 	var gap := 8.0
@@ -321,7 +361,7 @@ func _add_bottom_nav() -> void:
 			AudioManager.play("click")
 			get_tree().change_scene_to_file(path))
 		add_child(b)
-		if str(items[i][0]) == "МАГАЗИН" and GameState.daily_ready_count() > 0:
+		if str(items[i][0]) == "ПОКУПКИ" and GameState.daily_ready_count() > 0:
 			var dot := Label.new()
 			dot.text = "●"
 			dot.add_theme_font_size_override("font_size", 18)
