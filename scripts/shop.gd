@@ -237,8 +237,8 @@ func _build() -> void:
 			for _i in mini(2, _arr.size()):
 				_item_card(_arr[_i], _slot)
 		_section("РАСХОДНИКИ")
-		_card("Возрождение", "Один раз за забег", "50 кристаллов", "КУПИТЬ", false, 50, "crystals")
-		_card("XP-бустер", "На 1 час", "100 монет", "КУПИТЬ", false, 100, "coins")
+		_card("Токен возрождения", "Один раз за забег", "1200 монет", "КУПИТЬ", false, 1200, "revive")
+		_card("Бустер сердца", "+1 сердце на забег", "300 монет", "КУПИТЬ", false, 300, "booster:heart")
 		_section("ВАЛЮТА")
 		_card("100 монет", "За просмотр рекламы", "бесплатно", "ПОЛУЧИТЬ", false, -1, "free")
 		_card("10 кристаллов", "За просмотр рекламы", "бесплатно", "ПОЛУЧИТЬ", false, -1, "free")
@@ -267,6 +267,26 @@ func _build() -> void:
 
 func _buy(title: String, cost: int, cur: String) -> void:
 	AudioManager.play("click")
+	if cur == "revive":
+		if GameState.coins < cost:
+			Toast.show("Не хватает монет")
+			return
+		GameState.spend_coins(cost)
+		GameState.revive_tokens += 1
+		GameState.save_settings()
+		Toast.show("Токен возрождения +1")
+		_build()
+		return
+	if cur.begins_with("booster:"):
+		if GameState.coins < cost:
+			Toast.show("Не хватает монет")
+			return
+		GameState.spend_coins(cost)
+		GameState.add_booster(cur.substr(8), 1)
+		GameState.save_settings()
+		Toast.show("Бустер +1")
+		_build()
+		return
 	if cur.begins_with("equip:"):
 		var _eid2 := cur.substr(6)
 		if GameState.upgrade_item(_eid2):

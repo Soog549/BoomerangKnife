@@ -282,7 +282,7 @@ func _on_restart_pressed() -> void:
 func _on_gameover_menu_pressed() -> void:
 	AudioManager.play("click")
 	YandexSDK.set_gameplay(false)
-	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	get_tree().change_scene_to_file(GameState.exit_target())
 
 func _on_pause_pressed() -> void:
 	_toggle_pause()
@@ -295,7 +295,7 @@ func _on_pause_menu_pressed() -> void:
 	AudioManager.play("click")
 	get_tree().paused = false
 	YandexSDK.set_gameplay(false)
-	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	get_tree().change_scene_to_file(GameState.exit_target())
 
 func _toggle_pause() -> void:
 	if game_over:
@@ -314,7 +314,7 @@ func _add_player_character() -> void:
 	if ResourceLoader.exists(av):
 		spr.texture = load(av)
 	else:
-		var tp := "res://assets/images/packs/%s/bg.jpg" % GameState.style_pack
+		var tp := GameState.mode_bg()
 		if ResourceLoader.exists(tp):
 			spr.texture = load(tp)
 	if spr.texture != null:

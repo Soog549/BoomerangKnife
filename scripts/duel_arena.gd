@@ -97,7 +97,7 @@ func _ready() -> void:
 	msg_label.text = tr("Левая половина — Игрок 1 • Правая — Игрок 2 • тап = бросок в точку, повторный в полёте = доворот")
 	var dbg := get_node_or_null("Background")
 	if dbg != null and dbg is TextureRect:
-		var pbg := "res://assets/images/packs/%s/bg.jpg" % GameState.style_pack
+		var pbg := GameState.mode_bg()
 		if ResourceLoader.exists(pbg):
 			dbg.texture = load(pbg)
 	_banner_setup()
@@ -376,7 +376,7 @@ func _on_gameover_menu_pressed() -> void:
 	AudioManager.play("click")
 	GameState.forced_skin = -1
 	YandexSDK.set_gameplay(false)
-	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	get_tree().change_scene_to_file(GameState.exit_target())
 
 func _on_pause_pressed() -> void:
 	_toggle_pause()
@@ -389,7 +389,7 @@ func _on_pause_menu_pressed() -> void:
 	AudioManager.play("click")
 	get_tree().paused = false
 	YandexSDK.set_gameplay(false)
-	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	get_tree().change_scene_to_file(GameState.exit_target())
 
 func _toggle_pause() -> void:
 	if game_over:

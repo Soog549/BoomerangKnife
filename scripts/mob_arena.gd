@@ -314,8 +314,11 @@ func _ready() -> void:
 	revive_btn.size = Vector2(200, 52)
 	revive_btn.visible = false
 	revive_btn.pressed.connect(func() -> void:
-		if GameState.crystals >= 20:
-			GameState.crystals -= 20
+		if GameState.revive_tokens > 0 or GameState.crystals >= 20:
+			if GameState.revive_tokens > 0:
+				GameState.revive_tokens -= 1
+			else:
+				GameState.crystals -= 20
 			GameState.save_settings()
 			hp = max_hp * 0.6
 			shield = max_shield
@@ -324,7 +327,7 @@ func _ready() -> void:
 			AudioManager.play("level")
 			Telemetry.event("revive", {"mode": _mode_key})
 		else:
-			Toast.show(tr("Нужно 20 кристаллов")))
+			Toast.show(tr("Нужен токен или 20 кристаллов")))
 	add_child(revive_btn)
 
 func _spawn_mob() -> void:
