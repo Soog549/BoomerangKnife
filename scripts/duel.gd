@@ -63,15 +63,15 @@ func _accept(variant: String) -> void:
 
 func _on_decline() -> void:
 	AudioManager.play("click")
-	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	get_tree().change_scene_to_file(GameState.exit_target())
 
 func _on_back() -> void:
 	AudioManager.play("click")
-	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	get_tree().change_scene_to_file(GameState.exit_target())
 
 func _apply_bg() -> void:
 	var bg := get_node_or_null("Background")
-	var p := "res://assets/images/packs/%s/bg.jpg" % GameState.style_pack
+	var p := "res://assets/maps-web/duel-pit-01.png"
 	if bg == null or not ResourceLoader.exists(p):
 		return
 	var tex := TextureRect.new()

@@ -108,10 +108,10 @@ func _load_roads() -> void:
 
 
 func _load_maps() -> void:
-	var mp := "res://assets/backgrounds-web/map-imperia-v5.png"
+	var mp := "res://assets/maps-web/adventure-valley-01.png"
 	if ResourceLoader.exists(mp):
 		map_tex = load(mp)
-	var lb := GameState.location_bg()
+	var lb := "res://assets/maps-web/adventure-valley-01.png"
 	if lb != "" and ResourceLoader.exists(lb):
 		loc_bg_tex = load(lb)
 	var sp := GameState.location_sub()

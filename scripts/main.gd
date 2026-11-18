@@ -31,9 +31,10 @@ var paused := false
 @onready var art_background: TextureRect = $ArtBackground
 
 func _ready() -> void:
-	if not GameState.campaign_intro_seen:
+	if not GameState.campaign_intro_seen and not GameState.skip_intro:
 		_show_campaign_intro()
 		return
+	GameState.skip_intro = false
 	PauseUI.normalize(get_node_or_null("UI/PauseMenu"))
 	var _hb := get_node_or_null("UI/HomeButton")
 	if _hb != null:
@@ -82,15 +83,55 @@ func _save_screenshot() -> void:
 	print("SCRENSHOT:", ProjectSettings.globalize_path(path))
 
 func _try_load_background() -> void:
-	var sp := "res://assets/images/packs/%s/bg.jpg" % GameState.style_pack
-	var tex: Texture2D = Assets.load_tex("background", "bg_main")
-	if ResourceLoader.exists(sp):
-		tex = load(sp)
-	if tex != null:
-		art_background.texture = tex
-		art_background.stretch_mode = TextureRect.STRETCH_SCALE
+	var _map := "res://assets/maps-web/target-range-01.png"
+	if ResourceLoader.exists(_map):
+		art_background.texture = load(_map)
+		art_background.set_anchors_preset(Control.PRESET_FULL_RECT)
+		art_background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art_background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		art_background.visible = true
 		$Background.visible = false
+		return
+	var tex: Texture2D = null
+	var lb := GameState.location_bg()
+	if lb != "" and ResourceLoader.exists(lb):
+		tex = load(lb)
+	else:
+		var maps: Array = []
+		for i in range(1, 9):
+			var mp := "res://assets/images/maps/map_%d.jpg" % i
+			if ResourceLoader.exists(mp):
+				maps.append(mp)
+		if ResourceLoader.exists("res://assets/images/maps/rts_ground.jpg"):
+			maps.append("res://assets/images/maps/rts_ground.jpg")
+		if not maps.is_empty():
+			tex = load(maps[randi() % maps.size()])
+	if tex == null:
+		tex = Assets.load_tex("background", "bg_main")
+	if tex != null:
+		art_background.texture = tex
+		art_background.set_anchors_preset(Control.PRESET_FULL_RECT)
+		art_background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art_background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art_background.visible = true
+		$Background.visible = false
+		var layer := get_node_or_null("BgBackdrop")
+		if layer == null:
+			layer = CanvasLayer.new()
+			layer.name = "BgBackdrop"
+			layer.layer = -10
+			add_child(layer)
+		var bd := layer.get_node_or_null("Bd")
+		if bd == null:
+			bd = TextureRect.new()
+			bd.name = "Bd"
+			bd.set_anchors_preset(Control.PRESET_FULL_RECT)
+			bd.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			bd.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			bd.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			bd.modulate = Color(0.5, 0.5, 0.6, 1)
+			layer.add_child(bd)
+		bd.texture = tex
 
 func _add_character_preview() -> void:
 	const CF := ["warrior", "rogue", "mage", "archer", "knight", "berserker", "assassin", "paladin",
@@ -366,7 +407,7 @@ func _on_revive_pressed() -> void:
 
 func _on_gameover_menu_pressed() -> void:
 	AudioManager.play("click")
-	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	get_tree().change_scene_to_file(GameState.exit_target())
 
 func _on_pause_pressed() -> void:
 	_toggle_pause()
@@ -379,7 +420,7 @@ func _on_pause_menu_pressed() -> void:
 	AudioManager.play("click")
 	get_tree().paused = false
 	YandexSDK.set_gameplay(false)
-	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	get_tree().change_scene_to_file(GameState.exit_target())
 
 func _toggle_pause() -> void:
 	if game_over:
@@ -405,12 +446,13 @@ func _show_campaign_intro() -> void:
 	cl.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(cl)
 	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.03, 0.06, 0.96)
+	dim.color = Color(0.02, 0.03, 0.06, 1.0)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	cl.add_child(dim)
+	var vp := get_viewport_rect().size
 	var vb := VBoxContainer.new()
-	vb.position = Vector2(40, 120)
-	vb.size = Vector2(640, 900)
+	vb.position = Vector2((vp.x - 840.0) * 0.5, 96)
+	vb.size = Vector2(840.0, vp.y - 160.0)
 	vb.add_theme_constant_override("separation", 14)
 	cl.add_child(vb)
 	var t1 := Label.new()
@@ -491,7 +533,7 @@ func _maybe_location_ending() -> void:
 		var e: Dictionary = GameState.ENDINGS[kind]
 		var rr: Dictionary = GameState.ending_reward(kind)
 		var b := Button.new()
-		b.text = "%s  (+%d монет, +%d 💎, +%d осколков)" % [
+		b.text = "%s  (+%d монет, +%d ◆, +%d осколков)" % [
 			str(e["name"]), int(rr["coins"]), int(rr["crystals"]), int(rr["shards"])]
 		b.custom_minimum_size = Vector2(0, 54)
 		b.add_theme_font_size_override("font_size", 13)

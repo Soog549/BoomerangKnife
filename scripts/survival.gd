@@ -64,7 +64,7 @@ func _ready() -> void:
 		var _p := "res://assets/props-web/%s.png" % _k
 		if ResourceLoader.exists(_p):
 			prop_tex[_k] = load(_p)
-	var bp := "res://assets/backgrounds-web/map-sdxl-base-3.png"
+	var bp := "res://assets/maps-web/survival-forest-01.png"
 	if not ResourceLoader.exists(bp):
 		bp = GameState.mode_bg()
 	if ResourceLoader.exists(bp):

@@ -190,7 +190,9 @@ func _ready() -> void:
 		var pp := "res://assets/images/arena/proj-%s.png" % pk
 		if ResourceLoader.exists(pp):
 			proj_tex[pk] = load(pp)
-	var pbg := GameState.mode_bg()
+	var pbg := "res://assets/maps-web/arena-01.png"
+	if GameState.campaign_active >= 0:
+		pbg = "res://assets/maps-web/campaign-field-01.png"
 	if ResourceLoader.exists(pbg):
 		arena_bg = load(pbg)
 	elif ResourceLoader.exists("res://assets/images/arena/arena-bg.png"):
