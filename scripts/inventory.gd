@@ -5,8 +5,11 @@ extends Control
 @onready var rows: VBoxContainer = $Scroll/Rows
 @onready var armed_label: Label = $ArmedLabel
 
+var _detail_text := ""
+
 
 func _ready() -> void:
+	theme = UIStyle.make_theme()
 	AudioManager.play("click")
 	_fix_layout()
 	_rebuild()
@@ -101,13 +104,12 @@ func _build_equipment() -> void:
 		for it in ItemsDB.build_slot(str(slot)):
 			if GameState.is_equipment_owned(str(it["id"])):
 				owned_items.append(it)
+	UIKit.section(rows, tr("СНАРЯЖЕНИЕ"))
 	if owned_items.is_empty():
-		UIKit.section(rows, tr("СНАРЯЖЕНИЕ"))
 		UIKit.item(rows, tr("Пока пусто — загляни в магазин"), tr("МАГАЗИН"), func() -> void:
 			AudioManager.play("click")
 			get_tree().change_scene_to_file("res://scenes/shop.tscn"), true)
 		return
-	UIKit.section(rows, tr("СНАРЯЖЕНИЕ"))
 	var counts: Dictionary = GameState.equipment_set_counts()
 	if not counts.is_empty():
 		var best_set := ""
@@ -117,23 +119,47 @@ func _build_equipment() -> void:
 				best = int(counts[k])
 				best_set = str(k)
 		UIKit.item(rows, tr("Сет «%s»: %d/6") % [best_set, best], "+", func() -> void: pass, true)
+	if _detail_text != "":
+		var dl := Label.new()
+		dl.text = _detail_text
+		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		dl.add_theme_color_override("font_color", Color(1.0, 0.9, 0.6))
+		dl.add_theme_font_size_override("font_size", 14)
+		rows.add_child(dl)
+	var grid := GridContainer.new()
+	grid.columns = 6
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	rows.add_child(grid)
 	for it in owned_items:
 		var eq_id: String = str(it["id"])
 		var slot: String = str(it["slot"])
 		var equipped: bool = GameState.equipped_in(slot) == eq_id
-		var sub := "%s · ур.%d · %s%s" % [
-			str(it.get("quality_name", "")), int(it.get("req_level", 1)),
-			str(it.get("stats_text", "")), ("  —  " + tr("надето")) if equipped else ""]
-		UIKit.item(rows, "%s — %s" % [str(it.get("name", "")), sub],
-			tr("СНЯТЬ") if equipped else tr("НАДЕТЬ"),
-			func() -> void:
-				AudioManager.play("click")
-				if equipped:
-					GameState.unequip_slot(slot)
-				else:
-					GameState.equip_item(eq_id)
-				_rebuild(),
-			false)
+		var col: Color = it.get("color", Color(0.7, 0.7, 0.8))
+		var nm := str(it.get("name", ""))
+		var sub := "%s · ур.%d · %s" % [str(it.get("quality_name", "")), int(it.get("req_level", 1)), str(it.get("stats_text", ""))]
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(92, 92)
+		b.text = nm.substr(0, 10)
+		b.add_theme_font_size_override("font_size", 11)
+		b.add_theme_color_override("font_color", col.lerp(Color(1, 1, 1), 0.25))
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(col.r * 0.12, col.g * 0.12, col.b * 0.12, 0.95)
+		sb.border_color = Color(1.0, 0.86, 0.45) if equipped else Color(col.r, col.g, col.b, 0.85)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(8)
+		b.add_theme_stylebox_override("normal", sb)
+		b.tooltip_text = "%s\n%s\n%s" % [nm, sub, tr("надето") if equipped else tr("тап — надеть")]
+		b.pressed.connect(func() -> void:
+			AudioManager.play("click")
+			if GameState.equipped_in(slot) == eq_id:
+				GameState.unequip_slot(slot)
+				_detail_text = "%s — %s · %s" % [nm, sub, tr("снято")]
+			else:
+				GameState.equip_item(eq_id)
+				_detail_text = "%s — %s · %s" % [nm, sub, tr("надето")]
+			_rebuild())
+		grid.add_child(b)
 
 func _build_glyphs() -> void:
 	UIKit.section(rows, tr("ГЛИФЫ"))

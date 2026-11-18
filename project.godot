@@ -5,6 +5,7 @@
 config_version=5
 
 [autoload]
+HudNav="*res://scripts/hud_nav.gd"
 
 ScoreManager="*res://scripts/score_manager.gd"
 GameState="*res://scripts/game_state.gd"

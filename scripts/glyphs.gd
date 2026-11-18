@@ -9,8 +9,16 @@ extends Control
 @onready var rows: VBoxContainer = $Scroll/Rows
 
 func _ready() -> void:
+	theme = UIStyle.make_theme()
 	UIKit.normalize(self)
 	AudioManager.play("click")
+	wallet_label.position = Vector2(36, 44)
+	slots_label.position = Vector2(36, 70)
+	shards_label.position = Vector2(36, 96)
+	var _sc := get_node_or_null("Scroll")
+	if _sc is Control:
+		(_sc as Control).position = Vector2(36, 120)
+		(_sc as Control).size = Vector2(UIKit.W - 72.0, UIKit.H - 120.0 - 110.0)
 	_rebuild()
 	GameState.economy_changed.connect(_rebuild)
 	GameState.coins_changed.connect(func(t): wallet_label.text = tr("Монеты: %d • %d • %d") % [t, GameState.crystals, GameState.shards])
