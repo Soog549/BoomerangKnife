@@ -14,6 +14,7 @@ var has_target := false
 var cam: Camera2D
 var hud: Font
 var bg_tex: Texture2D = null
+var prop_tex: Dictionary = {}
 
 var hp := 100.0
 var hunger := 100.0
@@ -59,6 +60,10 @@ func _ready() -> void:
 	hud = UIKit.main_font()
 	if hud == null:
 		hud = ThemeDB.fallback_font
+	for _k in ["tree", "rock", "flower", "mine"]:
+		var _p := "res://assets/props-web/%s.png" % _k
+		if ResourceLoader.exists(_p):
+			prop_tex[_k] = load(_p)
 	var bp := "res://assets/backgrounds-web/map-sdxl-base-3.png"
 	if not ResourceLoader.exists(bp):
 		bp = GameState.mode_bg()
@@ -70,19 +75,19 @@ func _ready() -> void:
 
 
 func _gen_world() -> void:
-	for i in 26:
+	for i in 8:
 		var p := Vector2(randf_range(120, W - 120), randf_range(120, H - 120))
 		nodes.append({"type": "tree", "pos": p, "hp": 2, "v": i % 3})
-	for i in 18:
+	for i in 8:
 		var p := Vector2(randf_range(120, W - 120), randf_range(120, H - 120))
 		nodes.append({"type": "stone", "pos": p, "hp": 2, "v": i % 3})
-	for i in 14:
+	for i in 7:
 		var p := Vector2(randf_range(120, W - 120), randf_range(120, H - 120))
 		nodes.append({"type": "berry", "pos": p, "hp": 3})
 	for i in 12:
 		var p := Vector2(randf_range(120, W - 120), randf_range(120, H - 120))
 		nodes.append({"type": "flower", "pos": p, "hp": 1, "v": i % 3})
-	for i in 6:
+	for i in 4:
 		var p := Vector2(randf_range(120, W - 120), randf_range(120, H - 120))
 		nodes.append({"type": "mine", "pos": p, "hp": 4, "v": i % 3})
 
@@ -263,6 +268,17 @@ func _draw() -> void:
 			continue
 		var p: Vector2 = n["pos"]
 		var v: int = int(n.get("v", 0))
+		var _pt = prop_tex.get(str(n["type"]))
+		if _pt != null:
+			var _sz := 54.0
+			if str(n["type"]) == "tree": _sz = 84.0
+			elif str(n["type"]) == "flower": _sz = 34.0
+			elif str(n["type"]) == "mine": _sz = 56.0
+			var _tint := Color(1, 1, 1, 1)
+			if v == 1: _tint = Color(0.88, 1.0, 0.95, 1.0)
+			elif v == 2: _tint = Color(0.95, 0.86, 1.0, 1.0)
+			draw_texture_rect(_pt, Rect2(p.x - _sz * 0.5, p.y - _sz * 0.8, _sz, _sz), false, _tint)
+			continue
 		match str(n["type"]):
 			"tree":
 				draw_circle(p + Vector2(6, 2), 22.0, Color(0, 0, 0, 0.18))
