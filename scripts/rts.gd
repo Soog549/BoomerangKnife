@@ -19,7 +19,7 @@ const RACE_UNITS := {
 }
 const BUILD_KINDS := ["warrior", "archer", "worker", "smith", "assassin", "hero"]
 
-var gold := 120.0
+var gold := 200.0
 var my_base := {"x": 480.0, "y": MAP_H / 2.0, "hp": 300.0, "max": 300.0}
 var enemy_base := {"x": MAP_W - 480.0, "y": MAP_H / 2.0, "hp": 300.0, "max": 300.0}
 var units: Array = []
@@ -210,7 +210,7 @@ func _ready() -> void:
 		if _mb == "" or not ResourceLoader.exists(_mb):
 			_mb = str(_rtsd.get("map_bg", ""))
 		if _mb != "" and ResourceLoader.exists(_mb):
-			map_bg_tex = load(_mb)
+			map_bg_tex = null
 	cam_offset = Vector2(float(my_base["x"]) - W / (2.0 * zoom), float(my_base["y"]) - H / (2.0 * zoom))
 	_clamp_cam()
 	var gl := FileAccess.open("res://assets/data/game-levels.json", FileAccess.READ)

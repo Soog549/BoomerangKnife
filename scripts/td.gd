@@ -108,7 +108,8 @@ func _ready() -> void:
 	var _ccp := GameState.chapter_char_path()
 	if _ccp != "":
 		boss_tex = load(_ccp)
-	var pbg := "res://assets/backgrounds-web/bg-citadel.png"
+	var _tbgs := ["bg-citadel.png", "bg-forge.png", "bg-desert.png", "bg-ice.png"]
+	var pbg: String = "res://assets/backgrounds-web/" + str(_tbgs[randi() % _tbgs.size()])
 	if not ResourceLoader.exists(pbg):
 		pbg = GameState.mode_bg()
 	if ResourceLoader.exists(pbg):
@@ -385,14 +386,15 @@ func _draw() -> void:
 		draw_line(Vector2(0, y * CELL), Vector2(W, y * CELL), Color(1, 1, 1, 0.045))
 	var _road_pts: Array = path.duplicate()
 	_road_pts.append(CORE_POS)
-	draw_colored_polygon(_road_band(_road_pts, 59.0), Color(0.10, 0.08, 0.07, 0.95))
+	draw_colored_polygon(_road_band(_road_pts, 59.0), Color(0.04, 0.05, 0.07, 0.98))
 	for _pt in _road_pts:
-		draw_circle(_pt, 59.0, Color(0.10, 0.08, 0.07, 0.95))
-	draw_colored_polygon(_road_band(_road_pts, 42.0), Color(0.70, 0.56, 0.34))
+		draw_circle(_pt, 59.0, Color(0.04, 0.05, 0.07, 0.98))
+	draw_colored_polygon(_road_band(_road_pts, 42.0), Color(0.30, 0.26, 0.18))
 	for _pt in _road_pts:
-		draw_circle(_pt, 42.0, Color(0.70, 0.56, 0.34))
+		draw_circle(_pt, 42.0, Color(0.30, 0.26, 0.18))
 	for i in range(_road_pts.size() - 1):
-		draw_line(_road_pts[i], _road_pts[i + 1], Color(0.90, 0.78, 0.5, 0.55), 3.0)
+		draw_line(_road_pts[i], _road_pts[i + 1], Color(0.95, 0.80, 0.38, 0.75), 3.0)
+		draw_line(_road_pts[i], _road_pts[i + 1], Color(0.30, 0.80, 0.80, 0.35), 1.2)
 
 	for tw in towers:
 		var tt: Dictionary = td_towers[int(tw["type"])]

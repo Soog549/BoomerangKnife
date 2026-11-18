@@ -79,6 +79,12 @@ func _gen_world() -> void:
 	for i in 14:
 		var p := Vector2(randf_range(120, W - 120), randf_range(120, H - 120))
 		nodes.append({"type": "berry", "pos": p, "hp": 3})
+	for i in 12:
+		var p := Vector2(randf_range(120, W - 120), randf_range(120, H - 120))
+		nodes.append({"type": "flower", "pos": p, "hp": 1})
+	for i in 6:
+		var p := Vector2(randf_range(120, W - 120), randf_range(120, H - 120))
+		nodes.append({"type": "mine", "pos": p, "hp": 4})
 
 
 func _process(dt: float) -> void:
@@ -279,6 +285,19 @@ func _draw() -> void:
 					var ba: float = TAU * float(bi) / 5.0 + 0.4
 					draw_circle(p + Vector2(cos(ba), sin(ba)) * 8.0, 4.5, Color(0.95, 0.72, 0.25))
 				draw_circle(p, 4.0, Color(1.0, 0.86, 0.45))
+			"flower":
+				draw_line(p + Vector2(0, 8), p + Vector2(0, -10), Color(0.20, 0.55, 0.55), 3.0)
+				for fi in 6:
+					var fa: float = TAU * float(fi) / 6.0
+					draw_circle(p + Vector2(cos(fa), sin(fa)) * 8.0, 5.0, Color(0.95, 0.82, 0.40))
+				draw_circle(p, 4.0, Color(0.30, 0.85, 0.85))
+			"mine":
+				draw_circle(p + Vector2(4, 8), 20.0, Color(0, 0, 0, 0.18))
+				for mi in 3:
+					var ma: float = -PI / 2.0 + (float(mi) - 1.0) * 0.6
+					var tip := p + Vector2(cos(ma), sin(ma)) * 26.0
+					draw_line(p, tip, Color(0.35, 0.75, 0.78), 8.0)
+					draw_circle(tip, 5.0, Color(0.95, 0.82, 0.40))
 	# тени
 	for s in shadows:
 		draw_circle(s["pos"], 24.0, Color(0.15, 0.05, 0.25, 0.85))
