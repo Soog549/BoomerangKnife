@@ -23,6 +23,10 @@ var spawn_left := 0
 var spawn_t := 0.0
 var over := false
 var sel_type := 0
+var worker_pos := Vector2(180, 360)
+var worker_target := Vector2(180, 360)
+var worker_speed := 240.0
+var worker_tex: Texture2D = null
 var t_anim := 0.0
 var tow_tex: Array = []
 var core_tex: Texture2D = null
@@ -121,6 +125,10 @@ func _ready() -> void:
 		var _pp := "res://assets/props-web/%s.png" % _k
 		if ResourceLoader.exists(_pp):
 			prop_tex[_k] = load(_pp)
+	if ResourceLoader.exists("res://assets/images/classes/engineer.png"):
+		worker_tex = load("res://assets/images/classes/engineer.png")
+	worker_pos = Vector2(float(W) * 0.12, float(H) * 0.5)
+	worker_target = worker_pos
 	path = _path_variant(randi() % 3)
 	position.y = 0.0
 	scale = Vector2(1280.0 / W, 720.0 / H)
@@ -214,6 +222,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			core_hp = mini(CORE_HP, core_hp + 5)
 			Toast.show("НАВЫК: ядро +5")
 		return
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
+		worker_target = to_local((e as InputEventMouseButton).position)
+		return
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 		var p: Vector2 = to_local((e as InputEventMouseButton).position)
 		if over:
@@ -253,6 +264,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		for tw in towers:
 			if Vector2(tw["x"], tw["y"]).distance_to(cell) < 28.0:
 				return
+		if cell.distance_to(worker_pos) > 260.0:
+			Toast.show("Рабочий далеко — подойди ближе")
+			return
 		var tt: Dictionary = td_towers[sel_type]
 		if coins >= int(tt["cost"]):
 			coins -= int(tt["cost"])
@@ -266,6 +280,18 @@ func _process(dt: float) -> void:
 		queue_redraw()
 		return
 	t_anim += dt
+	var _mv := Vector2.ZERO
+	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): _mv.x -= 1.0
+	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): _mv.x += 1.0
+	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): _mv.y -= 1.0
+	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): _mv.y += 1.0
+	if _mv != Vector2.ZERO:
+		worker_pos += _mv.normalized() * worker_speed * dt
+		worker_target = worker_pos
+	else:
+		worker_pos = worker_pos.move_toward(worker_target, worker_speed * dt)
+	worker_pos.x = clampf(worker_pos.x, 20.0, float(W) - 20.0)
+	worker_pos.y = clampf(worker_pos.y, 20.0, float(H) - 160.0)
 	if spawn_left <= 0 and mobs.is_empty():
 		wave_t += dt
 		if wave_t > 1.6:
@@ -399,6 +425,10 @@ func _draw() -> void:
 		var _dt = prop_tex.get("tree" if _i % 2 == 0 else "rock")
 		if _dt != null:
 			draw_texture_rect(_dt, Rect2(_dp.x - 34.0, _dp.y - 58.0, 68.0, 68.0), false, Color(1, 1, 1, 0.9))
+	if worker_tex != null:
+		draw_texture_rect(worker_tex, Rect2(worker_pos.x - 30.0, worker_pos.y - 76.0, 60.0, 76.0), false)
+	else:
+		draw_circle(worker_pos, 16.0, Color(0.35, 0.85, 0.8))
 	for tw in towers:
 		var tt: Dictionary = td_towers[int(tw["type"])]
 		var c := Vector2(float(tw["x"]), float(tw["y"]))

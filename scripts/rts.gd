@@ -1960,8 +1960,8 @@ func _skill_effect() -> void:
 func _commit_build() -> void:
 	var pw := pending_pos
 	var _worker_ok := false
-	for u in selected:
-		if str(u["kind"]) == "worker" and Vector2(float(u["x"]) - pw.x, float(u["y"]) - pw.y).length() < 240.0:
+	for u in units:
+		if int(u["side"]) == 1 and str(u["kind"]) == "worker" and Vector2(float(u["x"]) - pw.x, float(u["y"]) - pw.y).length() < 240.0:
 			_worker_ok = true
 			break
 	if not _worker_ok:
