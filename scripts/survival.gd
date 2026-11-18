@@ -353,8 +353,7 @@ func _draw() -> void:
 	draw_string(hud, tl + Vector2(18, 130), tr("Тап по ресурсу — собрать · тап по земле — идти"),
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.6, 0.8, 0.75, 0.9))
 	# крафт-панель
-	draw_rect(Rect2(tl.x, tl.y + vp.y - 150.0, vp.x, 150.0), Color(0.04, 0.05, 0.08, 0.82))
-	draw_line(Vector2(tl.x, tl.y + vp.y - 150.0), Vector2(tl.x + vp.x, tl.y + vp.y - 150.0), Color(0.83, 0.66, 0.26, 0.8), 2.0)
+	HUDKit.deck(self, Rect2(tl.x, tl.y + vp.y - 150.0, vp.x, 150.0))
 	var by: float = vp.y - 108.0
 	for i in 4:
 		var r := Rect2(tl.x + 10 + i * (vp.x / 4.0), tl.y + by, vp.x / 4.0 - 14, 92)

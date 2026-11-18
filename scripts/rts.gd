@@ -1610,8 +1610,7 @@ func _draw() -> void:
 		draw_rect(r, Color(0.35, 0.95, 0.75, 0.7), false, 2.0)
 	# ===== НИЖНЯЯ ПАНЕЛЬ: ИНФО (слева) =====
 	var _p0 := H - 274.0
-	draw_rect(Rect2(0, _p0, W, H - 8.0 - _p0), Color(0.05, 0.06, 0.09, 0.94))
-	draw_rect(Rect2(0, _p0, W, 2), Color(0.83, 0.66, 0.26, 0.9))
+	HUDKit.deck(self, Rect2(0, _p0, W, H - 8.0 - _p0))
 	var _cn := 1
 	var _idx := GameState.campaign_active
 	if _idx >= 0 and _idx < GameState.CAMPAIGN.size():
