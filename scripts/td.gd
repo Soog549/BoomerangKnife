@@ -26,6 +26,7 @@ var sel_type := 0
 var worker_pos := Vector2(180, 360)
 var worker_target := Vector2(180, 360)
 var worker_speed := 240.0
+var worker_atk_cd := 0.0
 var worker_tex: Texture2D = null
 var t_anim := 0.0
 var tow_tex: Array = []
@@ -292,6 +293,20 @@ func _process(dt: float) -> void:
 		worker_pos = worker_pos.move_toward(worker_target, worker_speed * dt)
 	worker_pos.x = clampf(worker_pos.x, 20.0, float(W) - 20.0)
 	worker_pos.y = clampf(worker_pos.y, 20.0, float(H) - 160.0)
+	# рабочая помощь: ремонт ядра + удар по ближнему врагу
+	if worker_pos.distance_to(CORE_POS) < 220.0 and core_hp < CORE_HP:
+		core_hp = mini(CORE_HP, core_hp + int(2.0 * dt) + (1 if randf() < dt * 2.0 else 0))
+	worker_atk_cd = maxf(0.0, worker_atk_cd - dt)
+	if worker_atk_cd <= 0.0:
+		for m in mobs:
+			if float(m.get("hp", 0.0)) <= 0.0:
+				continue
+			var _mp: Vector2 = _mob_pos(m)
+			if _mp.distance_to(worker_pos) < 170.0:
+				m["hp"] = float(m["hp"]) - 12.0
+				beams.append({"a": worker_pos, "b": _mp, "col": Color(0.35, 0.9, 0.85)})
+				worker_atk_cd = 0.8
+				break
 	if spawn_left <= 0 and mobs.is_empty():
 		wave_t += dt
 		if wave_t > 1.6:
