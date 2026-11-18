@@ -118,7 +118,7 @@ func _note(text: String) -> void:
 	_content.add_child(l)
 
 
-func _card(title: String, sub: String, price: String, btn: String, soon: bool = false, cost: int = 0, cur: String = "", equip_idx: int = -1) -> void:
+func _card(title: String, sub: String, price: String, btn: String, soon: bool = false, cost: int = 0, cur: String = "", equip_idx: int = -1, equip_id: String = "") -> void:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = DARK
@@ -141,12 +141,12 @@ func _card(title: String, sub: String, price: String, btn: String, soon: bool = 
 	t.add_theme_font_size_override("font_size", 16)
 	t.add_theme_color_override("font_color", CREAM)
 	v.add_child(t)
-	var s := Label.new()
-	s.text = sub
-	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	s.add_theme_font_size_override("font_size", 12)
-	s.add_theme_color_override("font_color", Color(0.7, 0.76, 0.85))
-	v.add_child(s)
+	var sl := Label.new()
+	sl.text = sub
+	sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sl.add_theme_font_size_override("font_size", 12)
+	sl.add_theme_color_override("font_color", Color(0.7, 0.76, 0.85))
+	v.add_child(sl)
 	var pr := Label.new()
 	pr.text = price
 	pr.add_theme_font_size_override("font_size", 13)
@@ -154,18 +154,61 @@ func _card(title: String, sub: String, price: String, btn: String, soon: bool = 
 	v.add_child(pr)
 	var b := Button.new()
 	var _is_owned: bool = _owned.has(title)
-	var _can_equip: bool = _is_owned and equip_idx >= 0 and GameState.avatar != equip_idx
-	b.text = "ВЫБРАТЬ" if _can_equip else ("ВЫБРАНО" if (_is_owned and equip_idx >= 0 and GameState.avatar == equip_idx) else ("КУПЛЕНО" if _is_owned else btn))
+	var _eq_owned: bool = equip_id != "" and GameState.is_equipment_owned(equip_id)
+	var _eq_slot := ""
+	if equip_id != "":
+		_eq_slot = str(Economy.find_equipment(equip_id).get("slot", ""))
+	var _eq_equipped: bool = _eq_owned and str(GameState.equipped.get(_eq_slot, "")) == equip_id
+	var _can_equip: bool = (_is_owned and equip_idx >= 0 and GameState.avatar != equip_idx) or (_eq_owned and not _eq_equipped)
+	var _owned_any: bool = _is_owned or _eq_owned
+	b.text = "ВЫБРАТЬ" if _can_equip else ("ВЫБРАНО" if (_eq_equipped or (_is_owned and equip_idx >= 0 and GameState.avatar == equip_idx)) else ("КУПЛЕНО" if _owned_any else btn))
 	b.custom_minimum_size = Vector2(140, 44)
-	b.disabled = soon or (_is_owned and not _can_equip)
+	b.disabled = soon or (_owned_any and not _can_equip)
 	if soon:
 		b.text = "СКОРО"
 	elif _can_equip:
-		b.pressed.connect(func() -> void: _equip(title, equip_idx))
-	elif not _is_owned:
-		b.pressed.connect(func() -> void: _buy(title, cost, cur))
+		if equip_id != "":
+			b.pressed.connect(func() -> void: _equip_item(equip_id, title))
+		else:
+			b.pressed.connect(func() -> void: _equip(title, equip_idx))
+	elif not _owned_any:
+		if equip_id != "":
+			b.pressed.connect(func() -> void: _buy_item(title, equip_id, cost))
+		else:
+			b.pressed.connect(func() -> void: _buy(title, cost, cur))
 	h.add_child(b)
 	_content.add_child(p)
+
+
+func _item_card(it: Dictionary, slot: String) -> void:
+	var eid := str(it.get("id", ""))
+	if eid == "":
+		return
+	var nm := str(it.get("name", eid))
+	var price := int(it.get("price", 0))
+	var lvl := GameState.item_level(eid)
+	_card(nm, "%s · ур.%d" % [slot.to_upper(), lvl], "%d монет" % price, "КУПИТЬ", false, price, "item:" + eid, -1, eid)
+
+
+func _buy_item(title: String, eid: String, price: int) -> void:
+	AudioManager.play("click")
+	if GameState.coins < price:
+		Toast.show("Не хватает монет")
+		return
+	GameState.spend_coins(price)
+	GameState.purchase_equipment(eid)
+	GameState.equip_item(eid)
+	GameState.save_settings()
+	Toast.show("Куплено и надето: " + title)
+	_build()
+
+
+func _equip_item(eid: String, title: String) -> void:
+	AudioManager.play("click")
+	GameState.equip_item(eid)
+	GameState.save_settings()
+	Toast.show("Надето: " + title)
+	_build()
 
 
 func _build() -> void:
@@ -178,9 +221,10 @@ func _build() -> void:
 		_card("Рыцарь", "Классический скин", "900 монет", "КУПИТЬ", false, 900, "coins", 4)
 		_card("Лучник", "Скин дальнего боя", "900 монет", "КУПИТЬ", false, 900, "coins", 3)
 		_section("ОРУЖИЕ / ЩИТЫ")
-		_card("Клинок", "Оружие ближнего боя", "600 монет", "КУПИТЬ", false, 600, "coins")
-		_card("Щит стража", "Щит с реальными статами", "800 монет", "КУПИТЬ", false, 800, "coins")
-		_card("Молот кузнеца", "Тяжёлое оружие", "1200 монет", "КУПИТЬ", false, 1200, "coins")
+		for _slot in ["weapon", "shield"]:
+			var _arr := ItemsDB.build_slot(_slot)
+			for _i in mini(2, _arr.size()):
+				_item_card(_arr[_i], _slot)
 		_section("РАСХОДНИКИ")
 		_card("Возрождение", "Один раз за забег", "50 кристаллов", "КУПИТЬ", false, 50, "crystals")
 		_card("XP-бустер", "На 1 час", "100 монет", "КУПИТЬ", false, 100, "coins")
