@@ -20,6 +20,7 @@ const RACE_UNITS := {
 const BUILD_KINDS := ["warrior", "archer", "worker", "smith", "assassin", "hero"]
 
 var gold := 200.0
+var base_built := false
 var my_base := {"x": 480.0, "y": MAP_H / 2.0, "hp": 300.0, "max": 300.0}
 var enemy_base := {"x": MAP_W - 480.0, "y": MAP_H / 2.0, "hp": 300.0, "max": 300.0}
 var units: Array = []
@@ -218,6 +219,11 @@ func _ready() -> void:
 			map_bg_tex = null
 	cam_offset = Vector2(float(my_base["x"]) - W / (2.0 * zoom), float(my_base["y"]) - H / (2.0 * zoom))
 	_load_sites()
+	# Кампания: где по сюжету цитадель уже есть — оставляем; где нет — строим рабочим.
+	var _story_ch := 0
+	if GameState.campaign_active >= 0 and GameState.campaign_active < GameState.CAMPAIGN.size():
+		_story_ch = int(GameState.CAMPAIGN[GameState.campaign_active].get("chapter", 0))
+	base_built = _story_ch in [11, 23, 35]
 	# --- стартовый отряд: герой + рабочий + лучник ---
 	gold = 250.0
 	wood = 100.0
@@ -955,6 +961,7 @@ func _cmd_entries() -> Array:
 				c = 120
 			out.append({"t": "unit", "k": k, "c": c, "n": _unit_label(k)})
 	elif cmd_tab == 1:
+		out.append({"t": "build", "k": "citadel", "c": 0, "n": "ЦИТАДЕЛЬ"})
 		out.append({"t": "build", "k": "tower", "c": 60, "n": "БАШНЯ"})
 		out.append({"t": "build", "k": "farm", "c": 50, "n": "ФЕРМА"})
 		out.append({"t": "build", "k": "mine", "c": 40, "n": "РУДНИК"})
@@ -971,6 +978,8 @@ func _cmd_exec(e: Dictionary) -> void:
 		_build(str(e["k"]))
 	elif t == "build":
 		match str(e["k"]):
+			"citadel":
+				pending_build = "citadel"
 			"tower":
 				build_tower_mode = not build_tower_mode
 			"farm":
@@ -1447,6 +1456,9 @@ func _gain_exp(u: Dictionary) -> void:
 
 
 func _build(kind: String) -> void:
+	if not base_built:
+		Toast.show("Сначала заложи цитадель")
+		return
 	var cost := 40.0
 	if RACE_UNITS.has(kind):
 		cost = float(RACE_UNITS[kind]["cost"])
@@ -1527,10 +1539,15 @@ func _draw() -> void:
 		var _p: Vector2 = _f["p"]
 		var _c: Color = _f["col"]
 		draw_arc(_p, float(_f["r"]) + 26.0 * _k, 0.0, TAU, 20, Color(_c.r, _c.g, _c.b, 1.0 - _k), 3.0)
-	_draw_base(my_base, Color(0.35, 0.85, 0.75))
+	if base_built:
+		_draw_base(my_base, Color(0.35, 0.85, 0.75))
+	else:
+		draw_arc(Vector2(float(my_base["x"]), float(my_base["y"])), 74.0, 0.0, TAU, 32, Color(0.83, 0.66, 0.26, 0.8), 3.0)
+		draw_string(_hud_font, Vector2(float(my_base["x"]) - 110.0, float(my_base["y"]) - 90.0), "ЗАЛОЖИ ЦИТАДЕЛЬ", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.83, 0.66, 0.26))
 	if _seen(Vector2(float(enemy_base["x"]), float(enemy_base["y"]))):
 		_draw_base(enemy_base, Color(0.9, 0.35, 0.35))
-	_draw_structures()
+	if base_built:
+		_draw_structures()
 	for _dr in drops:
 		var _dc := Color(0.8, 0.8, 0.85)
 		match str(_dr["rar"]):
@@ -2001,6 +2018,14 @@ func _commit_build() -> void:
 		pending_build = ""
 		return
 	match pending_build:
+		"citadel":
+			if not base_built:
+				base_built = true
+				my_base["x"] = pw.x
+				my_base["y"] = pw.y
+				my_base["hp"] = 300.0
+				my_base["max"] = 300.0
+				Toast.show("ЦИТАДЕЛЬ ЗАЛОЖЕНА")
 		"tower":
 			if gold >= 60.0:
 				gold -= 60.0
