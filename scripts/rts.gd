@@ -286,6 +286,7 @@ func _dmg_fx(tgt: Dictionary, amount: float) -> float:
 
 
 func _process(dt: float) -> void:
+	_update_site_quests()
 	_update_site_labels()
 	_update_site_hover()
 	_shake = maxf(0.0, _shake - 34.0 * dt)
@@ -897,6 +898,24 @@ func _update_site_labels() -> void:
 		l.visible = screen.x > -80 and screen.x < vp.x + 80 and screen.y > 50 and screen.y < vp.y - 220
 
 
+func _update_site_quests() -> void:
+	if site_meta.is_empty():
+		return
+	for sm in site_meta:
+		if bool(sm.get("scouted", false)):
+			continue
+		for u in units:
+			if int(u["side"]) != 1:
+				continue
+			if Vector2(float(u["x"]) - float(sm["pos"].x), float(u["y"]) - float(sm["pos"].y)).length() < 170.0:
+				sm["scouted"] = true
+				var rew := 20 + int(sm["risk"]) * 10
+				gold += rew
+				GameState.add_player_xp(10 + int(sm["risk"]) * 2)
+				Toast.show("Разведано: %s · +%d золота" % [str(sm["name"]), rew])
+				break
+
+
 func _load_sites() -> void:
 	var f := FileAccess.open("res://assets/data/rts-sites.json", FileAccess.READ)
 	if f == null:
@@ -917,7 +936,7 @@ func _load_sites() -> void:
 		elif risk == 2:
 			ptype = "quest"
 		pois.append({"x": pos.x, "y": pos.y, "type": ptype})
-		site_meta.append({"pos": pos, "name": str(st.get("name", "Площадка")), "risk": risk, "mobs": str(st.get("mobs", "low")), "gold": int(st.get("gold", 0)), "wood": int(st.get("wood", 0)), "stone": int(st.get("stone", 0))})
+		site_meta.append({"pos": pos, "name": str(st.get("name", "Площадка")), "risk": risk, "mobs": str(st.get("mobs", "low")), "gold": int(st.get("gold", 0)), "wood": int(st.get("wood", 0)), "stone": int(st.get("stone", 0)), "scouted": false})
 		for i in int(st.get("gold", 0)):
 			_nodes.append({"x": pos.x + randf_range(-90.0, 90.0), "y": pos.y + randf_range(-90.0, 90.0), "res": "gold", "workers": 0})
 		for i in int(st.get("wood", 0)):
