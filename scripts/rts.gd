@@ -55,6 +55,7 @@ var enemy_spawns: Array = []
 var ai_spawn_idx := 0
 var lane_points: Array = []
 var _lane_flash := 0.0
+var _wave_label := ""
 var capture_points: Array = []
 var creeps: Array = []
 var _creep_t := 0.0
@@ -387,9 +388,20 @@ func _process(dt: float) -> void:
 		ai_spawn_idx = (ai_spawn_idx + 1) % enemy_spawns.size()
 		var enemy_kinds := ["smith", "cryo", "berserk", "assassin", "hunter", "shadow"]
 		if _ai_wave_cnt == 0:
+			var wnum := int(float(wave_count) / 4.0) + 1
 			_lane_flash = 4.0
+			_wave_label = ""
+			if wnum % 9 == 0:
+				_wave_label = " · КОЧЕВНИКИ"
+				_spawn_nomads()
+			elif wnum % 7 == 0:
+				_wave_label = " · НАБЕГ"
+				_spawn_raid()
+			elif wnum % 5 == 0:
+				_wave_label = " · КАРАВАН"
+				_spawn_bonus_wave()
 			if not over:
-				Toast.show("ВОЛНА %d · враг идёт по тракту" % (int(float(wave_count) / 4.0) + 1))
+				Toast.show("ВОЛНА %d%s · враг идёт по тракту" % [wnum, _wave_label])
 		_spawn(2, enemy_kinds[randi() % enemy_kinds.size()], enemy_spawns[ai_spawn_idx])
 		wave_count += 1
 		_ai_wave_cnt += 1
@@ -540,6 +552,18 @@ func _process(dt: float) -> void:
 					pois.remove_at(pi)
 		if u == possessed:
 			continue
+		if int(u["side"]) == 0:
+			# кочевник идёт к нашей цитадели; дошёл — присягает
+			var nb := Vector2(float(my_base["x"]) - u["x"], float(my_base["y"]) - u["y"])
+			if nb.length() > 70.0:
+				u["x"] += nb.normalized().x * float(u["spd"]) * dt
+				u["y"] += nb.normalized().y * float(u["spd"]) * dt
+			else:
+				u["side"] = 1
+				u["nomad"] = false
+				u["hp"] = float(u["max"])
+				Toast.show("Кочевник присягнул Империи!")
+			continue
 		if u.has("mx"):
 			var md := Vector2(float(u["mx"]) - u["x"], float(u["my"]) - u["y"])
 			if md.length() > 6.0:
@@ -551,7 +575,7 @@ func _process(dt: float) -> void:
 		var target: Dictionary = {}
 		var best: float = 1e9
 		for o in units:
-			if int(o["side"]) != int(u["side"]):
+			if int(o["side"]) != int(u["side"]) and int(o["side"]) != 0:
 				var dd := Vector2(o["x"] - u["x"], o["y"] - u["y"]).length()
 				if dd < best:
 					best = dd
@@ -663,8 +687,16 @@ func _process(dt: float) -> void:
 			gold += float(c["lvl"]) * (30.0 if bool(c.get("elite", false)) else 10.0)
 			EventBus.gold_changed.emit(gold)
 			if bool(c.get("elite", false)):
-				drops.append({"x": float(c["x"]), "y": float(c["y"]), "rar": "epic"})
-				Toast.show("ЭЛИТА ПОВЕРЖЕНА: эпический лут")
+				var ch := _chapter_num()
+				var rar := "rare"
+				if ch > 24:
+					rar = "epic"
+					if randf() < 0.34:
+						rar = "legend"
+				elif ch > 12:
+					rar = "epic"
+				drops.append({"x": float(c["x"]), "y": float(c["y"]), "rar": rar})
+				Toast.show("ЭЛИТА ПОВЕРЖЕНА: %s лут" % rar)
 	creeps = creeps.filter(func(c): return float(c["hp"]) > 0.0)
 	# герой-командир: аура лечит союзников рядом
 	for u in units:
@@ -796,8 +828,9 @@ func _load_unit_tex() -> void:
 
 
 func _spawn_creep(pos: Vector2) -> void:
-	var lvl := randi_range(1, 3)
-	var elite := randf() < 0.2
+	var ch := _chapter_num()
+	var lvl := randi_range(1, 1 + int(clampf(float(ch) / 9.0, 0.0, 3.0)))
+	var elite := randf() < clampf(0.06 + 0.004 * float(ch), 0.06, 0.22)
 	var hp := 60.0 * lvl * (2.5 if elite else 1.0)
 	creeps.append({
 		"x": pos.x, "y": pos.y, "hp": hp, "max": hp,
@@ -828,6 +861,56 @@ func _spawn_boss() -> void:
 		if race != "" and ResourceLoader.exists(tex_path):
 			b["tex"] = load(tex_path)
 	Toast.show(bname + " вышел на поле!")
+
+
+func _spawn_bonus_wave() -> void:
+	var mid := Vector2(MAP_W * 0.5, MAP_H * 0.5)
+	if lane_points.size() >= 2:
+		mid = lane_points[1]
+	var ch := _chapter_num()
+	var rar := "rare"
+	if ch > 24:
+		rar = "legend" if randf() < 0.25 else "epic"
+	elif ch > 12:
+		rar = "epic"
+	drops.append({"x": mid.x + randf_range(-50.0, 50.0), "y": mid.y + randf_range(-50.0, 50.0), "rar": rar})
+	gold += 40.0 + 10.0 * float(ch)
+	EventBus.gold_changed.emit(gold)
+	Toast.show("КАРАВАН: бонус на тракте (%s)" % rar)
+
+
+func _spawn_raid() -> void:
+	var ch := _chapter_num()
+	var n := 3 + int(clampf(float(ch) / 12.0, 0.0, 2.0))
+	for i in n:
+		var edge := randi() % 4
+		var p := Vector2.ZERO
+		match edge:
+			0:
+				p = Vector2(randf_range(100.0, MAP_W - 100.0), 80.0)
+			1:
+				p = Vector2(randf_range(100.0, MAP_W - 100.0), MAP_H - 80.0)
+			2:
+				p = Vector2(80.0, randf_range(100.0, MAP_H - 100.0))
+			_:
+				p = Vector2(MAP_W - 80.0, randf_range(100.0, MAP_H - 100.0))
+		_spawn(3, "berserk" if randf() < 0.5 else "shadow", p)
+		if not units.is_empty():
+			var u: Dictionary = units[units.size() - 1]
+			u["spd"] = float(u["spd"]) * 1.25
+			u["raider"] = true
+	Toast.show("НАБЕГ: рейдеры бьют всех — и нас, и бота")
+
+
+func _spawn_nomads() -> void:
+	for i in 2:
+		var p := Vector2(randf_range(MAP_W * 0.25, MAP_W * 0.75), randf_range(120.0, MAP_H - 120.0))
+		_spawn(0, "warrior", p)
+		if not units.is_empty():
+			var u: Dictionary = units[units.size() - 1]
+			u["nomad"] = true
+			u["spd"] = float(u["spd"]) * 1.1
+	Toast.show("КОЧЕВНИКИ: племя идёт к цитадели — примите в армию")
 
 
 func _build_site_ui() -> void:
@@ -1643,16 +1726,40 @@ func _food_used() -> int:
 	return s
 
 
+func _chapter_num() -> int:
+	if GameState.campaign_active >= 0 and GameState.campaign_active < GameState.CAMPAIGN.size():
+		return int(GameState.CAMPAIGN[GameState.campaign_active].get("chapter", 1))
+	return 1
+
+
+func _loot_tier(ch: int) -> float:
+	# 0..1: насколько щедр дроп. S1-S5 (главы 1-36) — сдержанно, растёт с главой.
+	return clampf(float(ch - 1) / 35.0, 0.0, 1.0)
+
+
 func _maybe_drop(t: Dictionary) -> void:
 	if randf() > 0.3:
 		return
+	var ch := _chapter_num()
+	var tier := _loot_tier(ch)
+	var lvl := int(t.get("lvl", 1))
+	var elite := bool(t.get("elite", false))
+	# шанс дропа: базовый + уровень моба + элита, без «щедрот» в начале саги
+	if randf() > 0.18 + 0.12 * float(lvl) + (0.25 if elite else 0.0):
+		return
 	var r := randf()
 	var rar := "common"
-	if r > 0.97:
+	var rare_cut := 0.72 - 0.12 * tier
+	var epic_cut := 0.94 - 0.16 * tier
+	var legend_cut := 0.995 - 0.02 * tier
+	if elite:
+		rare_cut -= 0.15
+		epic_cut -= 0.12
+	if r > legend_cut:
 		rar = "legend"
-	elif r > 0.88:
+	elif r > epic_cut:
 		rar = "epic"
-	elif r > 0.65:
+	elif r > rare_cut:
 		rar = "rare"
 	drops.append({"x": float(t["x"]), "y": float(t["y"]), "rar": rar})
 
@@ -1670,6 +1777,10 @@ func _apply_drop(u: Dictionary, rar: String) -> void:
 		"legend":
 			dm = 12.0
 			hm = 24.0
+	# сила лута растёт с главой (уровень/сложность), без «щедрот» в начале саги
+	var _sc := 1.0 + 0.03 * float(maxi(0, _chapter_num() - 1))
+	dm = dm * _sc
+	hm = hm * _sc
 	u["dmg"] = float(u["dmg"]) + dm
 	u["max"] = float(u["max"]) + hm
 	u["hp"] = float(u["max"])
@@ -1900,6 +2011,10 @@ func _draw() -> void:
 			draw_circle(Vector2(u["x"], u["y"]), rad, col)
 		if selected.has(u):
 			draw_arc(Vector2(u["x"], u["y"]), rad + 6.0, 0.0, TAU, 32, Color(0.35, 0.95, 0.75, 0.9), 2.0)
+		if bool(u.get("nomad", false)):
+			draw_arc(Vector2(u["x"], u["y"]), rad + 4.0, 0.0, TAU, 24, Color(0.95, 0.85, 0.35, 0.9), 2.0)
+		elif bool(u.get("raider", false)):
+			draw_arc(Vector2(u["x"], u["y"]), rad + 4.0, 0.0, TAU, 24, Color(1.0, 0.25, 0.2, 0.9), 3.0)
 		draw_rect(Rect2(u["x"] - 18, u["y"] - 28, 36, 5), Color(0, 0, 0, 0.5))
 		draw_rect(Rect2(u["x"] - 18, u["y"] - 28, 36.0 * float(u["hp"]) / float(u["max"]), 5), Color(0.9, 0.9, 0.4))
 		if selected.has(u) or boss or kind == "hero":
@@ -2077,7 +2192,7 @@ func _draw() -> void:
 	# телеграф волны: номер и время до следующей
 	if not over:
 		var _wnext := _ai_rest if _ai_rest > 0.0 else maxf(0.0, _ai_spawn_gap - _ai_t)
-		var _wtxt := ("ИДЁТ ВОЛНА %d" % (int(float(wave_count) / 4.0) + 1)) if _lane_flash > 0.0 else ("ВОЛНА %d · %.0f с" % [int(float(wave_count) / 4.0) + 1, _wnext])
+		var _wtxt := ("ИДЁТ ВОЛНА %d%s" % [int(float(wave_count) / 4.0) + 1, _wave_label]) if _lane_flash > 0.0 else ("ВОЛНА %d · %.0f с" % [int(float(wave_count) / 4.0) + 1, _wnext])
 		var _wc := Color(1.0, 0.55, 0.45, 0.95) if _wnext < 4.0 or _lane_flash > 0.0 else Color(0.8, 0.88, 1.0, 0.8)
 		draw_string(_hud_font, Vector2(12.0, 246.0), _wtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, _wc)
 	_draw_minimap()
