@@ -82,6 +82,7 @@ var drops: Array = []
 var pois: Array = []
 var site_meta: Array = []
 var _site_panel: PanelContainer = null
+var _site_labels: Array = []
 var _site_lbl: Label = null
 var show_bag := false
 
@@ -223,6 +224,7 @@ func _ready() -> void:
 	cam_offset = Vector2(float(my_base["x"]) - W / (2.0 * zoom), float(my_base["y"]) - H / (2.0 * zoom))
 	_build_site_ui()
 	_load_sites()
+	_build_site_labels()
 	# Кампания: где по сюжету цитадель уже есть — оставляем; где нет — строим рабочим.
 	var _story_ch := 0
 	if GameState.campaign_active >= 0 and GameState.campaign_active < GameState.CAMPAIGN.size():
@@ -268,6 +270,7 @@ func _dmg_fx(tgt: Dictionary, amount: float) -> float:
 
 
 func _process(dt: float) -> void:
+	_update_site_labels()
 	_update_site_hover()
 	_shake = maxf(0.0, _shake - 34.0 * dt)
 	_shake_off = Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake)) if _shake > 0.0 else Vector2.ZERO
@@ -813,6 +816,38 @@ func _choose_bot_site() -> void:
 	enemy_base["y"] = best["pos"].y
 	enemy_spawns = [Vector2(best["pos"].x, best["pos"].y)]
 	Toast.show("Бот ищет площадку: " + str(best["name"]))
+
+
+func _build_site_labels() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 7
+	add_child(layer)
+	for sm in site_meta:
+		var l := Label.new()
+		l.text = "%s · риск %d" % [str(sm["name"]), int(sm["risk"])]
+		l.add_theme_font_size_override("font_size", 11)
+		var risk := int(sm["risk"])
+		var col := Color(0.55, 0.95, 0.8)
+		if risk >= 4:
+			col = Color(1.0, 0.55, 0.45)
+		elif risk >= 2:
+			col = Color(1.0, 0.85, 0.45)
+		l.add_theme_color_override("font_color", col)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(l)
+		_site_labels.append(l)
+
+
+func _update_site_labels() -> void:
+	if _site_labels.is_empty():
+		return
+	var vp := get_viewport_rect().size
+	for i in mini(_site_labels.size(), site_meta.size()):
+		var l: Label = _site_labels[i]
+		var sp: Vector2 = site_meta[i]["pos"]
+		var screen := (sp - cam_offset) * zoom
+		l.position = screen + Vector2(-52, -16)
+		l.visible = screen.x > -80 and screen.x < vp.x + 80 and screen.y > 50 and screen.y < vp.y - 220
 
 
 func _load_sites() -> void:
