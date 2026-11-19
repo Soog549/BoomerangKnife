@@ -795,6 +795,26 @@ func _update_site_hover() -> void:
 		_site_lbl.text = "%s · риск %d (%s)\nЗолото %d · Дерево %d · Камень %d" % [str(best["name"]), int(best["risk"]), str(best["mobs"]), int(best["gold"]), int(best["wood"]), int(best["stone"])]
 
 
+func _choose_bot_site() -> void:
+	if site_meta.is_empty():
+		return
+	var best = site_meta[0]
+	var best_score := -999999.0
+	var me := Vector2(float(my_base["x"]), float(my_base["y"]))
+	for sm in site_meta:
+		var d := me.distance_to(sm["pos"]) / MAP_W
+		var score := float(sm["gold"]) * 10.0 + float(sm["wood"]) * 4.0 + float(sm["stone"]) * 4.0 - float(sm["risk"]) * 12.0 + d * 30.0
+		if d < 0.35:
+			score -= 80.0
+		if score > best_score:
+			best_score = score
+			best = sm
+	enemy_base["x"] = best["pos"].x
+	enemy_base["y"] = best["pos"].y
+	enemy_spawns = [Vector2(best["pos"].x, best["pos"].y)]
+	Toast.show("Бот ищет площадку: " + str(best["name"]))
+
+
 func _load_sites() -> void:
 	var f := FileAccess.open("res://assets/data/rts-sites.json", FileAccess.READ)
 	if f == null:
@@ -835,6 +855,7 @@ func _load_sites() -> void:
 			creeps[j]["hp"] = float(creeps[j]["hp"]) * _mult
 			creeps[j]["max"] = float(creeps[j]["max"]) * _mult
 			creeps[j]["dmg"] = float(creeps[j]["dmg"]) * _mult
+	_choose_bot_site()
 
 
 func _spawn(side: int, kind: String, at: Vector2 = Vector2(-1, -1)) -> void:
