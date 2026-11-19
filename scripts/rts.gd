@@ -217,6 +217,7 @@ func _ready() -> void:
 		if _mb != "" and ResourceLoader.exists(_mb):
 			map_bg_tex = null
 	cam_offset = Vector2(float(my_base["x"]) - W / (2.0 * zoom), float(my_base["y"]) - H / (2.0 * zoom))
+	_load_sites()
 	# --- стартовый отряд: герой + рабочий + лучник ---
 	gold = 250.0
 	wood = 100.0
@@ -731,6 +732,31 @@ func _spawn_boss() -> void:
 		if race != "" and ResourceLoader.exists(tex_path):
 			b["tex"] = load(tex_path)
 	Toast.show(bname + " вышел на поле!")
+
+
+func _load_sites() -> void:
+	var f := FileAccess.open("res://assets/data/rts-sites.json", FileAccess.READ)
+	if f == null:
+		return
+	var d = JSON.parse_string(f.get_as_text())
+	if not (d is Dictionary):
+		return
+	for st in d.get("sites", []):
+		var pos := Vector2(float(st["pos"][0]) * MAP_W, float(st["pos"][1]) * MAP_H)
+		pois.append({"x": pos.x, "y": pos.y, "type": "quest"})
+		for i in int(st.get("gold", 0)):
+			_nodes.append({"x": pos.x + randf_range(-90.0, 90.0), "y": pos.y + randf_range(-90.0, 90.0), "res": "gold", "workers": 0})
+		for i in int(st.get("wood", 0)):
+			_nodes.append({"x": pos.x + randf_range(-90.0, 90.0), "y": pos.y + randf_range(-90.0, 90.0), "res": "wood", "workers": 0})
+		for i in int(st.get("stone", 0)):
+			_nodes.append({"x": pos.x + randf_range(-90.0, 90.0), "y": pos.y + randf_range(-90.0, 90.0), "res": "stone", "workers": 0})
+		var mc := 1
+		match str(st.get("mobs", "low")):
+			"medium": mc = 2
+			"high": mc = 3
+			"elite": mc = 4
+		for i in mc:
+			_spawn_creep(pos + Vector2(randf_range(-160.0, 160.0), randf_range(-160.0, 160.0)))
 
 
 func _spawn(side: int, kind: String, at: Vector2 = Vector2(-1, -1)) -> void:
