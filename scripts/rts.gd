@@ -53,6 +53,8 @@ var _sel_start := Vector2.ZERO
 var _selecting := false
 var enemy_spawns: Array = []
 var ai_spawn_idx := 0
+var lane_points: Array = []
+var _lane_flash := 0.0
 var capture_points: Array = []
 var creeps: Array = []
 var _creep_t := 0.0
@@ -229,6 +231,7 @@ func _ready() -> void:
 	_build_site_ui()
 	_load_sites()
 	_build_site_labels()
+	_rebuild_lane()
 	# Кампания: где по сюжету цитадель уже есть — оставляем; где нет — строим рабочим.
 	var _story_ch := 0
 	if GameState.campaign_active >= 0 and GameState.campaign_active < GameState.CAMPAIGN.size():
@@ -362,6 +365,7 @@ func _process(dt: float) -> void:
 	_gold_t += dt
 	shout_cd = maxf(0.0, shout_cd - dt)
 	skill_cd = maxf(0.0, skill_cd - dt)
+	_lane_flash = maxf(0.0, _lane_flash - dt)
 	_ai_t += dt
 	_ai_build_t += dt
 	if _ai_build_t >= 22.0 and enemy_towers.size() < 3:
@@ -382,6 +386,10 @@ func _process(dt: float) -> void:
 		_ai_t = 0.0
 		ai_spawn_idx = (ai_spawn_idx + 1) % enemy_spawns.size()
 		var enemy_kinds := ["smith", "cryo", "berserk", "assassin", "hunter", "shadow"]
+		if _ai_wave_cnt == 0:
+			_lane_flash = 4.0
+			if not over:
+				Toast.show("ВОЛНА %d · враг идёт по тракту" % (int(float(wave_count) / 4.0) + 1))
 		_spawn(2, enemy_kinds[randi() % enemy_kinds.size()], enemy_spawns[ai_spawn_idx])
 		wave_count += 1
 		_ai_wave_cnt += 1
@@ -564,6 +572,15 @@ func _process(dt: float) -> void:
 					target = {}
 			else:
 				target = {}
+		# тракт: враг без цели идёт по линии атаки к нашей цитадели
+		if target.is_empty() and int(u["side"]) != 1:
+			var lp := _lane_next(u)
+			var ld := Vector2(lp.x - u["x"], lp.y - u["y"])
+			if ld.length() > 10.0:
+				var lstep := ld.normalized() * float(u["spd"]) * dt
+				u["x"] += lstep.x
+				u["y"] += lstep.y
+				continue
 		if not target.is_empty():
 			var d := Vector2(target["x"] - u["x"], target["y"] - u["y"])
 			if d.length() > float(u.get("rng", 62.0)):
@@ -645,6 +662,9 @@ func _process(dt: float) -> void:
 		if float(c["hp"]) <= 0.0:
 			gold += float(c["lvl"]) * (30.0 if bool(c.get("elite", false)) else 10.0)
 			EventBus.gold_changed.emit(gold)
+			if bool(c.get("elite", false)):
+				drops.append({"x": float(c["x"]), "y": float(c["y"]), "rar": "epic"})
+				Toast.show("ЭЛИТА ПОВЕРЖЕНА: эпический лут")
 	creeps = creeps.filter(func(c): return float(c["hp"]) > 0.0)
 	# герой-командир: аура лечит союзников рядом
 	for u in units:
@@ -863,7 +883,42 @@ func _choose_bot_site() -> void:
 	enemy_base["x"] = best["pos"].x
 	enemy_base["y"] = best["pos"].y
 	enemy_spawns = [Vector2(best["pos"].x, best["pos"].y)]
+	_rebuild_lane()
 	Toast.show("Бот ищет площадку: " + str(best["name"]))
+
+
+func _rebuild_lane() -> void:
+	lane_points.clear()
+	if enemy_spawns.is_empty():
+		return
+	var e: Vector2 = enemy_spawns[0]
+	var m := Vector2(float(my_base["x"]), float(my_base["y"]))
+	var mid := e.lerp(m, 0.5)
+	# тракт проходит через ближайшую к середине точку захвата, если она рядом
+	var best_d := 300.0
+	for cp in capture_points:
+		var c := Vector2(float(cp["x"]), float(cp["y"]))
+		if c.distance_to(mid) < best_d:
+			best_d = c.distance_to(mid)
+			mid = c
+	mid.y = clampf(mid.y, 120.0, MAP_H - 120.0)
+	lane_points = [e, mid, m]
+
+
+func _lane_next(u: Dictionary) -> Vector2:
+	if lane_points.size() < 2:
+		return Vector2(float(my_base["x"]), float(my_base["y"]))
+	var i := clampi(int(u.get("lane_i", 0)), 0, lane_points.size() - 1)
+	var p: Vector2 = lane_points[i]
+	if Vector2(p.x - float(u["x"]), p.y - float(u["y"])).length() < 46.0 and i < lane_points.size() - 1:
+		i += 1
+		u["lane_i"] = i
+		p = lane_points[i]
+	var off := float(u.get("lane_off", 0.0))
+	if i < lane_points.size() - 1:
+		var dir: Vector2 = (lane_points[i + 1] - p).normalized()
+		p += Vector2(-dir.y, dir.x) * off
+	return p
 
 
 func _build_site_labels() -> void:
@@ -984,6 +1039,7 @@ func _spawn(side: int, kind: String, at: Vector2 = Vector2(-1, -1)) -> void:
 		"dmg": float(stats["dmg"]) * dmg_mult,
 		"rate": stats["rate"], "spd": stats["spd"], "rng": stats["rng"], "cd": 0.0, "t": 0.0,
 		"xp": 0.0, "level": 1,
+		"lane_off": randf_range(-56.0, 56.0) if side != 1 else 0.0,
 	})
 
 
@@ -1693,6 +1749,28 @@ func _draw() -> void:
 		draw_line(Vector2(x, 0), Vector2(x, MAP_H), Color(1, 1, 1, 0.04))
 	for y in range(0, int(MAP_H), 90):
 		draw_line(Vector2(0, y), Vector2(MAP_W, y), Color(1, 1, 1, 0.04))
+	# тракт: линия атаки врага (враг -> наша цитадель)
+	if lane_points.size() >= 2 and not over:
+		var _la := 0.20 + (0.30 if _lane_flash > 0.0 else 0.0)
+		for _li in range(lane_points.size() - 1):
+			var a: Vector2 = lane_points[_li]
+			var b: Vector2 = lane_points[_li + 1]
+			var _steps := maxi(1, int(a.distance_to(b) / 42.0))
+			for _si in _steps:
+				var t0 := float(_si) / float(_steps)
+				var t1 := minf(1.0, t0 + 0.5 / float(_steps))
+				draw_line(a.lerp(b, t0), a.lerp(b, t1), Color(0.95, 0.4, 0.32, _la), 7.0)
+			draw_circle(b, 9.0, Color(0.95, 0.4, 0.32, _la + 0.15))
+		if lane_points.size() >= 2:
+			var _tip: Vector2 = lane_points[lane_points.size() - 1]
+			var _prev: Vector2 = lane_points[lane_points.size() - 2]
+			var _d := (_tip - _prev).normalized()
+			var _n := Vector2(-_d.y, _d.x)
+			draw_colored_polygon(PackedVector2Array([
+				_tip + _d * 26.0,
+				_tip - _d * 8.0 + _n * 16.0,
+				_tip - _d * 8.0 - _n * 16.0,
+			]), Color(0.95, 0.4, 0.32, _la + 0.25))
 	for d in rts_decor:
 		var dx := float(d.get("x", 0))
 		var dy := float(d.get("y", 0))
@@ -1996,6 +2074,12 @@ func _draw() -> void:
 		draw_string(_hud_font, Vector2(W * 0.5 - 140, H * 0.45), "ПОБЕДА" if win else "ПОРАЖЕНИЕ", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1, 0.9, 0.6))
 	if pending_build != "":
 		draw_string(_hud_font, Vector2(12, H - 236), "ТАП ПО КАРТЕ — МЕСТО · ПОВТОРНЫЙ ТАП — ПОДТВЕРДИТЬ", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1.0, 0.85, 0.4))
+	# телеграф волны: номер и время до следующей
+	if not over:
+		var _wnext := _ai_rest if _ai_rest > 0.0 else maxf(0.0, _ai_spawn_gap - _ai_t)
+		var _wtxt := ("ИДЁТ ВОЛНА %d" % (int(float(wave_count) / 4.0) + 1)) if _lane_flash > 0.0 else ("ВОЛНА %d · %.0f с" % [int(float(wave_count) / 4.0) + 1, _wnext])
+		var _wc := Color(1.0, 0.55, 0.45, 0.95) if _wnext < 4.0 or _lane_flash > 0.0 else Color(0.8, 0.88, 1.0, 0.8)
+		draw_string(_hud_font, Vector2(12.0, 246.0), _wtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, _wc)
 	_draw_minimap()
 
 

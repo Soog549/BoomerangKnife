@@ -55,9 +55,17 @@ func _ready() -> void:
 	sub.add_theme_font_size_override("font_size", 14)
 	add_child(sub)
 
+	var prog := ProgressBar.new()
+	prog.max_value = float(maxi(1, GameState.CAMPAIGN.size()))
+	prog.value = float(GameState.campaign_done_count())
+	prog.show_percentage = false
+	prog.position = Vector2(vp.x * 0.5 - 150.0, 86.0)
+	prog.size = Vector2(300.0, 6.0)
+	add_child(prog)
+
 	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(16, 96)
-	scroll.size = Vector2(vp.x - 32, vp.y - 200)
+	scroll.position = Vector2(16, 104)
+	scroll.size = Vector2(vp.x - 32, vp.y - 208)
 	add_child(scroll)
 	var vb := VBoxContainer.new()
 	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -69,6 +77,7 @@ func _ready() -> void:
 		if GameState.campaign_unlocked(i) and i not in GameState.campaign_done:
 			next_idx = i
 			break
+	var next_row: Control = null
 	var last_act := ""
 	for i in GameState.CAMPAIGN.size():
 		var idx: int = i
@@ -109,15 +118,27 @@ func _ready() -> void:
 		sm.add_theme_color_override("font_color", Color(0.72, 0.78, 0.9, 0.85))
 		col.add_child(sm)
 		row.add_child(col)
-		if unlocked and not done:
+		if unlocked:
+			# тап по всей строке открывает главу (не только кнопка)
+			row.mouse_filter = Control.MOUSE_FILTER_STOP
+			row.gui_input.connect(func(ev: InputEvent) -> void:
+				if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+					AudioManager.play("level")
+					_story(idx))
+		if idx == next_idx:
+			next_row = row
+		if unlocked:
 			var b := Button.new()
-			b.text = tr("НАЧАТЬ")
+			b.text = tr("СНОВА") if done else tr("НАЧАТЬ")
 			b.custom_minimum_size = Vector2(130, 50)
 			b.pressed.connect(func() -> void:
 				AudioManager.play("level")
 				_story(idx))
 			row.add_child(b)
 		vb.add_child(row)
+
+	if next_row != null:
+		scroll.call_deferred("ensure_control_visible", next_row)
 
 
 	var back := Button.new()
@@ -204,6 +225,26 @@ func _story(idx: int) -> void:
 		tex.texture = load(pages[page_i[0]])
 		hdr.text = "%s · %s · КОМИКС %d/%d" % [str(e["ep"]), tr(str(e["title"])), page_i[0] + 1, pages.size()]
 	upd.call()
+	# тап по картинке: справа — далее, слева — назад
+	tex.mouse_filter = Control.MOUSE_FILTER_STOP
+	tex.gui_input.connect(func(ev: InputEvent) -> void:
+		var pos := Vector2.ZERO
+		var hit := false
+		if ev is InputEventScreenTouch and ev.pressed:
+			pos = ev.position
+			hit = true
+		elif ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			pos = ev.position
+			hit = true
+		if not hit or pages.is_empty():
+			return
+		if pos.x > tex.size.x * 0.5:
+			if page_i[0] < pages.size() - 1:
+				page_i[0] += 1
+				upd.call()
+		elif page_i[0] > 0:
+			page_i[0] -= 1
+			upd.call())
 	var dalee := Button.new()
 	dalee.text = tr("ДАЛЕЕ →")
 	dalee.custom_minimum_size = Vector2(240, 60)
