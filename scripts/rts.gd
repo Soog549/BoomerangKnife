@@ -691,11 +691,25 @@ func _sync_hp() -> void:
 
 
 func _load_unit_tex() -> void:
-	var files := {"warrior": "mob-1.png", "worker": "mob-1.png", "smith": "mob-1.png", "tank": "mob-3.png", "assassin": "mob-3.png", "archer": "mob-2.png", "hero": "hero-front.png"}
+	var files := {
+		"warrior": "res://assets/images/classes/warrior.png",
+		"worker": "res://assets/images/classes/engineer.png",
+		"smith": "res://assets/images/classes/alchemist.png",
+		"tank": "res://assets/images/classes/berserker.png",
+		"assassin": "res://assets/images/classes/assassin.png",
+		"archer": "res://assets/images/classes/archer.png",
+	}
 	for k in files:
-		var p := GameState.pack_asset(str(files[k]))
+		var p := str(files[k])
 		if ResourceLoader.exists(p):
 			utex[k] = load(p)
+		else:
+			var q := GameState.pack_asset("mob-1.png")
+			if ResourceLoader.exists(q):
+				utex[k] = load(q)
+	var hp := GameState.pack_asset("hero-front.png")
+	if ResourceLoader.exists(hp):
+		utex["hero"] = load(hp)
 	var ep := GameState.pack_asset("mob-3.png")
 	if ResourceLoader.exists(ep):
 		utex["enemy"] = load(ep)
@@ -749,7 +763,17 @@ func _load_sites() -> void:
 		return
 	for st in d.get("sites", []):
 		var pos := Vector2(float(st["pos"][0]) * MAP_W, float(st["pos"][1]) * MAP_H)
-		pois.append({"x": pos.x, "y": pos.y, "type": "quest"})
+		var risk := int(st.get("risk", 1))
+		var ptype := "farm"
+		if risk >= 5:
+			ptype = "warp"
+		elif risk == 4:
+			ptype = "camp"
+		elif risk == 3:
+			ptype = "mine"
+		elif risk == 2:
+			ptype = "quest"
+		pois.append({"x": pos.x, "y": pos.y, "type": ptype})
 		for i in int(st.get("gold", 0)):
 			_nodes.append({"x": pos.x + randf_range(-90.0, 90.0), "y": pos.y + randf_range(-90.0, 90.0), "res": "gold", "workers": 0})
 		for i in int(st.get("wood", 0)):
@@ -761,8 +785,14 @@ func _load_sites() -> void:
 			"medium": mc = 2
 			"high": mc = 3
 			"elite": mc = 4
+		var _ci := creeps.size()
 		for i in mc:
 			_spawn_creep(pos + Vector2(randf_range(-160.0, 160.0), randf_range(-160.0, 160.0)))
+		var _mult := 1.0 + 0.12 * float(risk)
+		for j in range(_ci, creeps.size()):
+			creeps[j]["hp"] = float(creeps[j]["hp"]) * _mult
+			creeps[j]["max"] = float(creeps[j]["max"]) * _mult
+			creeps[j]["dmg"] = float(creeps[j]["dmg"]) * _mult
 
 
 func _spawn(side: int, kind: String, at: Vector2 = Vector2(-1, -1)) -> void:
