@@ -80,6 +80,9 @@ var build_wall_mode := false
 var farms: Array = []
 var drops: Array = []
 var pois: Array = []
+var site_meta: Array = []
+var _site_panel: PanelContainer = null
+var _site_lbl: Label = null
 var show_bag := false
 
 func _clamp_cam() -> void:
@@ -218,6 +221,7 @@ func _ready() -> void:
 		if _mb != "" and ResourceLoader.exists(_mb):
 			map_bg_tex = null
 	cam_offset = Vector2(float(my_base["x"]) - W / (2.0 * zoom), float(my_base["y"]) - H / (2.0 * zoom))
+	_build_site_ui()
 	_load_sites()
 	# Кампания: где по сюжету цитадель уже есть — оставляем; где нет — строим рабочим.
 	var _story_ch := 0
@@ -264,6 +268,7 @@ func _dmg_fx(tgt: Dictionary, amount: float) -> float:
 
 
 func _process(dt: float) -> void:
+	_update_site_hover()
 	_shake = maxf(0.0, _shake - 34.0 * dt)
 	_shake_off = Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake)) if _shake > 0.0 else Vector2.ZERO
 	for _f in _fx_list:
@@ -754,6 +759,42 @@ func _spawn_boss() -> void:
 	Toast.show(bname + " вышел на поле!")
 
 
+func _build_site_ui() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 8
+	add_child(layer)
+	_site_panel = PanelContainer.new()
+	_site_panel.position = Vector2(20, 142)
+	_site_panel.size = Vector2(430, 92)
+	_site_panel.visible = false
+	_site_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_site_panel.add_theme_stylebox_override("panel", UIStyle.level2_style())
+	layer.add_child(_site_panel)
+	_site_lbl = Label.new()
+	_site_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_site_lbl.add_theme_font_size_override("font_size", 13)
+	_site_lbl.add_theme_color_override("font_color", Color(0.88, 0.92, 0.85))
+	_site_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_site_panel.add_child(_site_lbl)
+
+
+func _update_site_hover() -> void:
+	if _site_panel == null:
+		return
+	var mp := get_viewport().get_mouse_position()
+	var wp := _s2w(mp)
+	var best = null
+	var bd := 150.0
+	for sm in site_meta:
+		var d := wp.distance_to(sm["pos"])
+		if d < bd:
+			bd = d
+			best = sm
+	_site_panel.visible = best != null
+	if best != null:
+		_site_lbl.text = "%s · риск %d (%s)\nЗолото %d · Дерево %d · Камень %d" % [str(best["name"]), int(best["risk"]), str(best["mobs"]), int(best["gold"]), int(best["wood"]), int(best["stone"])]
+
+
 func _load_sites() -> void:
 	var f := FileAccess.open("res://assets/data/rts-sites.json", FileAccess.READ)
 	if f == null:
@@ -774,6 +815,7 @@ func _load_sites() -> void:
 		elif risk == 2:
 			ptype = "quest"
 		pois.append({"x": pos.x, "y": pos.y, "type": ptype})
+		site_meta.append({"pos": pos, "name": str(st.get("name", "Площадка")), "risk": risk, "mobs": str(st.get("mobs", "low")), "gold": int(st.get("gold", 0)), "wood": int(st.get("wood", 0)), "stone": int(st.get("stone", 0))})
 		for i in int(st.get("gold", 0)):
 			_nodes.append({"x": pos.x + randf_range(-90.0, 90.0), "y": pos.y + randf_range(-90.0, 90.0), "res": "gold", "workers": 0})
 		for i in int(st.get("wood", 0)):
