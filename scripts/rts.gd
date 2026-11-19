@@ -562,7 +562,10 @@ func _process(dt: float) -> void:
 				u["side"] = 1
 				u["nomad"] = false
 				u["hp"] = float(u["max"])
-				Toast.show("Кочевник присягнул Империи!")
+				if u.has("tribe"):
+					Toast.show("Племя «%s» присягнуло Империи!" % str(u["tribe"]))
+				else:
+					Toast.show("Кочевник присягнул Империи!")
 			continue
 		if u.has("mx"):
 			var md := Vector2(float(u["mx"]) - u["x"], float(u["my"]) - u["y"])
@@ -903,14 +906,18 @@ func _spawn_raid() -> void:
 
 
 func _spawn_nomads() -> void:
+	var tribes := ["Волки", "Степняки", "Клинки Пустоши", "Дети Ветра"]
+	var tribe: String = tribes[randi() % tribes.size()]
+	var kinds := ["warrior", "archer", "smith"]
 	for i in 2:
 		var p := Vector2(randf_range(MAP_W * 0.25, MAP_W * 0.75), randf_range(120.0, MAP_H - 120.0))
-		_spawn(0, "warrior", p)
+		_spawn(0, kinds[randi() % kinds.size()], p)
 		if not units.is_empty():
 			var u: Dictionary = units[units.size() - 1]
 			u["nomad"] = true
+			u["tribe"] = tribe
 			u["spd"] = float(u["spd"]) * 1.1
-	Toast.show("КОЧЕВНИКИ: племя идёт к цитадели — примите в армию")
+	Toast.show("КОЧЕВНИКИ: племя «%s» идёт к цитадели — примите в армию" % tribe)
 
 
 func _build_site_ui() -> void:
