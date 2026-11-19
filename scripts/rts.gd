@@ -37,6 +37,8 @@ var has_forge := false
 var win := false
 var _ai_t := 0.0
 var _ai_rest := 0.0
+var _ai_spawn_gap := 3.0
+var _ai_rest_base := 9.0
 var _ai_wave_cnt := 0
 var _net_t := 0.0
 var is_client := false
@@ -232,6 +234,18 @@ func _ready() -> void:
 	if GameState.campaign_active >= 0 and GameState.campaign_active < GameState.CAMPAIGN.size():
 		_story_ch = int(GameState.CAMPAIGN[GameState.campaign_active].get("chapter", 0))
 	base_built = _story_ch in [11, 23, 35]
+	if _story_ch > 0 and _story_ch <= 3:
+		_ai_spawn_gap = 4.0
+		_ai_rest_base = 12.0
+	elif _story_ch <= 12:
+		_ai_spawn_gap = 3.5
+		_ai_rest_base = 10.0
+	elif _story_ch <= 24:
+		_ai_spawn_gap = 3.0
+		_ai_rest_base = 8.0
+	elif _story_ch > 24:
+		_ai_spawn_gap = 2.5
+		_ai_rest_base = 6.0
 	# --- стартовый отряд: герой + рабочий + лучник ---
 	gold = 300.0
 	wood = 120.0
@@ -363,7 +377,7 @@ func _process(dt: float) -> void:
 			gold += 4.0
 	if _ai_rest > 0.0:
 		_ai_rest -= dt
-	elif _ai_t >= 3.0:
+	elif _ai_t >= _ai_spawn_gap:
 		_ai_t = 0.0
 		ai_spawn_idx = (ai_spawn_idx + 1) % enemy_spawns.size()
 		var enemy_kinds := ["smith", "cryo", "berserk", "assassin", "hunter", "shadow"]
@@ -374,7 +388,7 @@ func _process(dt: float) -> void:
 			_spawn_boss()
 		if _ai_wave_cnt >= 4:
 			_ai_wave_cnt = 0
-			_ai_rest = 9.0
+			_ai_rest = _ai_rest_base
 	# рифт/портал (Diablo): периодический всплеск врагов
 	_rift_t += dt
 	if _rift_t >= 26.0:
