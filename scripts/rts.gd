@@ -67,6 +67,8 @@ var rts_decor: Array = []
 var map_bg_tex: Texture2D = null
 var _rev: Array = []
 var towers: Array = []
+var enemy_towers: Array = []
+var _ai_build_t := 0.0
 var build_tower_mode := false
 var wood := 0.0
 var stone := 0.0
@@ -346,6 +348,14 @@ func _process(dt: float) -> void:
 	shout_cd = maxf(0.0, shout_cd - dt)
 	skill_cd = maxf(0.0, skill_cd - dt)
 	_ai_t += dt
+	_ai_build_t += dt
+	if _ai_build_t >= 22.0 and enemy_towers.size() < 3:
+		_ai_build_t = 0.0
+		enemy_towers.append({
+			"x": float(enemy_base["x"]) + randf_range(-150.0, 150.0),
+			"y": float(enemy_base["y"]) + randf_range(-120.0, 120.0),
+			"hp": 180.0, "max": 180.0, "dmg": 14.0, "cdt": 0.0, "cd": 1.0, "range": 230.0
+		})
 	if _gold_t >= 1.0:
 		_gold_t = 0.0
 		gold += 6.0
@@ -396,6 +406,13 @@ func _process(dt: float) -> void:
 			prod_t = 0.0
 			_spawn(1, str(prod_queue.pop_front()))
 	# точки захвата: чьих юнитов рядом больше — тот захватывает
+	for et in enemy_towers:
+		var _etx = bld_tex.get("tower", null)
+		if _etx:
+			draw_texture_rect(_etx, Rect2(float(et["x"]) - 36.0, float(et["y"]) - 36.0, 72.0, 72.0), false, Color(1.0, 0.55, 0.55))
+		else:
+			draw_rect(Rect2(float(et["x"]) - 20.0, float(et["y"]) - 20.0, 40.0, 40.0), Color(0.9, 0.35, 0.35))
+		draw_rect(Rect2(float(et["x"]) - 18.0, float(et["y"]) - 32.0, 36.0 * float(et["hp"]) / float(et["max"]), 5.0), Color(0.95, 0.45, 0.45))
 	for cp in capture_points:
 		var mine := 0
 		var theirs := 0
@@ -685,6 +702,22 @@ func _process(dt: float) -> void:
 			tw["cdt"] = float(tw["cd"])
 			_bt["hp"] = _dmg_fx(_bt, float(tw["dmg"]))
 	towers = towers.filter(func(t): return float(t["hp"]) > 0.0)
+	for et in enemy_towers:
+		et["cdt"] = float(et["cdt"]) - dt
+		if float(et["cdt"]) > 0.0:
+			continue
+		var _ebd := float(et["range"])
+		var _ebt: Dictionary = {}
+		for u in units:
+			if int(u["side"]) == 1:
+				var _edd := Vector2(float(u["x"]) - float(et["x"]), float(u["y"]) - float(et["y"])).length()
+				if _edd < _ebd:
+					_ebd = _edd
+					_ebt = u
+		if not _ebt.is_empty():
+			et["cdt"] = float(et["cd"])
+			_ebt["hp"] = _dmg_fx(_ebt, float(et["dmg"]))
+	enemy_towers = enemy_towers.filter(func(t): return float(t["hp"]) > 0.0)
 	_sync_hp()
 	queue_redraw()
 
