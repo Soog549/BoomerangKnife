@@ -18,6 +18,49 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", Color(0.83, 0.66, 0.26))
 	add_child(title)
 
+
+	var info := PanelContainer.new()
+	info.position = Vector2(20, 110)
+	info.size = Vector2(360, 190)
+	info.add_theme_stylebox_override("panel", UIStyle.level2_style())
+	add_child(info)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 4)
+	info.add_child(vb)
+	var l1 := Label.new()
+	l1.text = "УРОВЕНЬ %d" % GameState.player_level
+	l1.add_theme_font_size_override("font_size", 20)
+	l1.add_theme_color_override("font_color", Color(0.83, 0.66, 0.26))
+	vb.add_child(l1)
+	var l2 := Label.new()
+	l2.text = "ОПЫТ %d / 100" % (GameState.player_xp % 100)
+	l2.add_theme_font_size_override("font_size", 14)
+	vb.add_child(l2)
+	var l3 := Label.new()
+	l3.text = "МОНЕТЫ %d · КРИСТАЛЛЫ %d" % [GameState.coins, GameState.crystals]
+	l3.add_theme_font_size_override("font_size", 14)
+	vb.add_child(l3)
+	var _w := str(GameState.equipped.get("weapon", ""))
+	var _s := str(GameState.equipped.get("shield", ""))
+	var _wn := "—"
+	var _sn := "—"
+	if _w != "":
+		_wn = str(Economy.find_equipment(_w).get("name", _w))
+	if _s != "":
+		_sn = str(Economy.find_equipment(_s).get("name", _s))
+	var l4 := Label.new()
+	l4.text = "ОРУЖИЕ: %s" % _wn
+	l4.add_theme_font_size_override("font_size", 13)
+	vb.add_child(l4)
+	var l5 := Label.new()
+	l5.text = "ЩИТ: %s" % _sn
+	l5.add_theme_font_size_override("font_size", 13)
+	vb.add_child(l5)
+	var l6 := Label.new()
+	l6.text = "СТИЛЬ: %s" % GameState.style_pack.to_upper()
+	l6.add_theme_font_size_override("font_size", 13)
+	vb.add_child(l6)
+
 	var hp := "res://assets/images/packs/%s/hero-front.png" % GameState.style_pack
 	if not ResourceLoader.exists(hp):
 		hp = "res://assets/images/classes_full/warrior.png"
