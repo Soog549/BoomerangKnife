@@ -14,7 +14,13 @@ func _ready() -> void:
 			if _sc.find(_w) >= 0:
 				_ok = true
 		if not _ok:
-			_e["scene"] = "res://scenes/mob_arena.tscn"
+			var _m := str(_e.get("scene", ""))
+			if _m.find("quiz") >= 0 or _m.find("locations") >= 0:
+				_e["scene"] = "res://scenes/game.tscn"
+			elif _m.find("survival") >= 0:
+				_e["scene"] = "res://scenes/td.tscn"
+			else:
+				_e["scene"] = "res://scenes/mob_arena.tscn"
 	AudioManager.play("click")
 	var vp: Vector2 = get_viewport_rect().size
 	var map := TextureRect.new()
