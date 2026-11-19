@@ -8,7 +8,7 @@ var _last_visible := true
 
 const ROUTES := [
 	["МЕНЮ", "res://scenes/main_menu.tscn"],
-	["ГЕРОЙ", "res://scenes/profile.tscn"],
+	["ГЕРОЙ", "res://scenes/character_hub.tscn"],
 	["ИНВЕНТАРЬ", "res://scenes/inventory.tscn"],
 	["ПОКУПКИ", "res://scenes/shop.tscn"],
 	["НАСТРОЙКИ", "res://scenes/settings.tscn"],
