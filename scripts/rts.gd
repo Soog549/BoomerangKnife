@@ -229,9 +229,9 @@ func _ready() -> void:
 		_story_ch = int(GameState.CAMPAIGN[GameState.campaign_active].get("chapter", 0))
 	base_built = _story_ch in [11, 23, 35]
 	# --- стартовый отряд: герой + рабочий + лучник ---
-	gold = 250.0
-	wood = 100.0
-	stone = 50.0
+	gold = 300.0
+	wood = 120.0
+	stone = 60.0
 	_spawn(1, "hero", Vector2(float(my_base["x"]) - 120.0, float(my_base["y"]) + 70.0))
 	_spawn(1, "worker", Vector2(float(my_base["x"]) - 60.0, float(my_base["y"]) + 120.0))
 	_spawn(1, "archer", Vector2(float(my_base["x"]) - 190.0, float(my_base["y"]) + 120.0))
