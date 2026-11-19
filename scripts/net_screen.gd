@@ -28,6 +28,20 @@ func _ready() -> void:
 	map_lbl.add_theme_font_size_override("font_size", 15)
 	map_lbl.add_theme_color_override("font_color", Color(0.35, 0.86, 0.82))
 	vb.add_child(map_lbl)
+	var _mpv := TextureRect.new()
+	_mpv.custom_minimum_size = Vector2(0, 190)
+	_mpv.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_mpv.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_mpv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if ResourceLoader.exists("res://assets/maps-web/rts-battlefield-01.png"):
+		_mpv.texture = load("res://assets/maps-web/rts-battlefield-01.png")
+	vb.add_child(_mpv)
+	var _mnote := Label.new()
+	_mnote.text = "RTS-01 · 6400×3600 · 3v3/5v5 (размер карты, не число игроков)"
+	_mnote.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_mnote.add_theme_font_size_override("font_size", 12)
+	_mnote.add_theme_color_override("font_color", Color(0.6, 0.85, 0.8))
+	vb.add_child(_mnote)
 
 	var host_b := Button.new()
 	host_b.text = "СОЗДАТЬ ИГРУ (хост)"
