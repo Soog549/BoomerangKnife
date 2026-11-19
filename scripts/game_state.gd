@@ -2015,6 +2015,14 @@ func campaign_unlocked(idx: int) -> bool:
 func campaign_complete(idx: int) -> void:
 	if idx not in campaign_done:
 		campaign_done.append(idx)
+		# награда за первое прохождение
+		var _coins := 80 + idx * 10
+		var _xp := 20 + idx * 2
+		var _cr := 2 + idx / 6
+		coins += _coins
+		crystals += _cr
+		add_player_xp(_xp)
+		economy_changed.emit()
 		save_settings()
 
 
