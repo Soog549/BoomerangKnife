@@ -1398,11 +1398,11 @@ func _unit_label(kind: String) -> String:
 
 
 func _minimap_rect() -> Rect2:
-	var c := Vector2(64.0, H - 74.0)
-	return Rect2(c - Vector2(46.0, 46.0), Vector2(92.0, 92.0))
+	var c := Vector2(52.0, H - 72.0)
+	return Rect2(c - Vector2(42.0, 42.0), Vector2(84.0, 84.0))
 
 func _minimap_scale() -> float:
-	return 92.0 / MAP_W
+	return 84.0 / MAP_W
 
 
 func _minimap_tap(p: Vector2) -> bool:
@@ -2304,9 +2304,9 @@ func _draw() -> void:
 	var _hp_pct := int(100.0 * clampf(float(my_base["hp"]) / maxf(1.0, float(my_base["max"])), 0.0, 1.0))
 	var _fd_pct := int(100.0 * clampf(float(_food_used()) / maxf(1.0, float(food_cap)), 0.0, 1.0))
 	var _ck_pct := int(100.0 * clampf(float(castle_hold) / 30.0, 0.0, 1.0))
-	_dst_bar(10.0, H - 142.0, 210.0, "ЗАМОК", clampf(float(my_base["hp"]) / maxf(1.0, float(my_base["max"])), 0.0, 1.0), Color(0.85, 0.7, 0.35))
-	_dst_bar(10.0, H - 126.0, 210.0, "ЕДА", clampf(float(_food_used()) / maxf(1.0, float(food_cap)), 0.0, 1.0), Color(0.3, 0.8, 0.75))
-	draw_string(_hud_font, Vector2(10, H - 106.0), "HP %d%% · ЕДА %d%% · ЗАМОК %d%%  |  ЗОЛ %d · ДЕР %d · КАМ %d · АРМИЯ %d/%d · БОСС %d · НАВЫК %s" % [_hp_pct, _fd_pct, _ck_pct, int(gold), int(wood), int(stone), _my_army(), _army_cap(), bosses_killed, ("ГОТОВ" if skill_cd <= 0.0 else "%.0fс" % skill_cd)], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.9, 0.9, 0.8))
+	_dst_bar(96.0, H - 140.0, 150.0, "ЗАМОК", clampf(float(my_base["hp"]) / maxf(1.0, float(my_base["max"])), 0.0, 1.0), Color(0.85, 0.7, 0.35))
+	_dst_bar(96.0, H - 126.0, 150.0, "ЕДА", clampf(float(_food_used()) / maxf(1.0, float(food_cap)), 0.0, 1.0), Color(0.3, 0.8, 0.75))
+	draw_string(_hud_font, Vector2(96, H - 108.0), "HP %d%% · ЗОЛ %d · АРМИЯ %d/%d" % [_hp_pct, int(gold), _my_army(), _army_cap()], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.9, 0.9, 0.8))
 	var by := H - 150.0
 	if _sel == "base":
 		draw_string(_hud_font, Vector2(24, by - 16), "База выбрана: коснись поля, чтобы построить юнита", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.8, 0.9, 1))
@@ -2377,7 +2377,7 @@ func _draw() -> void:
 				break
 	if _hero != null:
 		# портрет Верна — в нижний HUD, рядом с орбами
-		var _ir := Rect2(232.0, H - 86.0, 52.0, 52.0)
+		var _ir := Rect2(196.0, H - 84.0, 48.0, 48.0)
 		draw_rect(_ir.grow(2.0), Color(0.05, 0.06, 0.09, 0.9))
 		draw_rect(_ir, Color(0.85, 0.7, 0.3, 0.9), false, 2.0)
 		var _htx = utex.get("hero", null)
@@ -2409,8 +2409,8 @@ func _draw() -> void:
 	var _hp_frac := float(my_base["hp"]) / maxf(1.0, float(my_base["max"]))
 	if _hero_o != null:
 		_hp_frac = float(_hero_o["hp"]) / maxf(1.0, float(_hero_o["max"]))
-	_orb(Vector2(150.0, H - 52.0), 28.0, _hp_frac, Color(0.8, 0.2, 0.2), "HP")
-	_orb(Vector2(204.0, H - 50.0), 20.0, hero_mana / maxf(1.0, hero_mana_max), Color(0.25, 0.45, 0.95), "MP")
+	_orb(Vector2(118.0, H - 50.0), 22.0, _hp_frac, Color(0.8, 0.2, 0.2), "HP")
+	_orb(Vector2(164.0, H - 48.0), 16.0, hero_mana / maxf(1.0, hero_mana_max), Color(0.25, 0.45, 0.95), "MP")
 
 
 func _build_rev() -> void:

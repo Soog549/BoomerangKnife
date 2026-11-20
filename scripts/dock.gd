@@ -241,8 +241,8 @@ func _set_expanded(v: bool) -> void:
 		if _is_menu:
 			_mini.visible = true
 			if _is_battle:
-				_mini.position = Vector2(UIKit.W - 250.0, 12.0)
-				_mini.size = Vector2(110, 36)
+				_mini.position = Vector2(UIKit.W - 132.0, UIKit.H - 148.0)
+				_mini.size = Vector2(118, 28)
 				_mini.text = "HUD"
 			elif v:
 				_mini.text = "▼ СКРЫТЬ"
