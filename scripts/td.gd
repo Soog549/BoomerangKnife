@@ -325,7 +325,18 @@ func _process(dt: float) -> void:
 				hp *= 5.0
 				spd *= 0.6
 				rr_m = 64.0
-			mobs.append({"t": 0.0, "hp": hp, "max": hp, "speed": spd, "r": rr_m, "boss": is_boss, "v": randi() % 3})
+			# элита: перенос из арены/RTS — реже, толще, дороже
+			var elite := false
+			if not is_boss:
+				var _ch := 1
+				if GameState.campaign_active >= 0:
+					_ch = int(GameState.campaign_level().get("chapter", 1))
+				var _ec := clampf(0.06 + 0.008 * float(wave) + 0.003 * float(_ch), 0.06, 0.30)
+				elite = randf() < _ec
+				if elite:
+					hp *= 2.2
+					rr_m *= 1.12
+			mobs.append({"t": 0.0, "hp": hp, "max": hp, "speed": spd, "r": rr_m, "boss": is_boss, "elite": elite, "v": randi() % 3})
 	var keep_m: Array = []
 	for m in mobs:
 		m["t"] = float(m["t"]) + float(m["speed"]) * dt / 10.0
@@ -366,7 +377,11 @@ func _process(dt: float) -> void:
 			best["hp"] = float(best["hp"]) - dmg
 			beams.append({"a": Vector2(tw["x"], tw["y"]), "b": _mob_pos(best), "t": 0.12, "col": tt["col"]})
 			if float(best["hp"]) <= 0.0:
-				coins += 10
+				var _gain := 10
+				if bool(best.get("elite", false)):
+					_gain = 30
+					Toast.show("ЭЛИТА ПОВЕРЖЕНА: +30")
+				coins += _gain
 				AudioManager.play("coin")
 				mobs.erase(best)
 	var keep_b: Array = []
@@ -477,6 +492,8 @@ func _draw() -> void:
 			draw_circle(mp, mr, mc)
 			if bool(m.get("boss", false)):
 				draw_circle(mp, mr * 0.55, Color(1.0, 0.8, 0.25))
+		if bool(m.get("elite", false)):
+			draw_arc(mp, mr + 6.0, 0.0, TAU, 24, Color(1.0, 0.82, 0.3, 0.95), 3.0)
 		var w: float = mr * 2.0 * (float(m["hp"]) / float(m["max"]))
 		draw_rect(Rect2(mp.x - mr, mp.y - mr - 12.0, w, 6.0), Color(1, 0.4, 0.4))
 	var core: Vector2 = CORE_POS
