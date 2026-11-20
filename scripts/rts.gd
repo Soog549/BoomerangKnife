@@ -305,7 +305,7 @@ func _setup_hotbar() -> void:
 		]},
 	]
 	_hotbar.setup(pages, 0, _hud_font)
-	_hotbar.position = Vector2((W - _hotbar.custom_minimum_size.x) * 0.5, 6.0)
+	_hotbar.position = Vector2((W - _hotbar.custom_minimum_size.x) * 0.5, 104.0)
 	add_child(_hotbar)
 	_hotbar.slot_pressed.connect(_on_hotbar_slot)
 
