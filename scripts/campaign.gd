@@ -116,13 +116,21 @@ func _ready() -> void:
 		sm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		sm.add_theme_font_size_override("font_size", 11)
 		sm.add_theme_color_override("font_color", Color(0.72, 0.78, 0.9, 0.85))
+		sm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(sm)
+		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(col)
 		if unlocked:
-			# тап по всей строке открывает главу (не только кнопка)
+			# тап по всей строке открывает главу (палец и мышь)
 			row.mouse_filter = Control.MOUSE_FILTER_STOP
 			row.gui_input.connect(func(ev: InputEvent) -> void:
-				if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+				var hit := false
+				if ev is InputEventScreenTouch and ev.pressed:
+					hit = true
+				elif ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+					hit = true
+				if hit:
 					AudioManager.play("level")
 					_story(idx))
 		if idx == next_idx:
@@ -137,8 +145,7 @@ func _ready() -> void:
 			row.add_child(b)
 		vb.add_child(row)
 
-	if next_row != null:
-		scroll.call_deferred("ensure_control_visible", next_row)
+	# автоскролл выполняется после раскладки (в конце _ready)
 
 
 	var back := Button.new()
@@ -151,6 +158,13 @@ func _ready() -> void:
 		AudioManager.play("click")
 		get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
 	add_child(back)
+
+	# автоскролл к следующей главе — после раскладки (иначе прыгает не туда)
+	if next_row != null:
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if is_instance_valid(scroll) and is_instance_valid(next_row):
+			scroll.ensure_control_visible(next_row)
 
 
 func _chapter(n: int) -> Dictionary:
