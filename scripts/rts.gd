@@ -488,6 +488,9 @@ func _process(dt: float) -> void:
 	# рабочие: авто-идут на свободный узел добычи и добывают (дерево/камень/золото)
 	for u in units:
 		if str(u["kind"]) == "worker" and int(u["side"]) == 1:
+			if float(u.get("hold_t", 0.0)) > 0.0:
+				u["hold_t"] = float(u["hold_t"]) - dt
+				continue
 			if u.has("repair_tw"):
 				var _tw3 = u["repair_tw"]
 				if _tw3 != null and float(_tw3.get("hp", 0.0)) < float(_tw3.get("max", 0.0)):
@@ -1165,6 +1168,14 @@ func _cmd_move(target: Vector2) -> void:
 	var slots: Array = _slots(selected.size(), target, formation)
 	for i in selected.size():
 		var u: Dictionary = selected[i]
+		if str(u["kind"]) == "worker":
+			# ручной приказ важнее авто-добычи: снять узел и дать 8 секунд свободы
+			if u.has("node_idx"):
+				var _ni := int(u["node_idx"])
+				if _ni >= 0 and _ni < _nodes.size():
+					_nodes[_ni]["workers"] = maxi(0, int(_nodes[_ni]["workers"]) - 1)
+				u.erase("node_idx")
+			u["hold_t"] = 8.0
 		u["mx"] = slots[i].x
 		u["my"] = slots[i].y
 
@@ -1409,6 +1420,36 @@ func _recall() -> void:
 			idx += 1
 
 
+var _tap_pos := Vector2.ZERO
+var _tap_ms := 0
+
+
+func _handle_tap(p: Vector2) -> void:
+	if _hud_click(p):
+		return
+	if _minimap_tap(p):
+		return
+	var wp := _s2w(p)
+	if pending_build != "":
+		if wp.distance_to(pending_pos) < 70.0:
+			_commit_build()
+		else:
+			pending_pos = wp
+		return
+	var hit: Variant = null
+	for u in units:
+		if int(u["side"]) == 1 and Vector2(float(u["x"]) - wp.x, float(u["y"]) - wp.y).length() < 34.0:
+			hit = u
+			break
+	if hit != null:
+		selected = [hit]
+		return
+	if not selected.is_empty():
+		_cmd_move(wp)
+	else:
+		selected.clear()
+
+
 func _unhandled_input(e: InputEvent) -> void:
 	if over:
 		return
@@ -1416,21 +1457,32 @@ func _unhandled_input(e: InputEvent) -> void:
 		if e.pressed:
 			_touch_count += 1
 			_tpos[e.index] = e.position
+			_tap_pos = e.position
+			_tap_ms = Time.get_ticks_msec()
 		else:
 			_touch_count = maxi(0, _touch_count - 1)
 			_tpos.erase(e.index)
 			if _tpos.size() < 2:
 				_pinch_prev = -1.0
-	if e is InputEventScreenDrag and _touch_count >= 2:
+			# тап: короткий и без сдвига -> выбор/приказ
+			if Time.get_ticks_msec() - _tap_ms < 450 and e.position.distance_to(_tap_pos) < 22.0:
+				_handle_tap(e.position)
+				get_viewport().set_input_as_handled()
+		return
+	if e is InputEventScreenDrag:
 		_tpos[e.index] = e.position
-		if _tpos.size() >= 2:
+		if _touch_count >= 2 and _tpos.size() >= 2:
 			var _keys: Array = _tpos.keys()
 			var _d: float = (_tpos[_keys[0]] as Vector2).distance_to(_tpos[_keys[1]] as Vector2)
 			if _pinch_prev > 1.0 and _d > 1.0:
 				_set_zoom(zoom * (_d / _pinch_prev))
 			_pinch_prev = _d
-		cam_offset -= e.relative / zoom
-		_clamp_cam()
+			cam_offset -= e.relative / zoom
+			_clamp_cam()
+		elif _touch_count == 1:
+			# панорамирование одним пальцем
+			cam_offset -= e.relative / zoom
+			_clamp_cam()
 		return
 	if e is InputEventMouseButton:
 		if e.pressed and e.button_index == MOUSE_BUTTON_WHEEL_UP:
