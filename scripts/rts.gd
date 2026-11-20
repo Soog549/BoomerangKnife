@@ -305,7 +305,7 @@ func _setup_hotbar() -> void:
 		]},
 	]
 	_hotbar.setup(pages, 0, _hud_font)
-	_hotbar.position = Vector2((W - _hotbar.custom_minimum_size.x) * 0.5, 104.0)
+	_hotbar.position = Vector2(300.0, H - 88.0)
 	add_child(_hotbar)
 	_hotbar.slot_pressed.connect(_on_hotbar_slot)
 
@@ -1461,18 +1461,6 @@ func _cmd_exec(e: Dictionary) -> void:
 
 
 func _hud_click(p: Vector2) -> bool:
-	var uy := H - 88.0
-	for i in 4:
-		if Rect2(300 + (4 + i) * 78, uy, 74, 52).has_point(p):
-			if i == 0:
-				_upgrade("atk")
-			elif i == 1:
-				_upgrade("hp")
-			elif i == 2:
-				_build_structure("barrack")
-			elif i == 3:
-				_build_structure("forge")
-			return true
 	if Rect2(940.0, H - 88.0, 160.0, 52.0).has_point(p):
 		_select_all()
 		return true
@@ -1488,23 +1476,6 @@ func _hud_click(p: Vector2) -> bool:
 		if _cmd_cell_rect(_ci).has_point(p):
 			_cmd_exec(_ents[_ci])
 			return true
-	if Rect2(534.0, H - 88.0, 74.0, 52.0).has_point(p):
-		var _order := ["hold", "aggr", "def"]
-		for u in selected:
-			var _i2 := _order.find(str(u.get("stance", "hold")))
-			u["stance"] = _order[(_i2 + 1) % _order.size()]
-		return true
-	if Rect2(456.0, H - 88.0, 74.0, 52.0).has_point(p):
-		_cast_ability()
-		return true
-	if Rect2(378.0, H - 88.0, 74.0, 52.0).has_point(p):
-		var _fs := ["line", "column", "wedge", "box"]
-		formation = _fs[(_fs.find(formation) + 1) % _fs.size()]
-		Toast.show("Строй: " + formation)
-		return true
-	if Rect2(300.0, H - 88.0, 74.0, 52.0).has_point(p):
-		show_bag = not show_bag
-		return true
 	return false
 
 
@@ -2230,19 +2201,6 @@ func _draw() -> void:
 	var by := H - 150.0
 	if _sel == "base":
 		draw_string(_hud_font, Vector2(24, by - 16), "База выбрана: коснись поля, чтобы построить юнита", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.8, 0.9, 1))
-	# апгрейды
-	var uy: float = H - 88.0
-	var u3 := "ЛОВУШКА" if not has_trap else "ЛОВУШКА ✓"
-	var u4 := "СОКРОВ." if not has_treasury else "СОКРОВ. ✓"
-	if not dk_mode:
-		u3 = "КАЗАРМА" if not has_barrack else "КАЗАРМА ✓"
-		u4 = "КУЗНЯ" if not has_forge else "КУЗНЯ ✓"
-	var ups := [["АТАКА (%d)" % (60 + 40 * atk_lvl), 0], ["HP (%d)" % (60 + 40 * hp_lvl), 1], [u3, 2], [u4, 3]]
-	for i in ups.size():
-		var ur := Rect2(300 + (4 + i) * 78, uy, 74, 52)
-		draw_rect(ur, Color(0.16, 0.12, 0.20, 0.95))
-		draw_rect(ur, Color(0.85, 0.7, 0.35, 0.8), false, 2.0)
-		draw_string(_hud_font, ur.position + Vector2(6, 32), str(ups[i][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 0.95, 0.8))
 	# массовое управление (в нижнем ряду апгрейдов)
 	var _ba := Rect2(940.0, H - 88.0, 160.0, 52.0)
 	draw_rect(_ba, Color(0.12, 0.20, 0.16, 0.95))
@@ -2293,13 +2251,6 @@ func _draw() -> void:
 		if str(_e["t"]) == "ability" and str(_e["k"]) == "ult" and skill_cd > 0.0:
 			draw_rect(_cr, Color(0, 0, 0, 0.55))
 			draw_string(_hud_font, _cr.position + Vector2(8, _cr.size.y * 0.55), "%.0f" % skill_cd, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 0.8, 0.4))
-	var _acd := 0.0
-	if not selected.is_empty():
-		_acd = float(selected[0].get("ab_cd", 0.0))
-	var _bgr := Rect2(300.0, H - 88.0, 74.0, 52.0)
-	draw_rect(_bgr, Color(0.16, 0.14, 0.2, 0.95))
-	draw_rect(_bgr, Color(0.9, 0.7, 0.4, 0.9), false, 2.0)
-	draw_string(_hud_font, _bgr.position + Vector2(6, 30), "СУМКА", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1))
 	if show_bag:
 		var _bp := Rect2(W * 0.5 - 280.0, H * 0.5 - 210.0, 560.0, 420.0)
 		draw_rect(_bp, Color(0.06, 0.08, 0.12, 0.96))
@@ -2314,21 +2265,6 @@ func _draw() -> void:
 		]
 		for _li in _lines.size():
 			draw_string(_hud_font, _bp.position + Vector2(24, 48 + _li * 40), str(_lines[_li]), HORIZONTAL_ALIGNMENT_LEFT, -1, 18 if _li > 0 else 22, Color(0.95, 0.85, 0.4) if _li == 0 else Color(0.85, 0.9, 1.0))
-	var _fr := Rect2(378.0, H - 88.0, 74.0, 52.0)
-	draw_rect(_fr, Color(0.12, 0.18, 0.16, 0.95))
-	draw_rect(_fr, Color(0.5, 0.9, 0.7, 0.9), false, 2.0)
-	draw_string(_hud_font, _fr.position + Vector2(6, 30), "СТРОЙ", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1))
-	var _ar := Rect2(456.0, H - 88.0, 74.0, 52.0)
-	draw_rect(_ar, Color(0.16, 0.12, 0.2, 0.95))
-	draw_rect(_ar, Color(0.85, 0.6, 1.0, 0.9), false, 2.0)
-	draw_string(_hud_font, _ar.position + Vector2(6, 30), "СПОСОБ" if _acd <= 0.0 else "%.0f" % _acd, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1))
-	var _curst := "—"
-	if not selected.is_empty():
-		_curst = {"hold": "ДЕРЖАТЬ", "aggr": "АГРЕССИЯ", "def": "ОБОРОНА"}.get(str(selected[0].get("stance", "hold")), "ДЕРЖАТЬ")
-	var _sr := Rect2(534.0, H - 88.0, 74.0, 52.0)
-	draw_rect(_sr, Color(0.14, 0.16, 0.22, 0.95))
-	draw_rect(_sr, Color(0.7, 0.8, 1.0, 0.9), false, 2.0)
-	draw_string(_hud_font, _sr.position + Vector2(6, 30), "СТОЙКА", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1))
 	var _hero = null
 	for _u in selected:
 		if str(_u["kind"]) == "hero":
