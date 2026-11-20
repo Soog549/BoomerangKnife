@@ -128,7 +128,10 @@ func _ready() -> void:
 			vb.add_child(ah)
 		var unlocked: bool = GameState.campaign_unlocked(idx)
 		var done: bool = idx in GameState.campaign_done
+		var holder := Control.new()
+		holder.custom_minimum_size = Vector2(0, 96)
 		var row := HBoxContainer.new()
+		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		row.add_theme_constant_override("separation", 8)
 		var info := Label.new()
 		var status := "ГОТОВО" if done else ("ЗАКРЫТО" if not unlocked else ("СЛЕДУЮЩИЙ" if idx == next_idx else ""))
@@ -156,21 +159,8 @@ func _ready() -> void:
 		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(col)
-		if unlocked:
-			# тап по всей строке открывает главу (палец и мышь)
-			row.mouse_filter = Control.MOUSE_FILTER_STOP
-			_rows.append({"row": row, "idx": idx})
-			row.gui_input.connect(func(ev: InputEvent) -> void:
-				var hit := false
-				if ev is InputEventScreenTouch and ev.pressed:
-					hit = true
-				elif ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-					hit = true
-				if hit:
-					AudioManager.play("level")
-					_story(idx))
 		if idx == next_idx:
-			next_row = row
+			next_row = holder
 		if unlocked:
 			var b := Button.new()
 			b.text = tr("СНОВА") if done else tr("НАЧАТЬ")
@@ -179,7 +169,18 @@ func _ready() -> void:
 				AudioManager.play("level")
 				_story(idx))
 			row.add_child(b)
-		vb.add_child(row)
+		holder.add_child(row)
+		if unlocked:
+			# невидимая кнопка на всю строку: тап открывает главу (надёжно на Android)
+			var hit := Button.new()
+			hit.flat = true
+			hit.modulate = Color(1, 1, 1, 0)
+			hit.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			hit.pressed.connect(func() -> void:
+				AudioManager.play("level")
+				_story(idx))
+			holder.add_child(hit)
+		vb.add_child(holder)
 
 	# автоскролл выполняется после раскладки (в конце _ready)
 
