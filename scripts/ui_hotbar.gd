@@ -80,7 +80,8 @@ func _draw() -> void:
 			draw_rect(r, Color(0.05, 0.06, 0.09, 0.95))
 		draw_rect(r, Color(0.33, 0.84, 0.80, 0.95) if active else Color(0.83, 0.66, 0.26, 0.35), false, 2.0)
 		var lab := str(s.get("label", "?"))
-		draw_string(f, r.position + Vector2(4, 34), lab.substr(0, 6), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 1, 1) if enabled else Color(0.5, 0.5, 0.55))
+		draw_rect(Rect2(r.position + Vector2(4, r.size.y - 16), Vector2(r.size.x - 8, 13)), Color(0.02, 0.03, 0.05, 0.82))
+		draw_string(f, Vector2(r.position.x, r.position.y + r.size.y - 5), lab.substr(0, 6), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 9, Color(1, 1, 1) if enabled else Color(0.55, 0.55, 0.6))
 		var cd := float(m.get("cd", 0.0))
 		var cdm := float(m.get("cd_max", 1.0))
 		if cd > 0.0:
