@@ -21,17 +21,18 @@ func _input(e: InputEvent) -> void:
 	else:
 		return
 	if pressed:
-		_tap_start = pos
+		_tap_start = get_viewport().get_mouse_position()
 		_tap_ms = Time.get_ticks_msec()
 		return
-	# release: короткий тап без сдвига
+	# release: короткий тап без сдвига (координаты канваса, а не окна)
+	var rel := get_viewport().get_mouse_position()
 	if Time.get_ticks_msec() - _tap_ms > 700:
 		return
-	if pos.distance_to(_tap_start) > 28.0:
+	if rel.distance_to(_tap_start) > 28.0:
 		return
 	for item in _rows:
 		var r: Control = item["row"]
-		if is_instance_valid(r) and r.is_visible_in_tree() and r.get_global_rect().has_point(pos):
+		if is_instance_valid(r) and r.is_visible_in_tree() and r.get_global_rect().has_point(rel):
 			AudioManager.play("level")
 			_story(int(item["idx"]))
 			get_viewport().set_input_as_handled()
