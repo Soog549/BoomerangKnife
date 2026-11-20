@@ -18,6 +18,7 @@ const RACE_UNITS := {
 	"worker": {"hp": 35.0, "dmg": 4.0, "rate": 1.4, "spd": 85.0, "rng": 40.0, "cost": 25.0, "name": "Работник", "bonus": "добыча"},
 }
 const BUILD_KINDS := ["warrior", "archer", "worker", "smith", "assassin", "hero"]
+const HotbarScript = preload("res://scripts/ui_hotbar.gd")
 
 var gold := 200.0
 var base_built := false
@@ -56,6 +57,7 @@ var ai_spawn_idx := 0
 var lane_points: Array = []
 var _lane_flash := 0.0
 var _wave_label := ""
+var _hotbar: Control = null
 var capture_points: Array = []
 var creeps: Array = []
 var _creep_t := 0.0
@@ -276,6 +278,89 @@ func _ready() -> void:
 		_:
 			pass
 	set_process(true)
+	_setup_hotbar()
+
+
+func _setup_hotbar() -> void:
+	_hotbar = HotbarScript.new()
+	var pages := [
+		{"name": "БОЙ", "slots": [
+			{"id": "ability", "label": "СПОС"},
+			{"id": "ult", "label": "УЛЬТ"},
+			{"id": "potion", "label": "ЗЕЛЬЕ"},
+			{"id": "militia", "label": "ОПОЛЧ"},
+		]},
+		{"name": "ПРИКАЗ", "slots": [
+			{"id": "formation", "label": "СТРОЙ"},
+			{"id": "stance", "label": "СТОЙКА"},
+			{"id": "all", "label": "ВСЕ"},
+			{"id": "recall", "label": "ОТЗВ"},
+		]},
+		{"name": "СУМКА", "slots": [
+			{"id": "bag", "label": "СУМКА"},
+			{"id": "atk", "label": "АТАКА"},
+			{"id": "hp", "label": "НР"},
+			{"id": "barrack", "label": "КАЗАРМА"},
+			{"id": "forge", "label": "КУЗНЯ"},
+		]},
+	]
+	_hotbar.setup(pages, 0, _hud_font)
+	_hotbar.position = Vector2((W - _hotbar.custom_minimum_size.x) * 0.5, 6.0)
+	add_child(_hotbar)
+	_hotbar.slot_pressed.connect(_on_hotbar_slot)
+
+
+func _on_hotbar_slot(id: String) -> void:
+	match id:
+		"ability":
+			_cast_ability()
+		"ult":
+			if skill_cd <= 0.0:
+				skill_cd = 18.0
+				_skill_effect()
+		"potion":
+			_use_potion()
+		"militia":
+			for u in selected:
+				if str(u["kind"]) == "worker":
+					u["dmg"] = 14.0
+					u["aggro"] = 220.0
+					u["militia"] = true
+			Toast.show("ОПОЛЧЕНИЕ: рабочие в бой")
+		"formation":
+			var fs := ["line", "column", "wedge", "box"]
+			formation = fs[(fs.find(formation) + 1) % fs.size()]
+			Toast.show("Строй: " + formation)
+		"stance":
+			var order := ["hold", "aggr", "def"]
+			for u in selected:
+				var i := order.find(str(u.get("stance", "hold")))
+				u["stance"] = order[(i + 1) % order.size()]
+		"all":
+			_select_all()
+		"recall":
+			_recall()
+		"bag":
+			show_bag = not show_bag
+		"atk":
+			_upgrade("atk")
+		"hp":
+			_upgrade("hp")
+		"barrack":
+			_build_structure("barrack")
+		"forge":
+			_build_structure("forge")
+
+
+func _use_potion() -> void:
+	if potion_cd > 0.0:
+		Toast.show("Зелье: %.0f с" % potion_cd)
+		return
+	potion_cd = 20.0
+	for u in units:
+		if int(u["side"]) == 1 and Vector2(float(u["x"]) - float(my_base["x"]), float(u["y"]) - float(my_base["y"])).length() < 320.0:
+			u["hp"] = minf(float(u["max"]), float(u["hp"]) + 45.0)
+	Toast.show("Зелье! +45 HP союзникам")
 
 
 func _fx(at: Vector2, col: Color, big: bool = false) -> void:
@@ -368,6 +453,13 @@ func _process(dt: float) -> void:
 	skill_cd = maxf(0.0, skill_cd - dt)
 	_lane_flash = maxf(0.0, _lane_flash - dt)
 	hero_mana = minf(hero_mana_max, hero_mana + 8.0 * dt)
+	if _hotbar != null:
+		_hotbar.set_cooldown("ult", skill_cd, 18.0)
+		_hotbar.set_cooldown("potion", potion_cd, 20.0)
+		var _acd := 0.0
+		if not selected.is_empty():
+			_acd = maxf(0.0, float(selected[0].get("ab_cd", 0.0)))
+		_hotbar.set_cooldown("ability", _acd, 8.0)
 	_ai_t += dt
 	_ai_build_t += dt
 	if _ai_build_t >= 22.0 and enemy_towers.size() < 3:
