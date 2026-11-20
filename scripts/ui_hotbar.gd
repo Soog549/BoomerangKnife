@@ -60,6 +60,18 @@ func _tab_rect(i: int) -> Rect2:
 
 func _draw() -> void:
 	var f := _font if _font != null else ThemeDB.fallback_font
+	# общая панель хотбара: тёмная плита, золотая рамка, углы
+	var full := Rect2(Vector2.ZERO, size)
+	draw_rect(full, Color(0.03, 0.045, 0.07, 0.92))
+	draw_rect(full.grow(-1.0), Color(0.10, 0.14, 0.20, 0.9))
+	draw_rect(full, Color(0.83, 0.66, 0.26, 0.95), false, 2.0)
+	draw_rect(full.grow(-4.0), Color(0.40, 0.75, 0.80, 0.30), false, 1.0)
+	draw_line(full.position + Vector2(2, 2), Vector2(full.end.x - 2, full.position.y + 2), Color(1, 0.95, 0.8, 0.18), 1.0)
+	for p in [full.position, Vector2(full.end.x, full.position.y), Vector2(full.position.x, full.end.y), full.end]:
+		var sx := 1.0 if p.x < full.get_center().x else -1.0
+		var sy := 1.0 if p.y < full.get_center().y else -1.0
+		draw_line(p, p + Vector2(12.0 * sx, 0), Color(0.95, 0.80, 0.40, 0.95), 2.0)
+		draw_line(p, p + Vector2(0, 12.0 * sy), Color(0.95, 0.80, 0.40, 0.95), 2.0)
 	for i in pages.size():
 		var tr := _tab_rect(i)
 		var on := i == page

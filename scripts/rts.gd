@@ -240,18 +240,22 @@ func _ready() -> void:
 	if GameState.campaign_active >= 0 and GameState.campaign_active < GameState.CAMPAIGN.size():
 		_story_ch = int(GameState.CAMPAIGN[GameState.campaign_active].get("chapter", 0))
 	base_built = _story_ch in [11, 23, 35]
+	# --- темп: первые 5 минут без нападений, волны реже ---
+	_ai_rest = 300.0
+	_ai_t = 0.0
 	if _story_ch > 0 and _story_ch <= 3:
-		_ai_spawn_gap = 4.0
-		_ai_rest_base = 12.0
+		_ai_spawn_gap = 9.0
+		_ai_rest_base = 35.0
 	elif _story_ch <= 12:
-		_ai_spawn_gap = 3.5
-		_ai_rest_base = 10.0
+		_ai_spawn_gap = 8.0
+		_ai_rest_base = 30.0
 	elif _story_ch <= 24:
-		_ai_spawn_gap = 3.0
-		_ai_rest_base = 8.0
+		_ai_spawn_gap = 7.0
+		_ai_rest_base = 25.0
 	elif _story_ch > 24:
-		_ai_spawn_gap = 2.5
-		_ai_rest_base = 6.0
+		_ai_spawn_gap = 6.0
+		_ai_rest_base = 20.0
+	Toast.show("ПЕРЕДЫШКА 5:00 — стройся, враг придёт позже")
 	# --- стартовый отряд: герой + рабочий + лучник ---
 	gold = 300.0
 	wood = 120.0
@@ -462,7 +466,7 @@ func _process(dt: float) -> void:
 		_hotbar.set_cooldown("ability", _acd, 8.0)
 	_ai_t += dt
 	_ai_build_t += dt
-	if _ai_build_t >= 22.0 and enemy_towers.size() < 3:
+	if _ai_build_t >= 22.0 and enemy_towers.size() < 3 and _ai_rest <= 0.0:
 		_ai_build_t = 0.0
 		enemy_towers.append({
 			"x": float(enemy_base["x"]) + randf_range(-150.0, 150.0),
@@ -505,7 +509,7 @@ func _process(dt: float) -> void:
 			_ai_rest = _ai_rest_base
 	# рифт/портал (Diablo): периодический всплеск врагов
 	_rift_t += dt
-	if _rift_t >= 26.0:
+	if _rift_t >= 26.0 and _ai_rest <= 0.0 and wave_count > 0:
 		_rift_t = 0.0
 		var rp: Vector2 = enemy_spawns[randi() % enemy_spawns.size()]
 		for _i in 3:
@@ -1216,6 +1220,18 @@ func _spawn(side: int, kind: String, at: Vector2 = Vector2(-1, -1)) -> void:
 		stats = {"hp": 220.0, "dmg": 18.0, "rate": 0.8, "spd": 110.0, "rng": 230.0}
 	var hp_mult: float = 1.0 + 0.2 * float(hp_lvl) if side == 1 else 1.0
 	var dmg_mult: float = (1.0 + 0.2 * float(atk_lvl)) * (1.15 if has_forge else 1.0) if side == 1 else 1.0
+	if side == 2:
+		# ранние главы мягче, поздние — как есть
+		var _ch2 := _chapter_num()
+		var _es := 1.0
+		if _ch2 <= 3:
+			_es = 0.75
+		elif _ch2 <= 12:
+			_es = 0.85
+		elif _ch2 <= 24:
+			_es = 0.95
+		hp_mult *= _es
+		dmg_mult *= _es
 	if side == 1 and kind == "hero":
 		dmg_mult *= GameState.equipment_mult("dmg")
 		hp_mult *= GameState.equipment_mult("hp")
@@ -2276,18 +2292,16 @@ func _draw() -> void:
 				_hero = _u
 				break
 	if _hero != null:
-		var _hb := Rect2(12.0, 108.0, 236.0, 116.0)
-		draw_rect(_hb, Color(0.08, 0.10, 0.14, 0.9))
-		draw_rect(_hb, Color(0.85, 0.7, 0.3, 0.9), false, 2.0)
+		# портрет Верна — в нижний HUD, рядом с орбами
+		var _ir := Rect2(198.0, H - 92.0, 64.0, 64.0)
+		draw_rect(_ir.grow(2.0), Color(0.05, 0.06, 0.09, 0.9))
+		draw_rect(_ir, Color(0.85, 0.7, 0.3, 0.9), false, 2.0)
 		var _htx = utex.get("hero", null)
 		if _htx:
-			draw_texture_rect(_htx, Rect2(_hb.position + Vector2(8, 8), Vector2(64, 64)), false)
-		draw_string(_hud_font, _hb.position + Vector2(80, 26), "ВЕРН", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.95, 0.85, 0.4))
-		draw_string(_hud_font, _hb.position + Vector2(80, 48), "Lv %d" % int(_hero.get("level", 1)), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1))
-		var _hbw := 140.0
-		draw_rect(Rect2(_hb.position + Vector2(80, 58), Vector2(_hbw, 10)), Color(0.15, 0.1, 0.1))
-		draw_rect(Rect2(_hb.position + Vector2(80, 58), Vector2(_hbw * clampf(float(_hero["hp"]) / float(_hero["max"]), 0.0, 1.0), 10)), Color(0.3, 0.85, 0.5))
-		draw_string(_hud_font, _hb.position + Vector2(80, 92), "урон %d · %s" % [int(float(_hero["dmg"])), _cls(str(_hero["kind"]))], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.8, 0.9, 1.0))
+			draw_texture_rect(_htx, _ir.grow(-4.0), false)
+		draw_rect(Rect2(_ir.position.x, _ir.end.y + 2.0, 64.0, 6.0), Color(0.15, 0.1, 0.1))
+		draw_rect(Rect2(_ir.position.x, _ir.end.y + 2.0, 64.0 * clampf(float(_hero["hp"]) / float(_hero["max"]), 0.0, 1.0), 6.0), Color(0.3, 0.85, 0.5))
+		draw_string(_hud_font, Vector2(_ir.position.x, _ir.end.y + 22.0), "ВЕРН Lv%d" % int(_hero.get("level", 1)), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.95, 0.85, 0.4))
 	if over:
 		draw_string(_hud_font, Vector2(W * 0.5 - 140, H * 0.45), "ПОБЕДА" if win else "ПОРАЖЕНИЕ", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1, 0.9, 0.6))
 	if pending_build != "":
@@ -2296,8 +2310,11 @@ func _draw() -> void:
 	if not over:
 		var _wnext := _ai_rest if _ai_rest > 0.0 else maxf(0.0, _ai_spawn_gap - _ai_t)
 		var _wtxt := ("ИДЁТ ВОЛНА %d%s" % [int(float(wave_count) / 4.0) + 1, _wave_label]) if _lane_flash > 0.0 else ("ВОЛНА %d · %.0f с" % [int(float(wave_count) / 4.0) + 1, _wnext])
+		if wave_count == 0 and _ai_rest > 0.0:
+			var _gsec := int(ceil(_ai_rest))
+			_wtxt = "ПЕРЕДЫШКА %d:%02d" % [int(_gsec / 60), _gsec % 60]
 		var _wc := Color(1.0, 0.55, 0.45, 0.95) if _wnext < 4.0 or _lane_flash > 0.0 else Color(0.8, 0.88, 1.0, 0.8)
-		draw_string(_hud_font, Vector2(12.0, 246.0), _wtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, _wc)
+		draw_string(_hud_font, Vector2(12.0, 34.0), _wtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, _wc)
 	# Diablo-сферы: HP героя (или базы) и мана
 	var _hero_o: Variant = null
 	for _u in units:
