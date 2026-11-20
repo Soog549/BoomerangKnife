@@ -17,6 +17,7 @@ const COLS := 8
 var pages: Array = []
 var page := 0
 var _font: Font = null
+var _slot_tex: Texture2D = null
 var _hm := {}  # id -> hand metadata (cd/cd_max/active/enabled)
 
 
@@ -24,6 +25,9 @@ func setup(p: Array, start_page: int = 0, font: Font = null) -> void:
 	pages = p
 	page = clampi(start_page, 0, max(0, p.size() - 1))
 	_font = font if font != null else ThemeDB.fallback_font
+	_slot_tex = null
+	if ResourceLoader.exists("res://assets/hud/button-frame.png"):
+		_slot_tex = load("res://assets/hud/button-frame.png")
 	custom_minimum_size = Vector2(PAD * 2.0 + COLS * SLOT + (COLS - 1) * GAP, TABS_H + 6.0 + SLOT)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -70,8 +74,11 @@ func _draw() -> void:
 		var m: Dictionary = _hm.get(id, {})
 		var enabled := bool(s.get("enabled", true))
 		var active := bool(m.get("active", s.get("active", false)))
-		draw_rect(r, Color(0.05, 0.06, 0.09, 0.95))
-		draw_rect(r, Color(0.33, 0.84, 0.80, 0.95) if active else Color(0.83, 0.66, 0.26, 0.55), false, 2.0)
+		if _slot_tex != null:
+			draw_texture_rect(_slot_tex, r, false)
+		else:
+			draw_rect(r, Color(0.05, 0.06, 0.09, 0.95))
+		draw_rect(r, Color(0.33, 0.84, 0.80, 0.95) if active else Color(0.83, 0.66, 0.26, 0.35), false, 2.0)
 		var lab := str(s.get("label", "?"))
 		draw_string(f, r.position + Vector2(4, 34), lab.substr(0, 6), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 1, 1) if enabled else Color(0.5, 0.5, 0.55))
 		var cd := float(m.get("cd", 0.0))
