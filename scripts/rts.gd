@@ -367,6 +367,7 @@ func _process(dt: float) -> void:
 	shout_cd = maxf(0.0, shout_cd - dt)
 	skill_cd = maxf(0.0, skill_cd - dt)
 	_lane_flash = maxf(0.0, _lane_flash - dt)
+	hero_mana = minf(hero_mana_max, hero_mana + 8.0 * dt)
 	_ai_t += dt
 	_ai_build_t += dt
 	if _ai_build_t >= 22.0 and enemy_towers.size() < 3:
@@ -1203,11 +1204,11 @@ func _unit_label(kind: String) -> String:
 
 
 func _minimap_rect() -> Rect2:
-	var c := Vector2(110.0, H - 104.0)
-	return Rect2(c - Vector2(72.0, 72.0), Vector2(144.0, 144.0))
+	var c := Vector2(110.0, H - 196.0)
+	return Rect2(c - Vector2(64.0, 64.0), Vector2(128.0, 128.0))
 
 func _minimap_scale() -> float:
-	return 144.0 / MAP_W
+	return 128.0 / MAP_W
 
 
 func _minimap_tap(p: Vector2) -> bool:
@@ -1268,6 +1269,17 @@ func _draw_minimap() -> void:
 		draw_circle(pv, 2.0, Color(1, 1, 1, 0.85))
 
 
+func _orb(center: Vector2, r: float, frac: float, col: Color, label: String) -> void:
+	draw_circle(center, r, Color(0.03, 0.04, 0.06, 0.95))
+	draw_circle(center, r - 3.0, Color(0.08, 0.09, 0.12, 0.95))
+	var f := clampf(frac, 0.0, 1.0)
+	if f > 0.0:
+		draw_arc(center, r - 8.0, -PI / 2.0, -PI / 2.0 + TAU * f, 40, col, 12.0)
+		draw_circle(center, (r - 14.0) * f * 0.35, Color(col.r, col.g, col.b, 0.25))
+	draw_arc(center, r - 1.0, 0.0, TAU, 40, Color(col.r, col.g, col.b, 0.9), 2.0)
+	draw_string(_hud_font, center + Vector2(-16, 5), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.9, 0.95, 1.0))
+
+
 func _dst_bar(x: float, y: float, w: float, label: String, frac: float, col: Color) -> void:
 	draw_string(_hud_font, Vector2(x, y + 9), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.85, 0.9, 1.0))
 	var bx := x + 58.0
@@ -1285,16 +1297,20 @@ func _dst_bar(x: float, y: float, w: float, label: String, frac: float, col: Col
 
 var cmd_tab := 0
 var mm_zoom := 1.0
+var hero_mana := 100.0
+var hero_mana_max := 100.0
 var pending_build := ""
 var pending_pos := Vector2.ZERO
 
 
 func _cmd_tab_rect(t: int) -> Rect2:
-	return Rect2(300.0 + float(t) * 82.0, H - 194.0, 78.0, 40.0)
+	return Rect2(820.0 + float(t) * 86.0, H - 372.0, 82.0, 34.0)
 
 
 func _cmd_cell_rect(i: int) -> Rect2:
-	return Rect2(300.0 + float(i) * 82.0, H - 148.0, 78.0, 62.0)
+	var col := i % 4
+	var row := i / 4
+	return Rect2(820.0 + float(col) * 84.0, H - 330.0 + float(row) * 62.0, 78.0, 56.0)
 
 
 func _cmd_entries() -> Array:
@@ -2254,6 +2270,17 @@ func _draw() -> void:
 		var _wtxt := ("ИДЁТ ВОЛНА %d%s" % [int(float(wave_count) / 4.0) + 1, _wave_label]) if _lane_flash > 0.0 else ("ВОЛНА %d · %.0f с" % [int(float(wave_count) / 4.0) + 1, _wnext])
 		var _wc := Color(1.0, 0.55, 0.45, 0.95) if _wnext < 4.0 or _lane_flash > 0.0 else Color(0.8, 0.88, 1.0, 0.8)
 		draw_string(_hud_font, Vector2(12.0, 246.0), _wtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, _wc)
+	# Diablo-сферы: HP героя (или базы) и мана
+	var _hero_o: Variant = null
+	for _u in units:
+		if str(_u["kind"]) == "hero" and int(_u["side"]) == 1:
+			_hero_o = _u
+			break
+	var _hp_frac := float(my_base["hp"]) / maxf(1.0, float(my_base["max"]))
+	if _hero_o != null:
+		_hp_frac = float(_hero_o["hp"]) / maxf(1.0, float(_hero_o["max"]))
+	_orb(Vector2(64.0, H - 66.0), 42.0, _hp_frac, Color(0.8, 0.2, 0.2), "HP")
+	_orb(Vector2(154.0, H - 64.0), 30.0, hero_mana / maxf(1.0, hero_mana_max), Color(0.25, 0.45, 0.95), "MP")
 	_draw_minimap()
 
 
@@ -2354,12 +2381,17 @@ func _compute_stars() -> int:
 
 
 func _cast_ability() -> void:
+	if hero_mana < 15.0:
+		Toast.show("МАЛО МАНЫ")
+		return
+	var _cast := false
 	for u in selected:
 		if int(u["side"]) != 1:
 			continue
 		if float(u.get("ab_cd", 0.0)) > 0.0:
 			continue
 		u["ab_cd"] = 8.0
+		_cast = true
 		var k := str(u["kind"])
 		if k == "archer":
 			var cnt := 0
@@ -2391,9 +2423,15 @@ func _cast_ability() -> void:
 			u["hp"] = minf(float(u["max"]), float(u["hp"]) + 20.0)
 		elif k == "hero":
 			_skill_effect()
+	if _cast:
+		hero_mana -= 15.0
 
 
 func _skill_effect() -> void:
+	if hero_mana < 45.0:
+		Toast.show("МАЛО МАНЫ ДЛЯ УЛЬТЫ")
+		return
+	hero_mana -= 45.0
 	var mult := 1.0 + 0.2 * float(skill_use / 5)
 	var lvl := skill_use / 5
 	match profession:
