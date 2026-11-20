@@ -1204,11 +1204,11 @@ func _unit_label(kind: String) -> String:
 
 
 func _minimap_rect() -> Rect2:
-	var c := Vector2(110.0, H - 196.0)
-	return Rect2(c - Vector2(64.0, 64.0), Vector2(128.0, 128.0))
+	var c := Vector2(96.0, H - 238.0)
+	return Rect2(c - Vector2(56.0, 56.0), Vector2(112.0, 112.0))
 
 func _minimap_scale() -> float:
-	return 128.0 / MAP_W
+	return 112.0 / MAP_W
 
 
 func _minimap_tap(p: Vector2) -> bool:
@@ -2276,12 +2276,12 @@ func _draw() -> void:
 		if str(_u["kind"]) == "hero" and int(_u["side"]) == 1:
 			_hero_o = _u
 			break
+	_draw_minimap()
 	var _hp_frac := float(my_base["hp"]) / maxf(1.0, float(my_base["max"]))
 	if _hero_o != null:
 		_hp_frac = float(_hero_o["hp"]) / maxf(1.0, float(_hero_o["max"]))
-	_orb(Vector2(64.0, H - 66.0), 42.0, _hp_frac, Color(0.8, 0.2, 0.2), "HP")
-	_orb(Vector2(154.0, H - 64.0), 30.0, hero_mana / maxf(1.0, hero_mana_max), Color(0.25, 0.45, 0.95), "MP")
-	_draw_minimap()
+	_orb(Vector2(60.0, H - 64.0), 40.0, _hp_frac, Color(0.8, 0.2, 0.2), "HP")
+	_orb(Vector2(146.0, H - 62.0), 28.0, hero_mana / maxf(1.0, hero_mana_max), Color(0.25, 0.45, 0.95), "MP")
 
 
 func _build_rev() -> void:
