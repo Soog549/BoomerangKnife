@@ -2,6 +2,40 @@ extends Control
 ## Кампания-РПГ: 36 эпизодов S1–S5, каждый — «встреча» одного из режимов.
 
 var _story_open := false
+var _rows: Array = []
+var _tap_start := Vector2.ZERO
+var _tap_ms := 0
+
+
+func _input(e: InputEvent) -> void:
+	if _story_open:
+		return
+	var pressed := false
+	var pos := Vector2.ZERO
+	if e is InputEventScreenTouch:
+		pressed = e.pressed
+		pos = e.position
+	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		pressed = e.pressed
+		pos = e.position
+	else:
+		return
+	if pressed:
+		_tap_start = pos
+		_tap_ms = Time.get_ticks_msec()
+		return
+	# release: короткий тап без сдвига
+	if Time.get_ticks_msec() - _tap_ms > 700:
+		return
+	if pos.distance_to(_tap_start) > 28.0:
+		return
+	for item in _rows:
+		var r: Control = item["row"]
+		if is_instance_valid(r) and r.is_visible_in_tree() and r.get_global_rect().has_point(pos):
+			AudioManager.play("level")
+			_story(int(item["idx"]))
+			get_viewport().set_input_as_handled()
+			return
 
 
 func _ready() -> void:
@@ -124,6 +158,7 @@ func _ready() -> void:
 		if unlocked:
 			# тап по всей строке открывает главу (палец и мышь)
 			row.mouse_filter = Control.MOUSE_FILTER_STOP
+			_rows.append({"row": row, "idx": idx})
 			row.gui_input.connect(func(ev: InputEvent) -> void:
 				var hit := false
 				if ev is InputEventScreenTouch and ev.pressed:
