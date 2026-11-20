@@ -256,27 +256,18 @@ window.__METRIKA_ID = 0;
 
 
 /*FITV5*/
-(function(){
-  var canvas = null;
   function fit(){
-    if (!canvas) { canvas = document.querySelector('#canvas') || document.querySelector('canvas'); }
-    if (!canvas) return;
-    var vw = document.documentElement.clientWidth || window.innerWidth;
-    var vh = document.documentElement.clientHeight || window.innerHeight;
-    var k = Math.min(vw / 720, vh / 1280);
-    canvas.style.position = 'absolute';
-    canvas.style.transformOrigin = 'top left';
-    canvas.style.transform = 'scale(' + k + ')';
-    canvas.style.left = Math.round((vw - 720 * k) / 2) + 'px';
-    canvas.style.top = Math.round((vh - 1280 * k) / 2) + 'px';
-    canvas.style.margin = '0';
+    var c = document.querySelector('canvas');
+    if (!c) return;
+    c.style.transform = 'none';
+    c.style.left = '0';
+    c.style.top = '0';
+    c.style.width = '100vw';
+    c.style.height = '100vh';
   }
-  function loop(){ fit(); window.requestAnimationFrame(loop); }
   window.addEventListener('resize', fit, {passive:true});
   window.addEventListener('orientationchange', fit, {passive:true});
   document.addEventListener('DOMContentLoaded', fit);
   if (window.ResizeObserver) { try { new ResizeObserver(fit).observe(document.documentElement); } catch(e){} }
-  try { loop(); } catch(e) { setInterval(fit, 250); }
-})();
 /*END-FITV5*/
 </script>
