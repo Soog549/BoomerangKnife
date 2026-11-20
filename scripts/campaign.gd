@@ -21,11 +21,12 @@ func _input(e: InputEvent) -> void:
 	else:
 		return
 	if pressed:
-		_tap_start = get_viewport().get_mouse_position()
+		var xf := get_viewport().get_final_transform()
+		_tap_start = xf.affine_inverse() * pos
 		_tap_ms = Time.get_ticks_msec()
 		return
-	# release: короткий тап без сдвига (координаты канваса, а не окна)
-	var rel := get_viewport().get_mouse_position()
+	# release: короткий тап без сдвига (экран -> координаты канваса)
+	var rel := get_viewport().get_final_transform().affine_inverse() * pos
 	if Time.get_ticks_msec() - _tap_ms > 700:
 		return
 	if rel.distance_to(_tap_start) > 28.0:
