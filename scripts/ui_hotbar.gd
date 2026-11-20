@@ -85,6 +85,8 @@ func _draw() -> void:
 
 
 func _gui_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and Input.is_emulating_mouse_from_touch():
+		return
 	var pos := Vector2(-1, -1)
 	var hit := false
 	if e is InputEventScreenTouch and e.pressed:
