@@ -188,6 +188,7 @@ func _ready() -> void:
 			{"x": MAP_W * 0.5, "y": MAP_H * 0.66, "owner": 0, "t": 0.0},
 			{"x": MAP_W * 0.5, "y": MAP_H * 0.5, "owner": 0, "t": 0.0, "castle": true},
 		]
+	_tag_points()
 	var _clusters: Array = []
 	if _rl is Dictionary and _rl.has("creeps"):
 		for _c in _rl["creeps"]:
@@ -293,6 +294,7 @@ func _setup_hotbar() -> void:
 			{"id": "ult", "label": "УЛЬТ"},
 			{"id": "potion", "label": "ЗЕЛЬЕ"},
 			{"id": "militia", "label": "ОПОЛЧ"},
+			{"id": "hire", "label": "НАЙМ"},
 		]},
 		{"name": "ПРИКАЗ", "slots": [
 			{"id": "formation", "label": "СТРОЙ"},
@@ -309,7 +311,7 @@ func _setup_hotbar() -> void:
 		]},
 	]
 	_hotbar.setup(pages, 0, _hud_font)
-	_hotbar.position = Vector2(300.0, H - 88.0)
+	_hotbar.position = Vector2(300.0, H - 100.0)
 	add_child(_hotbar)
 	_hotbar.slot_pressed.connect(_on_hotbar_slot)
 
@@ -331,6 +333,20 @@ func _on_hotbar_slot(id: String) -> void:
 					u["aggro"] = 220.0
 					u["militia"] = true
 			Toast.show("ОПОЛЧЕНИЕ: рабочие в бой")
+		"hire":
+			var _tav: Variant = null
+			for cp in capture_points:
+				if str(cp.get("kind", "")) == "tavern" and int(cp["owner"]) == 1:
+					_tav = cp
+					break
+			if _tav == null:
+				Toast.show("Нужна таверна найма (юг карты)")
+			elif gold < 40.0:
+				Toast.show("Нужно 40 золота")
+			else:
+				gold -= 40.0
+				_spawn(1, "warrior", Vector2(float(_tav["x"]) + randf_range(-30.0, 30.0), float(_tav["y"]) + randf_range(-30.0, 30.0)))
+				Toast.show("Наёмник из таверны: -40 золота")
 		"formation":
 			var fs := ["line", "column", "wedge", "box"]
 			formation = fs[(fs.find(formation) + 1) % fs.size()]
@@ -488,6 +504,7 @@ func _process(dt: float) -> void:
 			var wnum := int(float(wave_count) / 4.0) + 1
 			_lane_flash = 4.0
 			_wave_label = ""
+			_wave_lane = wnum % 3
 			if wnum % 9 == 0:
 				_wave_label = " · КОЧЕВНИКИ"
 				_spawn_nomads()
@@ -497,9 +514,21 @@ func _process(dt: float) -> void:
 			elif wnum % 5 == 0:
 				_wave_label = " · КАРАВАН"
 				_spawn_bonus_wave()
+			if wnum % 3 == 0:
+				_wave_label += " · РАЗВЕДКА"
+				var _sl := (_wave_lane + 1) % 3
+				for _si in 2:
+					_spawn(2, "hunter", enemy_spawns[randi() % enemy_spawns.size()], _sl)
+					if not units.is_empty():
+						var _sc: Dictionary = units[units.size() - 1]
+						_sc["hp"] = float(_sc["hp"]) * 0.6
+						_sc["max"] = float(_sc["max"]) * 0.6
+						_sc["dmg"] = float(_sc["dmg"]) * 0.6
+						_sc["spd"] = float(_sc["spd"]) * 1.2
+						_sc["scout"] = true
 			if not over:
 				Toast.show("ВОЛНА %d%s · враг идёт по тракту" % [wnum, _wave_label])
-		_spawn(2, enemy_kinds[randi() % enemy_kinds.size()], enemy_spawns[ai_spawn_idx])
+		_spawn(2, enemy_kinds[randi() % enemy_kinds.size()], enemy_spawns[ai_spawn_idx], _wave_lane)
 		wave_count += 1
 		_ai_wave_cnt += 1
 		if wave_count in [8, 16, 24, 32, 36]:
@@ -567,8 +596,17 @@ func _process(dt: float) -> void:
 				Toast.show("ГИЛЬД-ЗАМОК захвачен! +80")
 			else:
 				Toast.show("Точка захвачена: +40 имени")
+			var _kind := str(cp.get("kind", ""))
+			if _kind == "nomad":
+				Toast.show("ЛАГЕРЬ КОЧЕВНИКОВ ПРИСЯГНУЛ ИМПЕРИИ!")
+				for _ni in 2:
+					_spawn(1, "warrior", Vector2(float(cp["x"]) + randf_range(-40.0, 40.0), float(cp["y"]) + randf_range(-40.0, 40.0)))
+			elif _kind == "tavern":
+				cp["tavern"] = true
+				Toast.show("ТАВЕРНА НАЙМА ОТКРЫТА — найм в хотбаре")
 		elif float(cp["t"]) < -2.0 and int(cp["owner"]) != 2:
 			cp["owner"] = 2
+			cp["tavern"] = false
 			cp["t"] = 0.0
 		cp["t"] = clampf(float(cp["t"]), -3.0, 3.0)
 		# гильд-война: удержание замка 30с = победа
@@ -582,6 +620,14 @@ func _process(dt: float) -> void:
 					Toast.show("ГИЛЬД-ЗАМОК УДЕРЖАН! Победа!")
 			else:
 				castle_hold = 0.0
+	# лагерь кочевников: пока удерживаем — присылают воинов
+	for cp in capture_points:
+		if str(cp.get("kind", "")) == "nomad" and int(cp["owner"]) == 1 and _my_army() < _army_cap():
+			cp["rec_t"] = float(cp.get("rec_t", 0.0)) + dt
+			if float(cp["rec_t"]) >= 45.0:
+				cp["rec_t"] = 0.0
+				_spawn(1, "warrior", Vector2(float(cp["x"]) + randf_range(-40.0, 40.0), float(cp["y"]) + randf_range(-40.0, 40.0)))
+				Toast.show("Кочевники прислали воина")
 	# рабочие: авто-идут на свободный узел добычи и добывают (дерево/камень/золото)
 	for u in units:
 		if str(u["kind"]) == "worker" and int(u["side"]) == 1:
@@ -951,7 +997,7 @@ func _spawn_boss() -> void:
 	if bname == "":
 		bname = "MVP-БОСС"
 	var rp: Vector2 = enemy_spawns[randi() % enemy_spawns.size()]
-	_spawn(2, "hero", rp)
+	_spawn(2, "hero", rp, _wave_lane)
 	if not units.is_empty():
 		var b = units[units.size() - 1]
 		b["hp"] = float(b["hp"]) * 2.5
@@ -969,7 +1015,7 @@ func _spawn_boss() -> void:
 func _spawn_bonus_wave() -> void:
 	var mid := Vector2(MAP_W * 0.5, MAP_H * 0.5)
 	if lane_points.size() >= 2:
-		mid = lane_points[1]
+		mid = lanes[1][1] if lanes.size() > 1 else lane_points[1]
 	var ch := _chapter_num()
 	var rar := "rare"
 	if ch > 24:
@@ -1077,36 +1123,75 @@ func _choose_bot_site() -> void:
 	Toast.show("Бот ищет площадку: " + str(best["name"]))
 
 
+var lanes: Array = []
+var _wave_lane := 1
+
+
+func _tag_points() -> void:
+	if capture_points.is_empty():
+		return
+	var arr: Array = capture_points.duplicate()
+	arr.sort_custom(func(a, b): return float(a["y"]) < float(b["y"]))
+	for cp in capture_points:
+		cp.erase("kind")
+	arr[0]["kind"] = "nomad"
+	arr[arr.size() - 1]["kind"] = "tavern"
+	if arr.size() >= 3:
+		arr[1]["kind"] = "castle"
+		arr[1]["castle"] = true
+	# у таверны — крипы-охрана
+	var tav: Dictionary = arr[arr.size() - 1]
+	_spawn_creep(Vector2(float(tav["x"]) + 90.0, float(tav["y"]) + 50.0))
+	_spawn_creep(Vector2(float(tav["x"]) - 90.0, float(tav["y"]) - 50.0))
+
+
 func _rebuild_lane() -> void:
-	lane_points.clear()
+	lanes.clear()
 	if enemy_spawns.is_empty():
 		return
 	var e: Vector2 = enemy_spawns[0]
 	var m := Vector2(float(my_base["x"]), float(my_base["y"]))
-	var mid := e.lerp(m, 0.5)
-	# тракт проходит через ближайшую к середине точку захвата, если она рядом
-	var best_d := 300.0
+	var mids: Array = []
+	var castle: Variant = null
 	for cp in capture_points:
 		var c := Vector2(float(cp["x"]), float(cp["y"]))
-		if c.distance_to(mid) < best_d:
-			best_d = c.distance_to(mid)
-			mid = c
-	mid.y = clampf(mid.y, 120.0, MAP_H - 120.0)
-	lane_points = [e, mid, m]
+		if bool(cp.get("castle", false)):
+			castle = c
+		mids.append(c)
+	mids.sort_custom(func(a, b): return a.y < b.y)
+	# 3 тракта: север (разведка), центр (бой), юг (обход)
+	if mids.size() >= 3:
+		lanes = [[e, mids[0], m], [e, mids[1], m], [e, mids[2], m]]
+	elif mids.size() == 2:
+		lanes = [[e, mids[0], m], [e, (mids[0] + mids[1]) * 0.5, m], [e, mids[1], m]]
+	elif mids.size() == 1:
+		var c0: Vector2 = mids[0]
+		lanes = [
+			[e, c0 + Vector2(0, -140), m],
+			[e, c0, m],
+			[e, c0 + Vector2(0, 140), m],
+		]
+	else:
+		var mid := e.lerp(m, 0.5)
+		lanes = [[e, mid + Vector2(0, -140), m], [e, mid, m], [e, mid + Vector2(0, 140), m]]
+	if castle is Vector2:
+		lanes[1][1] = castle
 
 
 func _lane_next(u: Dictionary) -> Vector2:
-	if lane_points.size() < 2:
+	var lid := clampi(int(u.get("lane_id", 1)), 0, lanes.size() - 1) if not lanes.is_empty() else 0
+	if lanes.is_empty() or lanes[lid].size() < 2:
 		return Vector2(float(my_base["x"]), float(my_base["y"]))
-	var i := clampi(int(u.get("lane_i", 0)), 0, lane_points.size() - 1)
-	var p: Vector2 = lane_points[i]
-	if Vector2(p.x - float(u["x"]), p.y - float(u["y"])).length() < 46.0 and i < lane_points.size() - 1:
+	var pts: Array = lanes[lid]
+	var i := clampi(int(u.get("lane_i", 0)), 0, pts.size() - 1)
+	var p: Vector2 = pts[i]
+	if Vector2(p.x - float(u["x"]), p.y - float(u["y"])).length() < 46.0 and i < pts.size() - 1:
 		i += 1
 		u["lane_i"] = i
-		p = lane_points[i]
+		p = pts[i]
 	var off := float(u.get("lane_off", 0.0))
-	if i < lane_points.size() - 1:
-		var dir: Vector2 = (lane_points[i + 1] - p).normalized()
+	if i < pts.size() - 1:
+		var dir: Vector2 = (pts[i + 1] - p).normalized()
 		p += Vector2(-dir.y, dir.x) * off
 	return p
 
@@ -1204,7 +1289,7 @@ func _load_sites() -> void:
 	_choose_bot_site()
 
 
-func _spawn(side: int, kind: String, at: Vector2 = Vector2(-1, -1)) -> void:
+func _spawn(side: int, kind: String, at: Vector2 = Vector2(-1, -1), lane_id: int = -1) -> void:
 	var base: Dictionary = my_base if side == 1 else enemy_base
 	var px := float(base["x"]) if at.x < 0 else at.x
 	var py := float(base["y"]) if at.y < 0 else at.y
@@ -1242,6 +1327,7 @@ func _spawn(side: int, kind: String, at: Vector2 = Vector2(-1, -1)) -> void:
 		"rate": stats["rate"], "spd": stats["spd"], "rng": stats["rng"], "cd": 0.0, "t": 0.0,
 		"xp": 0.0, "level": 1,
 		"lane_off": randf_range(-56.0, 56.0) if side != 1 else 0.0,
+		"lane_id": lane_id if lane_id >= 0 else 1,
 	})
 
 
@@ -1312,11 +1398,11 @@ func _unit_label(kind: String) -> String:
 
 
 func _minimap_rect() -> Rect2:
-	var c := Vector2(96.0, H - 238.0)
-	return Rect2(c - Vector2(56.0, 56.0), Vector2(112.0, 112.0))
+	var c := Vector2(64.0, H - 74.0)
+	return Rect2(c - Vector2(46.0, 46.0), Vector2(92.0, 92.0))
 
 func _minimap_scale() -> float:
-	return 112.0 / MAP_W
+	return 92.0 / MAP_W
 
 
 func _minimap_tap(p: Vector2) -> bool:
@@ -1412,13 +1498,13 @@ var pending_pos := Vector2.ZERO
 
 
 func _cmd_tab_rect(t: int) -> Rect2:
-	return Rect2(820.0 + float(t) * 86.0, H - 372.0, 82.0, 34.0)
+	return Rect2(880.0 + float(t) * 80.0, H - 146.0, 76.0, 20.0)
 
 
 func _cmd_cell_rect(i: int) -> Rect2:
 	var col := i % 4
 	var row := i / 4
-	return Rect2(820.0 + float(col) * 84.0, H - 330.0 + float(row) * 62.0, 78.0, 56.0)
+	return Rect2(880.0 + float(col) * 78.0, H - 122.0 + float(row) * 50.0, 74.0, 46.0)
 
 
 func _cmd_entries() -> Array:
@@ -1477,12 +1563,6 @@ func _cmd_exec(e: Dictionary) -> void:
 
 
 func _hud_click(p: Vector2) -> bool:
-	if Rect2(940.0, H - 88.0, 160.0, 52.0).has_point(p):
-		_select_all()
-		return true
-	if Rect2(1108.0, H - 88.0, 160.0, 52.0).has_point(p):
-		_recall()
-		return true
 	for _ti in 3:
 		if _cmd_tab_rect(_ti).has_point(p):
 			cmd_tab = _ti
@@ -2014,28 +2094,32 @@ func _draw() -> void:
 		draw_line(Vector2(x, 0), Vector2(x, MAP_H), Color(1, 1, 1, 0.04))
 	for y in range(0, int(MAP_H), 90):
 		draw_line(Vector2(0, y), Vector2(MAP_W, y), Color(1, 1, 1, 0.04))
-	# тракт: линия атаки врага (враг -> наша цитадель)
-	if lane_points.size() >= 2 and not over:
-		var _la := 0.20 + (0.30 if _lane_flash > 0.0 else 0.0)
-		for _li in range(lane_points.size() - 1):
-			var a: Vector2 = lane_points[_li]
-			var b: Vector2 = lane_points[_li + 1]
-			var _steps := maxi(1, int(a.distance_to(b) / 42.0))
-			for _si in _steps:
-				var t0 := float(_si) / float(_steps)
-				var t1 := minf(1.0, t0 + 0.5 / float(_steps))
-				draw_line(a.lerp(b, t0), a.lerp(b, t1), Color(0.95, 0.4, 0.32, _la), 7.0)
-			draw_circle(b, 9.0, Color(0.95, 0.4, 0.32, _la + 0.15))
-		if lane_points.size() >= 2:
-			var _tip: Vector2 = lane_points[lane_points.size() - 1]
-			var _prev: Vector2 = lane_points[lane_points.size() - 2]
+	# три тракта: север (разведка), центр (бой), юг (таверна)
+	if not lanes.is_empty() and not over:
+		var _cols := [Color(1.0, 0.85, 0.35), Color(0.95, 0.4, 0.32), Color(0.7, 0.5, 1.0)]
+		for _li in lanes.size():
+			var _pts: Array = lanes[_li]
+			if _pts.size() < 2:
+				continue
+			var _c: Color = _cols[_li % _cols.size()]
+			var _la := (0.20 if _li != _wave_lane else 0.34) + (0.28 if _lane_flash > 0.0 else 0.0)
+			for _pi in range(_pts.size() - 1):
+				var a: Vector2 = _pts[_pi]
+				var b: Vector2 = _pts[_pi + 1]
+				var _steps := maxi(1, int(a.distance_to(b) / 46.0))
+				for _si in _steps:
+					var t0 := float(_si) / float(_steps)
+					var t1 := minf(1.0, t0 + 0.5 / float(_steps))
+					draw_line(a.lerp(b, t0), a.lerp(b, t1), Color(_c.r, _c.g, _c.b, _la), 6.0)
+			var _tip: Vector2 = _pts[_pts.size() - 1]
+			var _prev: Vector2 = _pts[_pts.size() - 2]
 			var _d := (_tip - _prev).normalized()
 			var _n := Vector2(-_d.y, _d.x)
 			draw_colored_polygon(PackedVector2Array([
-				_tip + _d * 26.0,
-				_tip - _d * 8.0 + _n * 16.0,
-				_tip - _d * 8.0 - _n * 16.0,
-			]), Color(0.95, 0.4, 0.32, _la + 0.25))
+				_tip + _d * 24.0,
+				_tip - _d * 8.0 + _n * 14.0,
+				_tip - _d * 8.0 - _n * 14.0,
+			]), Color(_c.r, _c.g, _c.b, _la + 0.22))
 	for d in rts_decor:
 		var dx := float(d.get("x", 0))
 		var dy := float(d.get("y", 0))
@@ -2124,6 +2208,15 @@ func _draw() -> void:
 			# эмблема/флаг гильд-замка
 			draw_line(Vector2(cp["x"], cp["y"] - 22), Vector2(cp["x"], cp["y"] - 58), Color(0.83, 0.66, 0.26), 3.0)
 			draw_colored_polygon(PackedVector2Array([Vector2(cp["x"], cp["y"] - 58), Vector2(cp["x"] + 26, cp["y"] - 50), Vector2(cp["x"], cp["y"] - 40)]), cc)
+		var _pk := str(cp.get("kind", ""))
+		if _pk == "nomad":
+			draw_string(_hud_font, Vector2(float(cp["x"]) - 70.0, float(cp["y"]) - 36.0), "ЛАГЕРЬ КОЧЕВНИКОВ", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1.0, 0.85, 0.45))
+			if int(cp["owner"]) == 1:
+				draw_string(_hud_font, Vector2(float(cp["x"]) - 40.0, float(cp["y"]) + 42.0), "+ВОИНЫ", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.5, 0.95, 0.7))
+		elif _pk == "tavern":
+			draw_string(_hud_font, Vector2(float(cp["x"]) - 52.0, float(cp["y"]) - 36.0), "ТАВЕРНА НАЙМА", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1.0, 0.8, 0.4))
+			if bool(cp.get("tavern", false)):
+				draw_string(_hud_font, Vector2(float(cp["x"]) - 30.0, float(cp["y"]) + 42.0), "НАЙМ", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.5, 0.95, 0.7))
 	for sp in enemy_spawns:
 		draw_arc(sp, 14.0, 0.0, TAU, 16, Color(1.0, 0.45, 0.4, 0.6), 2.0)
 	for c in creeps:
@@ -2211,21 +2304,12 @@ func _draw() -> void:
 	var _hp_pct := int(100.0 * clampf(float(my_base["hp"]) / maxf(1.0, float(my_base["max"])), 0.0, 1.0))
 	var _fd_pct := int(100.0 * clampf(float(_food_used()) / maxf(1.0, float(food_cap)), 0.0, 1.0))
 	var _ck_pct := int(100.0 * clampf(float(castle_hold) / 30.0, 0.0, 1.0))
-	_dst_bar(12.0, H - 262.0, 300.0, "ЗАМОК", clampf(float(my_base["hp"]) / maxf(1.0, float(my_base["max"])), 0.0, 1.0), Color(0.85, 0.7, 0.35))
-	_dst_bar(12.0, H - 246.0, 300.0, "ЕДА", clampf(float(_food_used()) / maxf(1.0, float(food_cap)), 0.0, 1.0), Color(0.3, 0.8, 0.75))
-	draw_string(_hud_font, Vector2(12, H - 222.0), "HP %d%% · ЕДА %d%% · ЗАМОК %d%%   |   ЗОЛ %d · ДЕР %d · КАМ %d · АРМИЯ %d/%d · БОСС %d · НАВЫК %s" % [_hp_pct, _fd_pct, _ck_pct, int(gold), int(wood), int(stone), _my_army(), _army_cap(), bosses_killed, ("ГОТОВ" if skill_cd <= 0.0 else "%.0fс" % skill_cd)], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.9, 0.9, 0.8))
+	_dst_bar(10.0, H - 142.0, 210.0, "ЗАМОК", clampf(float(my_base["hp"]) / maxf(1.0, float(my_base["max"])), 0.0, 1.0), Color(0.85, 0.7, 0.35))
+	_dst_bar(10.0, H - 126.0, 210.0, "ЕДА", clampf(float(_food_used()) / maxf(1.0, float(food_cap)), 0.0, 1.0), Color(0.3, 0.8, 0.75))
+	draw_string(_hud_font, Vector2(10, H - 106.0), "HP %d%% · ЕДА %d%% · ЗАМОК %d%%  |  ЗОЛ %d · ДЕР %d · КАМ %d · АРМИЯ %d/%d · БОСС %d · НАВЫК %s" % [_hp_pct, _fd_pct, _ck_pct, int(gold), int(wood), int(stone), _my_army(), _army_cap(), bosses_killed, ("ГОТОВ" if skill_cd <= 0.0 else "%.0fс" % skill_cd)], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.9, 0.9, 0.8))
 	var by := H - 150.0
 	if _sel == "base":
 		draw_string(_hud_font, Vector2(24, by - 16), "База выбрана: коснись поля, чтобы построить юнита", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.8, 0.9, 1))
-	# массовое управление (в нижнем ряду апгрейдов)
-	var _ba := Rect2(940.0, H - 88.0, 160.0, 52.0)
-	draw_rect(_ba, Color(0.12, 0.20, 0.16, 0.95))
-	draw_rect(_ba, Color(0.4, 0.9, 0.6, 0.8), false, 2.0)
-	draw_string(_hud_font, _ba.position + Vector2(60, 32), "ВСЕ", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1))
-	var _br := Rect2(1108.0, H - 88.0, 160.0, 52.0)
-	draw_rect(_br, Color(0.20, 0.16, 0.12, 0.95))
-	draw_rect(_br, Color(0.9, 0.75, 0.4, 0.8), false, 2.0)
-	draw_string(_hud_font, _br.position + Vector2(30, 32), "ОТОЗВАТЬ", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1))
 	# командная карта WC3 3×4 с вкладками
 	var _tab_names := ["ЮНИТЫ", "СТРОЙКИ", "СПОСОБ"]
 	for _ti in 3:
@@ -2293,7 +2377,7 @@ func _draw() -> void:
 				break
 	if _hero != null:
 		# портрет Верна — в нижний HUD, рядом с орбами
-		var _ir := Rect2(198.0, H - 92.0, 64.0, 64.0)
+		var _ir := Rect2(232.0, H - 86.0, 52.0, 52.0)
 		draw_rect(_ir.grow(2.0), Color(0.05, 0.06, 0.09, 0.9))
 		draw_rect(_ir, Color(0.85, 0.7, 0.3, 0.9), false, 2.0)
 		var _htx = utex.get("hero", null)
@@ -2325,8 +2409,8 @@ func _draw() -> void:
 	var _hp_frac := float(my_base["hp"]) / maxf(1.0, float(my_base["max"]))
 	if _hero_o != null:
 		_hp_frac = float(_hero_o["hp"]) / maxf(1.0, float(_hero_o["max"]))
-	_orb(Vector2(60.0, H - 64.0), 40.0, _hp_frac, Color(0.8, 0.2, 0.2), "HP")
-	_orb(Vector2(146.0, H - 62.0), 28.0, hero_mana / maxf(1.0, hero_mana_max), Color(0.25, 0.45, 0.95), "MP")
+	_orb(Vector2(150.0, H - 52.0), 28.0, _hp_frac, Color(0.8, 0.2, 0.2), "HP")
+	_orb(Vector2(204.0, H - 50.0), 20.0, hero_mana / maxf(1.0, hero_mana_max), Color(0.25, 0.45, 0.95), "MP")
 
 
 func _build_rev() -> void:
