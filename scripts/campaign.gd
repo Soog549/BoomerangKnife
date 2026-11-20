@@ -128,10 +128,12 @@ func _ready() -> void:
 			vb.add_child(ah)
 		var unlocked: bool = GameState.campaign_unlocked(idx)
 		var done: bool = idx in GameState.campaign_done
-		var holder := Control.new()
+		var holder := Button.new()
+		holder.flat = true
 		holder.custom_minimum_size = Vector2(0, 96)
 		var row := HBoxContainer.new()
 		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_theme_constant_override("separation", 8)
 		var info := Label.new()
 		var status := "ГОТОВО" if done else ("ЗАКРЫТО" if not unlocked else ("СЛЕДУЮЩИЙ" if idx == next_idx else ""))
@@ -171,15 +173,9 @@ func _ready() -> void:
 			row.add_child(b)
 		holder.add_child(row)
 		if unlocked:
-			# невидимая кнопка на всю строку: тап открывает главу (надёжно на Android)
-			var hit := Button.new()
-			hit.flat = true
-			hit.modulate = Color(1, 1, 1, 0)
-			hit.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			hit.pressed.connect(func() -> void:
+			holder.pressed.connect(func() -> void:
 				AudioManager.play("level")
 				_story(idx))
-			holder.add_child(hit)
 		vb.add_child(holder)
 
 	# автоскролл выполняется после раскладки (в конце _ready)
