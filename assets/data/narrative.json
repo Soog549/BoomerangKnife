@@ -1,0 +1,2442 @@
+{
+  "version": 1,
+  "nodes": {
+    "ch01_start": {
+      "type": "comic",
+      "title": "ГЛАВА 1 · ЭХО",
+      "lines": [
+        {
+          "speaker": "ШАМАН",
+          "text": "Песок ждёт. Имя — нет."
+        },
+        {
+          "speaker": "ШАМАН",
+          "text": "Три шага: бросок, слух, ночь."
+        }
+      ],
+      "choices": [
+        {
+          "id": "enter_city",
+          "text": "Войти в город",
+          "effects": {
+            "flag": "entered_city"
+          }
+        },
+        {
+          "id": "to_forge",
+          "text": "Сначала к горну",
+          "effects": {
+            "flag": "saw_forge_first",
+            "item": "стёртая бирка"
+          }
+        }
+      ],
+      "next": "",
+      "panels": [
+        "res://assets/comic/all/ch01-01.jpg",
+        "res://assets/comic/all/ch01-02.jpg",
+        "res://assets/comic/all/ch01-03.jpg"
+      ]
+    },
+    "arena_start": {
+      "type": "dialogue",
+      "title": "АРЕНА · ПЕСОК",
+      "lines": [
+        {
+          "speaker": "ШАМАН",
+          "text": "На песок выходят за именем. Не за славой."
+        },
+        {
+          "speaker": "ГЕРОЙ",
+          "text": "А если проиграю?"
+        },
+        {
+          "speaker": "ШАМАН",
+          "text": "Имя останется здесь. Ты — нет."
+        }
+      ],
+      "choices": [
+        {
+          "id": "charm",
+          "text": "Взять оберег (−1 кристалл)",
+          "effects": {
+            "crystals": -1,
+            "trust_shaman": 1,
+            "item": "оберег"
+          }
+        },
+        {
+          "id": "refuse",
+          "text": "Отказаться",
+          "effects": {
+            "trust_shaman": -1,
+            "flag": "proud"
+          }
+        }
+      ],
+      "next": ""
+    },
+    "td_start": {
+      "type": "dialogue",
+      "title": "КУЗНЯ · ЛИНИЯ",
+      "lines": [
+        {
+          "speaker": "КУЗНЕЦ",
+          "text": "Держим линию, пока не остынет горн. Три волны — и всё."
+        },
+        {
+          "speaker": "КУЗНЕЦ",
+          "text": "Башни ставь сам. Я не буду командовать."
+        }
+      ],
+      "choices": [
+        {
+          "id": "trust_scheme",
+          "text": "Доверюсь твоей схеме",
+          "effects": {
+            "trust_smith": 1,
+            "flag": "smith_scheme"
+          }
+        },
+        {
+          "id": "own_plan",
+          "text": "Сделаю по-своему",
+          "effects": {
+            "flag": "own_plan"
+          }
+        }
+      ],
+      "next": ""
+    },
+    "rts_start": {
+      "type": "dialogue",
+      "title": "ГОРОД · ТРИ ДОРОГИ",
+      "lines": [
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Город держится на трёх дорогах. Одну потеряем — потеряем всё."
+        },
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "С чего начнём?"
+        }
+      ],
+      "choices": [
+        {
+          "id": "barracks",
+          "text": "Сначала казармы",
+          "effects": {
+            "flag": "rts_barracks_first"
+          }
+        },
+        {
+          "id": "mines",
+          "text": "Сначала рудники",
+          "effects": {
+            "flag": "rts_mines_first",
+            "crystals": 2
+          }
+        }
+      ],
+      "next": ""
+    },
+    "survival_start": {
+      "type": "dialogue",
+      "title": "НОЧЬ · ЗАПАС",
+      "lines": [
+        {
+          "speaker": "ВЫЖИВШИЙ",
+          "text": "Ночь длинная. Вода кончится раньше огня."
+        },
+        {
+          "speaker": "ВЫЖИВШИЙ",
+          "text": "Что берёшь?"
+        }
+      ],
+      "choices": [
+        {
+          "id": "water",
+          "text": "Запас воды",
+          "effects": {
+            "item": "фляга",
+            "flag": "took_water"
+          }
+        },
+        {
+          "id": "fuel",
+          "text": "Запас топлива",
+          "effects": {
+            "item": "хворост",
+            "flag": "took_fuel"
+          }
+        }
+      ],
+      "next": ""
+    },
+    "ch01_end": {
+      "type": "comic",
+      "title": "ГЛАВА 1 · ИТОГ",
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Ты спас имя или стену. Не оба."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Кузня ждёт. Она уже знает, как тебя зовут."
+        }
+      ],
+      "choices": [],
+      "next": "",
+      "panels": [
+        "res://assets/comic/all/ch01-19.jpg",
+        "res://assets/comic/all/ch01-20.jpg"
+      ]
+    },
+    "knife_start": {
+      "type": "dialogue",
+      "title": "ТРЕНИРОВКА · НОЖ",
+      "lines": [
+        {
+          "speaker": "ТРЕНЕР",
+          "text": "Первый бросок — самый честный. Не думай, просто брось."
+        },
+        {
+          "speaker": "ТРЕНЕР",
+          "text": "Что важнее: попасть или вернуть?"
+        }
+      ],
+      "choices": [
+        {
+          "id": "accuracy",
+          "text": "Попасть",
+          "effects": {
+            "flag": "knife_accuracy"
+          }
+        },
+        {
+          "id": "return",
+          "text": "Вернуть",
+          "effects": {
+            "flag": "knife_return",
+            "trust_trainer": 1
+          }
+        }
+      ],
+      "next": ""
+    },
+    "quiz_start": {
+      "type": "dialogue",
+      "title": "СПРАВОЧНИК · ТОМ",
+      "lines": [
+        {
+          "speaker": "ХРАНИТЕЛЬ",
+          "text": "Знание — тоже имя. Его можно потерять."
+        },
+        {
+          "speaker": "ХРАНИТЕЛЬ",
+          "text": "Проверишь том или полистаешь?"
+        }
+      ],
+      "choices": [
+        {
+          "id": "check",
+          "text": "Проверить том",
+          "effects": {
+            "flag": "quiz_check"
+          }
+        },
+        {
+          "id": "browse",
+          "text": "Полистать",
+          "effects": {
+            "flag": "quiz_browse",
+            "item": "закладка"
+          }
+        }
+      ],
+      "next": ""
+    },
+    "duel_start": {
+      "type": "dialogue",
+      "title": "ДУЭЛЬ · ПРАВИЛА",
+      "lines": [
+        {
+          "speaker": "СЕКУНДАНТ",
+          "text": "Правила просты: один удар, одна честь."
+        },
+        {
+          "speaker": "СЕКУНДАНТ",
+          "text": "Ближний бой или дальний?"
+        }
+      ],
+      "choices": [
+        {
+          "id": "melee",
+          "text": "Ближний",
+          "effects": {
+            "flag": "duel_melee"
+          }
+        },
+        {
+          "id": "ranged",
+          "text": "Дальний",
+          "effects": {
+            "flag": "duel_ranged"
+          }
+        }
+      ],
+      "next": ""
+    },
+    "ch01_transition": {
+      "type": "transition",
+      "title": "КАРАВАН · ВЫБОР ДОРОГИ",
+      "lines": [
+        {
+          "speaker": "ВОЗНИЦА",
+          "text": "Быстрый тракт — меньше дней, меньше добычи."
+        },
+        {
+          "speaker": "ВОЗНИЦА",
+          "text": "Длинный обход — больше риска и больше награды."
+        }
+      ],
+      "choices": [
+        {
+          "id": "fast",
+          "text": "Быстрый тракт (награда ×1.0)",
+          "effects": {
+            "route": "fast",
+            "reward_mult": 1.0
+          }
+        },
+        {
+          "id": "safe",
+          "text": "Тихая тропа (×1.2, −1 кристалл)",
+          "effects": {
+            "route": "safe",
+            "reward_mult": 1.2,
+            "crystals": -1
+          }
+        },
+        {
+          "id": "long",
+          "text": "Длинный обход (×1.5)",
+          "effects": {
+            "route": "long",
+            "reward_mult": 1.5
+          }
+        }
+      ],
+      "next": ""
+    },
+    "point_end": {
+      "type": "comic",
+      "title": "ИТОГ ТОЧКИ",
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Ты закрыл этот участок пути. Дальше — новая тревога."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Имя осталось. Пока."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "season_end": {
+      "type": "comic",
+      "title": "ИТОГ СЕЗОНА",
+      "panels": [
+        "res://assets/comic/all/ch01-19.jpg",
+        "res://assets/comic/all/ch01-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Сезон закрыт. Ты спас имя или стену. Не оба."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Новая трещина уже над воротами."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "beat_knife": {
+      "type": "dialogue",
+      "title": "ПОСЛЕ БОЯ",
+      "lines": [
+        {
+          "speaker": "СПУТНИК",
+          "text": "Бросок был честным. Рука запомнила."
+        },
+        {
+          "speaker": "СПУТНИК",
+          "text": "Идём дальше. Карта ждёт."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "beat_quiz": {
+      "type": "dialogue",
+      "title": "ПОСЛЕ БОЯ",
+      "lines": [
+        {
+          "speaker": "СПУТНИК",
+          "text": "Том закрыт. Один вопрос остался без ответа."
+        },
+        {
+          "speaker": "СПУТНИК",
+          "text": "Идём дальше. Карта ждёт."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "beat_td": {
+      "type": "dialogue",
+      "title": "ПОСЛЕ БОЯ",
+      "lines": [
+        {
+          "speaker": "СПУТНИК",
+          "text": "Линия удержана. Горн ещё тёплый."
+        },
+        {
+          "speaker": "СПУТНИК",
+          "text": "Идём дальше. Карта ждёт."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "beat_arena": {
+      "type": "dialogue",
+      "title": "ПОСЛЕ БОЯ",
+      "lines": [
+        {
+          "speaker": "СПУТНИК",
+          "text": "Песок остыл. Кто-то считает имена."
+        },
+        {
+          "speaker": "СПУТНИК",
+          "text": "Идём дальше. Карта ждёт."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "beat_survival": {
+      "type": "dialogue",
+      "title": "ПОСЛЕ БОЯ",
+      "lines": [
+        {
+          "speaker": "СПУТНИК",
+          "text": "Ночь прошла. Вода кончилась раньше."
+        },
+        {
+          "speaker": "СПУТНИК",
+          "text": "Идём дальше. Карта ждёт."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "beat_rts": {
+      "type": "dialogue",
+      "title": "ПОСЛЕ БОЯ",
+      "lines": [
+        {
+          "speaker": "СПУТНИК",
+          "text": "Дороги держатся. Но не все."
+        },
+        {
+          "speaker": "СПУТНИК",
+          "text": "Идём дальше. Карта ждёт."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "beat_duel": {
+      "type": "dialogue",
+      "title": "ПОСЛЕ БОЯ",
+      "lines": [
+        {
+          "speaker": "СПУТНИК",
+          "text": "Честь соблюдена. Счёт — нет."
+        },
+        {
+          "speaker": "СПУТНИК",
+          "text": "Идём дальше. Карта ждёт."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "prologue_start": {
+      "type": "comic",
+      "title": "ПРОЛОГ · ПЕПЕЛ",
+      "panels": [
+        "res://assets/images/canon/bg-city-ruins.png",
+        "res://assets/images/canon/bg-forge.png",
+        "res://assets/images/canon/bg-city.png"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "До Эха был пепел. До имени — молчание."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Запомни, с чего всё началось."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch02_start": {
+      "type": "comic",
+      "title": "ГЛАВА 2 · КУЗНЯ",
+      "panels": [
+        "res://assets/comic/all/ch02-01.jpg",
+        "res://assets/comic/all/ch02-02.jpg",
+        "res://assets/comic/all/ch02-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "КУЗНЕЦ",
+          "text": "Горн остынет, если не встать на линию."
+        },
+        {
+          "speaker": "КУЗНЕЦ",
+          "text": "Держи три волны."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch03_start": {
+      "type": "comic",
+      "title": "ГЛАВА 3 · РЫНОК ИМЁН",
+      "panels": [
+        "res://assets/comic/all/ch03-01.jpg",
+        "res://assets/comic/all/ch03-02.jpg",
+        "res://assets/comic/all/ch03-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ПИСАРЬ",
+          "text": "Здесь торгуют именами. Не продай своё."
+        },
+        {
+          "speaker": "ПИСАРЬ",
+          "text": "Сначала слушай, потом бей."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch04_start": {
+      "type": "comic",
+      "title": "ГЛАВА 4 · СОВЕТ",
+      "panels": [
+        "res://assets/comic/all/ch04-01.jpg",
+        "res://assets/comic/all/ch04-02.jpg",
+        "res://assets/comic/all/ch04-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Совет решит за тебя, если ты промолчишь."
+        },
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Решение, стратегия, спор."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch05_start": {
+      "type": "comic",
+      "title": "ГЛАВА 5 · УДАР С ТЫЛА",
+      "panels": [
+        "res://assets/comic/all/ch05-01.jpg",
+        "res://assets/comic/all/ch05-02.jpg",
+        "res://assets/comic/all/ch05-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "РАЗВЕДЧИК",
+          "text": "Они уже за спиной."
+        },
+        {
+          "speaker": "РАЗВЕДЧИК",
+          "text": "Засада, линия, манёвр."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch06_start": {
+      "type": "comic",
+      "title": "ГЛАВА 6 · ПУСТАЯ КУЗНЯ",
+      "panels": [
+        "res://assets/comic/all/ch06-01.jpg",
+        "res://assets/comic/all/ch06-02.jpg",
+        "res://assets/comic/all/ch06-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "КУЗНЕЦ",
+          "text": "Горн пуст. Это не конец — это цена."
+        },
+        {
+          "speaker": "КУЗНЕЦ",
+          "text": "Толпа, бросок, ночь."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch07_start": {
+      "type": "comic",
+      "title": "ГЛАВА 7 · СОЮЗ",
+      "panels": [
+        "res://assets/comic/all/ch07-01.jpg",
+        "res://assets/comic/all/ch07-02.jpg",
+        "res://assets/comic/all/ch07-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ПИСАРЬ",
+          "text": "Союз держится на слове. Проверь его."
+        },
+        {
+          "speaker": "ПИСАРЬ",
+          "text": "Дороги, спор, слух."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch08_start": {
+      "type": "comic",
+      "title": "ГЛАВА 8 · РАЗЛОМ",
+      "panels": [
+        "res://assets/comic/all/ch08-01.jpg",
+        "res://assets/comic/all/ch08-02.jpg",
+        "res://assets/comic/all/ch08-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ШАМАН",
+          "text": "Разлом смотрит в ответ."
+        },
+        {
+          "speaker": "ШАМАН",
+          "text": "Ночь, манёвр, линия."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch09_start": {
+      "type": "comic",
+      "title": "ГЛАВА 9 · ЦЕНА",
+      "panels": [
+        "res://assets/comic/all/ch09-01.jpg",
+        "res://assets/comic/all/ch09-02.jpg",
+        "res://assets/comic/all/ch09-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "СЕКУНДАНТ",
+          "text": "Сегодня платят не монетой."
+        },
+        {
+          "speaker": "СЕКУНДАНТ",
+          "text": "Вызов, толпа, манёвр."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch10_start": {
+      "type": "comic",
+      "title": "ГЛАВА 10 · ВЫБОР",
+      "panels": [
+        "res://assets/comic/all/ch10-01.jpg",
+        "res://assets/comic/all/ch10-02.jpg",
+        "res://assets/comic/all/ch10-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ХРАНИТЕЛЬ",
+          "text": "Выбор всегда дороже, чем кажется."
+        },
+        {
+          "speaker": "ХРАНИТЕЛЬ",
+          "text": "Слух, вызов, стратегия."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch11_start": {
+      "type": "comic",
+      "title": "ГЛАВА 11 · БИТВА",
+      "panels": [
+        "res://assets/comic/all/ch11-01.jpg",
+        "res://assets/comic/all/ch11-02.jpg",
+        "res://assets/comic/all/ch11-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Дороги держатся, пока держишь ты."
+        },
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Манёвр, линия, толпа."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch12_start": {
+      "type": "comic",
+      "title": "ГЛАВА 12 · КРУГ",
+      "panels": [
+        "res://assets/comic/all/ch12-01.jpg",
+        "res://assets/comic/all/ch12-02.jpg",
+        "res://assets/comic/all/ch12-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Круг замыкается. Имя остаётся."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Бросок, слух, вызов."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch13_start": {
+      "type": "comic",
+      "title": "ГЛАВА 13 · ТЕНЬ",
+      "panels": [
+        "res://assets/comic/all/ch13-01.jpg",
+        "res://assets/comic/all/ch13-02.jpg",
+        "res://assets/comic/all/ch13-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Тень идёт по следу. Не оборачивайся."
+        },
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Выживание, нож, дуэль."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch14_start": {
+      "type": "comic",
+      "title": "ГЛАВА 14 · ГЛАВА 14",
+      "panels": [
+        "res://assets/comic/all/ch14-01.jpg",
+        "res://assets/comic/all/ch14-02.jpg",
+        "res://assets/comic/all/ch14-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Лес сдвинул тропу. Ты уже не там, где думал."
+        },
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Стратегия, линия, слух."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch15_start": {
+      "type": "comic",
+      "title": "ГЛАВА 15 · ГЛАВА 15",
+      "panels": [
+        "res://assets/comic/all/ch15-01.jpg",
+        "res://assets/comic/all/ch15-02.jpg",
+        "res://assets/comic/all/ch15-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Курганы помнят больше, чем ты."
+        },
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Ночь, толпа, бросок."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch16_start": {
+      "type": "comic",
+      "title": "ГЛАВА 16 · ГЛАВА 16",
+      "panels": [
+        "res://assets/comic/all/ch16-01.jpg",
+        "res://assets/comic/all/ch16-02.jpg",
+        "res://assets/comic/all/ch16-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Стан не спит. Проверь, кому веришь."
+        },
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Дороги, вызов, слух."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch17_start": {
+      "type": "comic",
+      "title": "ГЛАВА 17 · ГЛАВА 17",
+      "panels": [
+        "res://assets/comic/all/ch17-01.jpg",
+        "res://assets/comic/all/ch17-02.jpg",
+        "res://assets/comic/all/ch17-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Линия держится на трёх столбах."
+        },
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "TD, ночь, манёвр."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch18_start": {
+      "type": "comic",
+      "title": "ГЛАВА 18 · ГЛАВА 18",
+      "panels": [
+        "res://assets/comic/all/ch18-01.jpg",
+        "res://assets/comic/all/ch18-02.jpg",
+        "res://assets/comic/all/ch18-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Круг леса закрывается."
+        },
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Толпа, вызов, нож."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch19_start": {
+      "type": "comic",
+      "title": "ГЛАВА 19 · ПРОБУЖДЕНИЕ",
+      "panels": [
+        "res://assets/comic/all/ch19-01.jpg",
+        "res://assets/comic/all/ch19-02.jpg",
+        "res://assets/comic/all/ch19-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Просыпается то, что лучше бы спало."
+        },
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Слух, ночь, бросок."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch20_start": {
+      "type": "comic",
+      "title": "ГЛАВА 20 · ЧУЖОЕ ИМЯ",
+      "panels": [
+        "res://assets/comic/all/ch20-01.jpg",
+        "res://assets/comic/all/ch20-02.jpg",
+        "res://assets/comic/all/ch20-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Чужое имя примеряют к твоему."
+        },
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Слух, вызов, толпа."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch21_start": {
+      "type": "comic",
+      "title": "ГЛАВА 21 · ДОЛГ СВЕТА",
+      "panels": [
+        "res://assets/comic/all/ch21-01.jpg",
+        "res://assets/comic/all/ch21-02.jpg",
+        "res://assets/comic/all/ch21-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Свет требует долга, а не жертвы."
+        },
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Манёвр, линия, ночь."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch22_start": {
+      "type": "comic",
+      "title": "ГЛАВА 22 · ПЕСНЬ КУЗНИ",
+      "panels": [
+        "res://assets/comic/all/ch22-01.jpg",
+        "res://assets/comic/all/ch22-02.jpg",
+        "res://assets/comic/all/ch22-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Кузня поёт, когда её бьют."
+        },
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "TD, слух, бросок."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch23_start": {
+      "type": "comic",
+      "title": "ГЛАВА 23 · ТИХИЙ СОВЕТ",
+      "panels": [
+        "res://assets/comic/all/ch23-01.jpg",
+        "res://assets/comic/all/ch23-02.jpg",
+        "res://assets/comic/all/ch23-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Тихий совет громче крика."
+        },
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Слух, дороги, вызов."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch24_start": {
+      "type": "comic",
+      "title": "ГЛАВА 24 · ТРЕТИЙ РАЗЛОМ",
+      "panels": [
+        "res://assets/comic/all/ch24-01.jpg",
+        "res://assets/comic/all/ch24-02.jpg",
+        "res://assets/comic/all/ch24-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Разломов было два. Третий — твой."
+        },
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Ночь, манёвр, толпа."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch25_start": {
+      "type": "comic",
+      "title": "ГЛАВА 25 · ПЕПЕЛ",
+      "panels": [
+        "res://assets/comic/all/ch25-01.jpg",
+        "res://assets/comic/all/ch25-02.jpg",
+        "res://assets/comic/all/ch25-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "МАСТЕР",
+          "text": "Пепел ещё тёплый. Кто-то был здесь."
+        },
+        {
+          "speaker": "МАСТЕР",
+          "text": "Ночь, толпа, бросок."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch26_start": {
+      "type": "comic",
+      "title": "ГЛАВА 26 · ГОЛОС ПЕПЛА",
+      "panels": [
+        "res://assets/comic/all/ch26-01.jpg",
+        "res://assets/comic/all/ch26-02.jpg",
+        "res://assets/comic/all/ch26-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "МАСТЕР",
+          "text": "Пепел говорит голосом тех, кто ушёл."
+        },
+        {
+          "speaker": "МАСТЕР",
+          "text": "Слух, ночь, вызов."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch27_start": {
+      "type": "comic",
+      "title": "ГЛАВА 27 · БЕЛЫЙ ШТОРМ",
+      "panels": [
+        "res://assets/comic/all/ch27-01.jpg",
+        "res://assets/comic/all/ch27-02.jpg",
+        "res://assets/comic/all/ch27-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "МАСТЕР",
+          "text": "Шторм сотрёт всё, что не закреплено."
+        },
+        {
+          "speaker": "МАСТЕР",
+          "text": "Ночь, TD, манёвр."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch28_start": {
+      "type": "comic",
+      "title": "ГЛАВА 28 · ПУСТОЙ ГОРН",
+      "panels": [
+        "res://assets/comic/all/ch28-01.jpg",
+        "res://assets/comic/all/ch28-02.jpg",
+        "res://assets/comic/all/ch28-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "МАСТЕР",
+          "text": "Пустой горн — не конец. Это счёт."
+        },
+        {
+          "speaker": "МАСТЕР",
+          "text": "TD, бросок, ночь."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch29_start": {
+      "type": "comic",
+      "title": "ГЛАВА 29 · СОВЕТ ИЗ ПЕПЛА",
+      "panels": [
+        "res://assets/comic/all/ch29-01.jpg",
+        "res://assets/comic/all/ch29-02.jpg",
+        "res://assets/comic/all/ch29-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "МАСТЕР",
+          "text": "Совет собрался из тех, кого нет."
+        },
+        {
+          "speaker": "МАСТЕР",
+          "text": "Слух, дороги, вызов."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch30_start": {
+      "type": "comic",
+      "title": "ГЛАВА 30 · ПЕПЕЛЬНЫЙ КРУГ",
+      "panels": [
+        "res://assets/comic/all/ch30-01.jpg",
+        "res://assets/comic/all/ch30-02.jpg",
+        "res://assets/comic/all/ch30-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "МАСТЕР",
+          "text": "Круг из пепла замыкается на тебе."
+        },
+        {
+          "speaker": "МАСТЕР",
+          "text": "Толпа, манёвр, линия."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch31_start": {
+      "type": "comic",
+      "title": "ГЛАВА 31 · ЧУЖОЕ ГОРЛО",
+      "panels": [
+        "res://assets/comic/all/ch31-01.jpg",
+        "res://assets/comic/all/ch31-02.jpg",
+        "res://assets/comic/all/ch31-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Чужое горло произносит твоё имя."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Вызов, бросок, толпа."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch32_start": {
+      "type": "comic",
+      "title": "ГЛАВА 32 · ЦЕНА ИМЕНИ",
+      "panels": [
+        "res://assets/comic/all/ch32-01.jpg",
+        "res://assets/comic/all/ch32-02.jpg",
+        "res://assets/comic/all/ch32-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Имя стоит ровно столько, сколько за него отдал."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Слух, вызов, манёвр."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch33_start": {
+      "type": "comic",
+      "title": "ГЛАВА 33 · НОЧЬ ИМЁН",
+      "panels": [
+        "res://assets/comic/all/ch33-01.jpg",
+        "res://assets/comic/all/ch33-02.jpg",
+        "res://assets/comic/all/ch33-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "В эту ночь имена меняются местами."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Ночь, толпа, бросок."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch34_start": {
+      "type": "comic",
+      "title": "ГЛАВА 34 · МОЛОТ ИМЕНИ",
+      "panels": [
+        "res://assets/comic/all/ch34-01.jpg",
+        "res://assets/comic/all/ch34-02.jpg",
+        "res://assets/comic/all/ch34-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Молот бьёт по имени, а не по железу."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "TD, бросок, манёвр."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch35_start": {
+      "type": "comic",
+      "title": "ГЛАВА 35 · СОВЕТ ИМЁН",
+      "panels": [
+        "res://assets/comic/all/ch35-01.jpg",
+        "res://assets/comic/all/ch35-02.jpg",
+        "res://assets/comic/all/ch35-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Совет имён решает, кто останется."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Слух, манёвр, вызов."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch36_start": {
+      "type": "comic",
+      "title": "ГЛАВА 36 · ИМЯ",
+      "panels": [
+        "res://assets/comic/all/ch36-01.jpg",
+        "res://assets/comic/all/ch36-02.jpg",
+        "res://assets/comic/all/ch36-03.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Осталось одно имя. Твоё."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Манёвр, толпа, вызов."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch02_end": {
+      "type": "comic",
+      "title": "ГЛАВА 2 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch02-19.jpg",
+        "res://assets/comic/all/ch02-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Что-то осталось. Что-то — нет."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше. Кузня ждёт."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch03_end": {
+      "type": "comic",
+      "title": "ГЛАВА 3 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch03-19.jpg",
+        "res://assets/comic/all/ch03-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Что-то осталось. Что-то — нет."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше. Кузня ждёт."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch04_end": {
+      "type": "comic",
+      "title": "ГЛАВА 4 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch04-19.jpg",
+        "res://assets/comic/all/ch04-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Что-то осталось. Что-то — нет."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше. Кузня ждёт."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch05_end": {
+      "type": "comic",
+      "title": "ГЛАВА 5 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch05-19.jpg",
+        "res://assets/comic/all/ch05-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Что-то осталось. Что-то — нет."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше. Кузня ждёт."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch06_end": {
+      "type": "comic",
+      "title": "ГЛАВА 6 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch06-19.jpg",
+        "res://assets/comic/all/ch06-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Что-то осталось. Что-то — нет."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше. Кузня ждёт."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch07_end": {
+      "type": "comic",
+      "title": "ГЛАВА 7 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch07-19.jpg",
+        "res://assets/comic/all/ch07-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Что-то осталось. Что-то — нет."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше. Кузня ждёт."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch08_end": {
+      "type": "comic",
+      "title": "ГЛАВА 8 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch08-19.jpg",
+        "res://assets/comic/all/ch08-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Что-то осталось. Что-то — нет."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше. Кузня ждёт."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch09_end": {
+      "type": "comic",
+      "title": "ГЛАВА 9 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch09-19.jpg",
+        "res://assets/comic/all/ch09-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Что-то осталось. Что-то — нет."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше. Кузня ждёт."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch10_end": {
+      "type": "comic",
+      "title": "ГЛАВА 10 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch10-19.jpg",
+        "res://assets/comic/all/ch10-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Что-то осталось. Что-то — нет."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше. Кузня ждёт."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch11_end": {
+      "type": "comic",
+      "title": "ГЛАВА 11 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch11-19.jpg",
+        "res://assets/comic/all/ch11-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Что-то осталось. Что-то — нет."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше. Кузня ждёт."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch12_end": {
+      "type": "comic",
+      "title": "ГЛАВА 12 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch12-19.jpg",
+        "res://assets/comic/all/ch12-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Что-то осталось. Что-то — нет."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше. Кузня ждёт."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch13_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 13 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Исход: Тень идёт по следу. Не оборачивайся."
+        },
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Дожми. Выживание, нож, дуэль."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch13_end": {
+      "type": "comic",
+      "title": "ГЛАВА 13 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch13-19.jpg",
+        "res://assets/comic/all/ch13-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Тень» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch14_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 14 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Исход: Лес сдвинул тропу. Ты уже не там, где думал."
+        },
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Дожми. Стратегия, линия, слух."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch14_end": {
+      "type": "comic",
+      "title": "ГЛАВА 14 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch14-19.jpg",
+        "res://assets/comic/all/ch14-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Глава 14» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch15_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 15 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Исход: Курганы помнят больше, чем ты."
+        },
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Дожми. Ночь, толпа, бросок."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch15_end": {
+      "type": "comic",
+      "title": "ГЛАВА 15 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch15-19.jpg",
+        "res://assets/comic/all/ch15-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Глава 15» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch16_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 16 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Исход: Стан не спит. Проверь, кому веришь."
+        },
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Дожми. Дороги, вызов, слух."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch16_end": {
+      "type": "comic",
+      "title": "ГЛАВА 16 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch16-19.jpg",
+        "res://assets/comic/all/ch16-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Глава 16» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch17_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 17 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Исход: Линия держится на трёх столбах."
+        },
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Дожми. TD, ночь, манёвр."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch17_end": {
+      "type": "comic",
+      "title": "ГЛАВА 17 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch17-19.jpg",
+        "res://assets/comic/all/ch17-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Глава 17» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch18_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 18 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Исход: Круг леса закрывается."
+        },
+        {
+          "speaker": "ЛЕСНИК",
+          "text": "Дожми. Толпа, вызов, нож."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch18_end": {
+      "type": "comic",
+      "title": "ГЛАВА 18 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch18-19.jpg",
+        "res://assets/comic/all/ch18-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Глава 18» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch19_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 19 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Исход: Просыпается то, что лучше бы спало."
+        },
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Дожми. Слух, ночь, бросок."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch19_end": {
+      "type": "comic",
+      "title": "ГЛАВА 19 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch19-19.jpg",
+        "res://assets/comic/all/ch19-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Пробуждение» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch20_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 20 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Исход: Чужое имя примеряют к твоему."
+        },
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Дожми. Слух, вызов, толпа."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch20_end": {
+      "type": "comic",
+      "title": "ГЛАВА 20 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch20-19.jpg",
+        "res://assets/comic/all/ch20-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Чужое имя» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch21_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 21 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Исход: Свет требует долга, а не жертвы."
+        },
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Дожми. Манёвр, линия, ночь."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch21_end": {
+      "type": "comic",
+      "title": "ГЛАВА 21 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch21-19.jpg",
+        "res://assets/comic/all/ch21-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Долг света» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch22_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 22 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Исход: Кузня поёт, когда её бьют."
+        },
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Дожми. TD, слух, бросок."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch22_end": {
+      "type": "comic",
+      "title": "ГЛАВА 22 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch22-19.jpg",
+        "res://assets/comic/all/ch22-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Песнь кузни» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch23_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 23 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Исход: Тихий совет громче крика."
+        },
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Дожми. Слух, дороги, вызов."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch23_end": {
+      "type": "comic",
+      "title": "ГЛАВА 23 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch23-19.jpg",
+        "res://assets/comic/all/ch23-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Тихий совет» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch24_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 24 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Исход: Разломов было два. Третий — твой."
+        },
+        {
+          "speaker": "ВОЕВОДА",
+          "text": "Дожми. Ночь, манёвр, толпа."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch24_end": {
+      "type": "comic",
+      "title": "ГЛАВА 24 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch24-19.jpg",
+        "res://assets/comic/all/ch24-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Третий разлом» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch25_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 25 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "МАСТЕР",
+          "text": "Исход: Пепел ещё тёплый. Кто-то был здесь."
+        },
+        {
+          "speaker": "МАСТЕР",
+          "text": "Дожми. Ночь, толпа, бросок."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch25_end": {
+      "type": "comic",
+      "title": "ГЛАВА 25 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch25-19.jpg",
+        "res://assets/comic/all/ch25-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Пепел» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch26_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 26 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "МАСТЕР",
+          "text": "Исход: Пепел говорит голосом тех, кто ушёл."
+        },
+        {
+          "speaker": "МАСТЕР",
+          "text": "Дожми. Слух, ночь, вызов."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch26_end": {
+      "type": "comic",
+      "title": "ГЛАВА 26 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch26-19.jpg",
+        "res://assets/comic/all/ch26-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Голос пепла» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch27_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 27 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "МАСТЕР",
+          "text": "Исход: Шторм сотрёт всё, что не закреплено."
+        },
+        {
+          "speaker": "МАСТЕР",
+          "text": "Дожми. Ночь, TD, манёвр."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch27_end": {
+      "type": "comic",
+      "title": "ГЛАВА 27 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch27-19.jpg",
+        "res://assets/comic/all/ch27-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Белый шторм» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch28_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 28 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "МАСТЕР",
+          "text": "Исход: Пустой горн — не конец. Это счёт."
+        },
+        {
+          "speaker": "МАСТЕР",
+          "text": "Дожми. TD, бросок, ночь."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch28_end": {
+      "type": "comic",
+      "title": "ГЛАВА 28 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch28-19.jpg",
+        "res://assets/comic/all/ch28-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Пустой горн» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch29_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 29 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "МАСТЕР",
+          "text": "Исход: Совет собрался из тех, кого нет."
+        },
+        {
+          "speaker": "МАСТЕР",
+          "text": "Дожми. Слух, дороги, вызов."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch29_end": {
+      "type": "comic",
+      "title": "ГЛАВА 29 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch29-19.jpg",
+        "res://assets/comic/all/ch29-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Совет из пепла» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch30_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 30 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "МАСТЕР",
+          "text": "Исход: Круг из пепла замыкается на тебе."
+        },
+        {
+          "speaker": "МАСТЕР",
+          "text": "Дожми. Толпа, манёвр, линия."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch30_end": {
+      "type": "comic",
+      "title": "ГЛАВА 30 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch30-19.jpg",
+        "res://assets/comic/all/ch30-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Пепельный круг» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch31_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 31 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Исход: Чужое горло произносит твоё имя."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Дожми. Вызов, бросок, толпа."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch31_end": {
+      "type": "comic",
+      "title": "ГЛАВА 31 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch31-19.jpg",
+        "res://assets/comic/all/ch31-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Чужое горло» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch32_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 32 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Исход: Имя стоит ровно столько, сколько за него отдал."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Дожми. Слух, вызов, манёвр."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch32_end": {
+      "type": "comic",
+      "title": "ГЛАВА 32 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch32-19.jpg",
+        "res://assets/comic/all/ch32-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Цена имени» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch33_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 33 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Исход: В эту ночь имена меняются местами."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Дожми. Ночь, толпа, бросок."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch33_end": {
+      "type": "comic",
+      "title": "ГЛАВА 33 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch33-19.jpg",
+        "res://assets/comic/all/ch33-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Ночь имён» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch34_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 34 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Исход: Молот бьёт по имени, а не по железу."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Дожми. TD, бросок, манёвр."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch34_end": {
+      "type": "comic",
+      "title": "ГЛАВА 34 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch34-19.jpg",
+        "res://assets/comic/all/ch34-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Молот имени» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch35_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 35 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Исход: Совет имён решает, кто останется."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Дожми. Слух, манёвр, вызов."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch35_end": {
+      "type": "comic",
+      "title": "ГЛАВА 35 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch35-19.jpg",
+        "res://assets/comic/all/ch35-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Совет имён» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch36_b_start": {
+      "type": "dialogue",
+      "title": "ГЛАВА 36 · ИСХОД",
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Исход: Осталось одно имя. Твоё."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Дожми. Манёвр, толпа, вызов."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "ch36_end": {
+      "type": "comic",
+      "title": "ГЛАВА 36 · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch36-19.jpg",
+        "res://assets/comic/all/ch36-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "«Имя» закрыта. Что-то осталось."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Идём дальше."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "s0_end": {
+      "type": "comic",
+      "title": "ПРОЛОГ · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch01-19.jpg",
+        "res://assets/comic/all/ch01-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Пепел осел. Ты ещё не знаешь имени."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Дальше — Эхо."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "s1_end": {
+      "type": "comic",
+      "title": "СЕЗОН I · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch12-19.jpg",
+        "res://assets/comic/all/ch12-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Эхо стихло. Имя осталось — или нет."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Кузня уже знает, как тебя зовут."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "s2_end": {
+      "type": "comic",
+      "title": "СЕЗОН II · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch18-19.jpg",
+        "res://assets/comic/all/ch18-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Лес отпустил. Но что-то унёс."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Круг сузился."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "s3_end": {
+      "type": "comic",
+      "title": "СЕЗОН III · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch24-19.jpg",
+        "res://assets/comic/all/ch24-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Цитадель ближе. Дороги держатся."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Подходы взяты не все."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "s4_end": {
+      "type": "comic",
+      "title": "СЕЗОН IV · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch30-19.jpg",
+        "res://assets/comic/all/ch30-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Промзона остыла. Мастер молчит."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Осталась последняя ночь."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    },
+    "s5_end": {
+      "type": "comic",
+      "title": "СЕЗОН V · ИТОГ",
+      "panels": [
+        "res://assets/comic/all/ch36-19.jpg",
+        "res://assets/comic/all/ch36-20.jpg"
+      ],
+      "lines": [
+        {
+          "speaker": "ГОЛОС",
+          "text": "Круг замкнулся. Имя — твоё."
+        },
+        {
+          "speaker": "ГОЛОС",
+          "text": "Или не твоё."
+        }
+      ],
+      "choices": [],
+      "next": ""
+    }
+  }
+}

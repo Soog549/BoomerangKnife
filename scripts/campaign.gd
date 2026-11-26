@@ -1,439 +1,375 @@
 extends Control
-## Кампания-РПГ: 36 эпизодов S1–S5, каждый — «встреча» одного из режимов.
 
-var _story_open := false
-var _rows: Array = []
-var _tap_start := Vector2.ZERO
-var _tap_ms := 0
+## ПОХОД (кампания): сезон -> точка (часть сезона) -> 3..12 режимов + квест.
+## Данные: assets/data/campaign-route.json (GameState.route_*).
+## Карта: топо-подложка сезона + сетка 10x10 и маркеры точек; ниже — панель точки.
+## Прогресс сохраняется; пройденный режим можно переигрывать, точка открывается
+## по квестовому минимуму предыдущей.
 
+const NAV_H := 104.0
+const TOPO := "res://assets/images/maps-top/topo_0%d.jpg"
+const CELLS := 10
 
-func _input(e: InputEvent) -> void:
-	if _story_open:
-		return
-	var pressed := false
-	var pos := Vector2.ZERO
-	if e is InputEventScreenTouch:
-		pressed = e.pressed
-		pos = e.position
-	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
-		pressed = e.pressed
-		pos = e.position
-	else:
-		return
-	if pressed:
-		var xf := get_viewport().get_final_transform()
-		_tap_start = xf.affine_inverse() * pos
-		_tap_ms = Time.get_ticks_msec()
-		return
-	# release: короткий тап без сдвига (экран -> координаты канваса)
-	var rel := get_viewport().get_final_transform().affine_inverse() * pos
-	if Time.get_ticks_msec() - _tap_ms > 700:
-		return
-	if rel.distance_to(_tap_start) > 28.0:
-		return
-	for item in _rows:
-		var r: Control = item["row"]
-		if is_instance_valid(r) and r.is_visible_in_tree() and r.get_global_rect().has_point(rel):
-			AudioManager.play("level")
-			_story(int(item["idx"]))
-			get_viewport().set_input_as_handled()
-			return
+var _season := 0
+var _sel := ""
+var _panel: VBoxContainer
+var _tabs: HBoxContainer
+var _season_title: Label
+var _map_bg: TextureRect
+var _hint: Label
+var _rep: Label
 
 
 func _ready() -> void:
-	theme = UIStyle.make_theme()
-	var _working := ["mob_arena.tscn", "td.tscn", "rts.tscn", "game.tscn"]
-	for _e in GameState.CAMPAIGN:
-		var _sc := str(_e.get("scene", ""))
-		var _ok := false
-		for _w in _working:
-			if _sc.find(_w) >= 0:
-				_ok = true
-		if not _ok:
-			var _m := str(_e.get("scene", ""))
-			if _m.find("quiz") >= 0 or _m.find("locations") >= 0:
-				_e["scene"] = "res://scenes/game.tscn"
-			elif _m.find("survival") >= 0:
-				_e["scene"] = "res://scenes/td.tscn"
-			else:
-				_e["scene"] = "res://scenes/mob_arena.tscn"
-	AudioManager.play("click")
-	var vp: Vector2 = get_viewport_rect().size
-	var map := TextureRect.new()
-	var mp := "res://assets/images/worlds/map-imperia.png"
-	if ResourceLoader.exists(mp):
-		map.texture = load(mp)
-	map.set_anchors_preset(Control.PRESET_FULL_RECT)
-	map.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	map.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	map.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(map)
-	var bg := ColorRect.new()
-	bg.color = Color(0.02, 0.03, 0.05, 0.78)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
-
-	var title := Label.new()
-	title.text = tr("КАМПАНИЯ · СЕЗОН 1 · 5 ТОМОВ · 36 ГЛАВ")
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.position = Vector2(0, 20)
-	title.size = Vector2(vp.x, 36)
-	title.add_theme_font_size_override("font_size", 21)
-	title.add_theme_color_override("font_color", GameState.accent())
-	add_child(title)
-
-	var sub := Label.new()
-	sub.text = tr("Пройдено: %d из %d") % [GameState.campaign_done_count(), GameState.CAMPAIGN.size()]
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.position = Vector2(0, 60)
-	sub.size = Vector2(vp.x, 24)
-	sub.add_theme_font_size_override("font_size", 14)
-	add_child(sub)
-
-	var prog := ProgressBar.new()
-	prog.max_value = float(maxi(1, GameState.CAMPAIGN.size()))
-	prog.value = float(GameState.campaign_done_count())
-	prog.show_percentage = false
-	prog.position = Vector2(vp.x * 0.5 - 150.0, 86.0)
-	prog.size = Vector2(300.0, 6.0)
-	add_child(prog)
-
-	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(16, 104)
-	scroll.size = Vector2(vp.x - 32, vp.y - 208)
-	add_child(scroll)
-	var vb := VBoxContainer.new()
-	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vb.add_theme_constant_override("separation", 8)
-	scroll.add_child(vb)
-
-	var next_idx := -1
-	for i in GameState.CAMPAIGN.size():
-		if GameState.campaign_unlocked(i) and i not in GameState.campaign_done:
-			next_idx = i
-			break
-	var next_row: Control = null
-	var last_act := ""
-	for i in GameState.CAMPAIGN.size():
-		var idx: int = i
-		var e: Dictionary = GameState.CAMPAIGN[i]
-		var ch := _chapter(int(e.get("chapter", i + 1)))
-		var act := str(ch.get("act", ""))
-		if act != "" and act != last_act:
-			last_act = act
-			var ah := Label.new()
-			ah.text = "ТОМ %s · %s" % [act, str(ch.get("act_title", ""))]
-			ah.add_theme_font_size_override("font_size", 13)
-			ah.add_theme_color_override("font_color", Color(0.83, 0.66, 0.26))
-			vb.add_child(ah)
-		var unlocked: bool = GameState.campaign_unlocked(idx)
-		var done: bool = idx in GameState.campaign_done
-		var holder := Button.new()
-		holder.flat = true
-		holder.custom_minimum_size = Vector2(0, 96)
-		var row := HBoxContainer.new()
-		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_theme_constant_override("separation", 8)
-		var info := Label.new()
-		var status := "ГОТОВО" if done else ("ЗАКРЫТО" if not unlocked else ("СЛЕДУЮЩИЙ" if idx == next_idx else ""))
-		var line := "%s %s · %s" % [str(e["ep"]), tr(str(e["title"])), _mode_badge(str(e["scene"]))]
-		if status != "":
-			line += "  —  " + status
-		info.text = line
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.add_theme_font_size_override("font_size", 15)
-		info.modulate = Color(1, 1, 1, 1.0 if unlocked else 0.5)
-		if idx == next_idx:
-			info.add_theme_color_override("font_color", GameState.accent())
-		info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var col := VBoxContainer.new()
-		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		col.add_theme_constant_override("separation", 2)
-		col.add_child(info)
-		var sm := Label.new()
-		sm.text = str(e.get("summary", "")) + "\nЦЕЛЬ: " + _goal(str(e["scene"])) + " · " + str(e.get("modifier", "")) + " · " + str(e.get("weather", "")) + " · волн: " + str(e.get("waves", 5)) + (" · босс" if str(e.get("boss", "")) == "да" else "")
-		sm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		sm.add_theme_font_size_override("font_size", 11)
-		sm.add_theme_color_override("font_color", Color(0.72, 0.78, 0.9, 0.85))
-		sm.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		col.add_child(sm)
-		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		info.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(col)
-		if idx == next_idx:
-			next_row = holder
-		if unlocked:
-			var b := Button.new()
-			b.text = tr("СНОВА") if done else tr("НАЧАТЬ")
-			b.custom_minimum_size = Vector2(130, 50)
-			b.pressed.connect(func() -> void:
-				AudioManager.play("level")
-				_story(idx))
-			row.add_child(b)
-		holder.add_child(row)
-		if unlocked:
-			holder.pressed.connect(func() -> void:
-				AudioManager.play("level")
-				_story(idx))
-		vb.add_child(holder)
-
-	# автоскролл выполняется после раскладки (в конце _ready)
-
-
-	var back := Button.new()
-	back.text = tr("НАЗАД")
-	back.custom_minimum_size = Vector2(200, 52)
-	back.position = Vector2((vp.x - 200) * 0.5, vp.y - 96)
-	_back = back
-	_back_y = vp.y - 96.0
-	back.pressed.connect(func() -> void:
-		AudioManager.play("click")
-		get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
-	add_child(back)
-
-	# автоскролл к следующей главе — после раскладки (иначе прыгает не туда)
-	if next_row != null:
-		await get_tree().process_frame
-		await get_tree().process_frame
-		if is_instance_valid(scroll) and is_instance_valid(next_row):
-			scroll.ensure_control_visible(next_row)
-
-
-func _chapter(n: int) -> Dictionary:
-	var arr = GameState.transmedia.get("canon", {}).get("chapters", [])
-	if typeof(arr) == TYPE_ARRAY:
-		for ch in arr:
-			if int(ch.get("n", -1)) == n:
-				return ch
-	return {}
-
-
-func _story(idx: int) -> void:
-	if _story_open:
+	if GameState.narrative_node != "":
+		GameState.pending_scene = "res://scenes/campaign.tscn"
+		get_tree().change_scene_to_file("res://scenes/narrative.tscn")
 		return
-	_story_open = true
-	var e: Dictionary = GameState.CAMPAIGN[idx]
-	var cl := CanvasLayer.new()
-	cl.layer = 30
-	add_child(cl)
-	var root := Control.new()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	cl.add_child(root)
+	AudioManager.play("click")
+	theme = UIStyle.make_theme()
+	set_process_unhandled_input(true)
+	resized.connect(queue_redraw)
+	_bg()
+	_header()
+	_tabs_row()
+	_panel_area()
+	_refresh()
+
+
+func _bg() -> void:
+	_map_bg = TextureRect.new()
+	_map_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_map_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_map_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_map_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_map_bg.show_behind_parent = true
+	add_child(_map_bg)
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.86)
+	dim.color = Color(0.03, 0.03, 0.04, 0.45)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.add_child(dim)
-	var p1 := Control.new()
-	p1.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.add_child(p1)
-	var p2 := Control.new()
-	p2.set_anchors_preset(Control.PRESET_FULL_RECT)
-	p2.visible = false
-	root.add_child(p2)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dim.show_behind_parent = true
+	add_child(dim)
 
-	# СТРАНИЦА 1 — КОМИКС (страницы главы)
-	var pages: Array = []
-	var chn := int(e.get("chapter", idx + 1))
-	var _cover := "res://assets/covers-web/ch%02d.jpg" % chn
-	if not ResourceLoader.exists(_cover):
-		_cover = str(e.get("card", ""))
-	if _cover != "" and ResourceLoader.exists(_cover):
-		pages.append(_cover)
-	for p in range(1, 21):
-		var cp := "res://assets/story-web/ch%02d-%02d.jpg" % [chn, p]
-		if ResourceLoader.exists(cp):
-			pages.append(cp)
-	if pages.is_empty():
-		var story_path := str(e.get("story", ""))
-		if story_path != "" and ResourceLoader.exists(story_path):
-			pages.append(story_path)
-	var hdr := Label.new()
-	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hdr.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	hdr.offset_top = 2.0
-	hdr.add_theme_font_size_override("font_size", 17)
-	hdr.add_theme_color_override("font_color", Color(0.9, 0.8, 0.5))
-	p1.add_child(hdr)
-	var tex := TextureRect.new()
-	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tex.set_anchors_preset(Control.PRESET_FULL_RECT)
-	tex.offset_left = 40.0
-	tex.offset_right = -40.0
-	tex.offset_top = 24.0
-	tex.offset_bottom = -110.0
-	p1.add_child(tex)
-	var page_i := [0]
-	var upd := func() -> void:
-		if pages.is_empty():
-			hdr.text = "%s · %s" % [str(e["ep"]), tr(str(e["title"]))]
+
+func _header() -> void:
+	var t := Label.new()
+	t.text = tr("ПОХОД")
+	t.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.add_theme_font_size_override("font_size", 24)
+	t.add_theme_color_override("font_color", Color(0.95, 0.87, 0.66))
+	t.offset_top = 10.0
+	t.offset_bottom = 42.0
+	add_child(t)
+	_season_title = Label.new()
+	_season_title.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_season_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_season_title.add_theme_font_size_override("font_size", 15)
+	_season_title.add_theme_color_override("font_color", Color(0.85, 0.78, 0.52))
+	_season_title.offset_top = 40.0
+	_season_title.offset_bottom = 62.0
+	add_child(_season_title)
+	_hint = Label.new()
+	_hint.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.add_theme_font_size_override("font_size", 11)
+	_hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.45))
+	_hint.text = tr("точка на карте -> режимы -> зачёт; точки открываются по порядку")
+	_hint.offset_top = 62.0
+	_hint.offset_bottom = 76.0
+	add_child(_hint)
+	_rep = Label.new()
+	_rep.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_rep.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_rep.add_theme_font_size_override("font_size", 11)
+	_rep.add_theme_color_override("font_color", Color(0.6, 0.9, 0.7, 0.9))
+	_rep.offset_top = 76.0
+	_rep.offset_bottom = 90.0
+	add_child(_rep)
+
+
+func _tabs_row() -> void:
+	_tabs = HBoxContainer.new()
+	_tabs.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_tabs.offset_left = 12.0
+	_tabs.offset_right = -12.0
+	_tabs.offset_top = 96.0
+	_tabs.offset_bottom = 136.0
+	_tabs.add_theme_constant_override("separation", 6)
+	_tabs.alignment = BoxContainer.ALIGNMENT_CENTER
+	add_child(_tabs)
+	var seasons := GameState.route_seasons()
+	for i in seasons.size():
+		var b := Button.new()
+		b.text = _roman(i + 1)
+		b.custom_minimum_size = Vector2(52, 36)
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(_on_season.bind(i))
+		_tabs.add_child(b)
+
+
+func _roman(i: int) -> String:
+	return ["I", "II", "III", "IV", "V", "VI", "VII"][clampi(i - 1, 0, 6)]
+
+
+func _panel_area() -> void:
+	var pc := PanelContainer.new()
+	pc.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	pc.offset_left = 12.0
+	pc.offset_right = -12.0
+	pc.offset_top = -364.0
+	pc.offset_bottom = -NAV_H
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.07, 0.055, 0.04, 0.94)
+	sb.set_border_width_all(2)
+	sb.border_color = Color(0.55, 0.42, 0.20)
+	sb.set_corner_radius_all(10)
+	pc.add_theme_stylebox_override("panel", sb)
+	add_child(pc)
+	var scroll := ScrollContainer.new()
+	pc.add_child(scroll)
+	_panel = VBoxContainer.new()
+	_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_panel.add_theme_constant_override("separation", 6)
+	scroll.add_child(_panel)
+
+
+# ---------- состояние ----------
+
+func _selected_point() -> Dictionary:
+	return GameState.route_point_by_id(_sel)
+
+
+func _on_season(i: int) -> void:
+	AudioManager.play("click")
+	_season = i
+	_sel = ""
+	_refresh()
+
+
+func _refresh() -> void:
+	var s := GameState.route_season(_season)
+	_season_title.text = str(s.get("title", ""))
+	var parts: Array = []
+	for f in GameState.faction_list():
+		parts.append("%s %d" % [GameState.faction_name(str(f.get("id", ""))), GameState.faction_rep_of(str(f.get("id", "")))])
+	_rep.text = tr("РЕПУТАЦИЯ: ") + " · ".join(PackedStringArray(parts))
+	var topo := str(TOPO % int(s.get("topo", 1)))
+	if ResourceLoader.exists(topo):
+		_map_bg.texture = load(topo)
+	for i in _tabs.get_child_count():
+		var b: Button = _tabs.get_child(i)
+		var active := i == _season
+		b.modulate = Color(1, 1, 1, 1) if active else Color(1, 1, 1, 0.55)
+	if _sel == "":
+		var pts: Array = s.get("points", [])
+		if not pts.is_empty():
+			_sel = str(pts[0].get("id", ""))
+	_rebuild_panel()
+	queue_redraw()
+
+
+func _rebuild_panel() -> void:
+	for c in _panel.get_children():
+		c.queue_free()
+	var p := _selected_point()
+	if p.is_empty():
+		return
+	var head := Label.new()
+	head.text = str(p.get("title", ""))
+	head.add_theme_font_size_override("font_size", 18)
+	head.add_theme_color_override("font_color", Color(0.95, 0.84, 0.5))
+	_panel.add_child(head)
+
+	var ch: Array = p.get("chapters", [])
+	var sub := Label.new()
+	sub.add_theme_font_size_override("font_size", 12)
+	sub.text = "Главы %d–%d · режимов: %d/%d" % [
+		int(ch[0]) if ch.size() > 0 else 0,
+		int(ch[-1]) if ch.size() > 0 else 0,
+		GameState.route_point_done(p), GameState.route_point_total(p)
+	]
+	sub.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
+	_panel.add_child(sub)
+
+	var q: Dictionary = p.get("quest", {})
+	if not q.is_empty():
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var ql := Label.new()
+		ql.add_theme_font_size_override("font_size", 12)
+		ql.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var need := int(q.get("need", 0))
+		var done := mini(GameState.route_point_done(p), need)
+		var mark := "" if str(p.get("id", "")) not in GameState.route_quests_claimed else " · ЗАБРАНО"
+		ql.text = "Квест: %s (%d/%d)%s" % [str(q.get("title", "")), done, need, mark]
+		ql.add_theme_color_override("font_color",
+			Color(0.55, 0.9, 0.55) if GameState.route_quest_ready(p) else Color(1, 1, 1, 0.7))
+		row.add_child(ql)
+		if GameState.route_quest_ready(p):
+			var b := Button.new()
+			b.text = tr("ЗАБРАТЬ +%d") % int(q.get("reward", 0))
+			b.custom_minimum_size = Vector2(150, 34)
+			b.pressed.connect(_on_claim.bind(p))
+			row.add_child(b)
+		_panel.add_child(row)
+
+	for m in p.get("modes", []):
+		_panel.add_child(_mode_card(p, m))
+
+
+func _mode_card(point: Dictionary, m: Dictionary) -> Control:
+	var kinds := GameState.route_kinds()
+	var kind := str(m.get("kind", ""))
+	var kdata: Dictionary = kinds.get(kind, {})
+	var pid := str(point.get("id", ""))
+	var mid := str(m.get("id", ""))
+	var done := GameState.route_mode_done(pid, mid)
+	var was_last := str(GameState.route_last.get("point", "")) == pid \
+		and str(GameState.route_last.get("mode", "")) == mid
+	var map_kind := _map_kind(kind)
+	var map_title := GameState.map_title(map_kind) if map_kind != "" else ""
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	var b := Button.new()
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size = Vector2(0, 44)
+	b.focus_mode = Control.FOCUS_NONE
+	var prefix := "✔ " if done else ("ЗАЧЕСТЬ · " if was_last else "")
+	var tail := "" if map_title == "" else "  ·  " + map_title
+	b.text = "%s%s · %s%s" % [prefix, tr(str(kdata.get("title", kind))), str(m.get("title", "")), tail]
+	b.tooltip_text = tr("карта: %s — кнопка ⟳ рядом меняет карту") % map_title if map_title != "" else ""
+	if done:
+		b.add_theme_color_override("font_color", Color(0.6, 0.9, 0.6))
+	b.pressed.connect(_on_mode.bind(point, m, done or was_last))
+	row.add_child(b)
+	if map_kind != "":
+		var mb := Button.new()
+		mb.text = "⟳"
+		mb.tooltip_text = tr("сменить карту режима")
+		mb.custom_minimum_size = Vector2(44, 44)
+		mb.focus_mode = Control.FOCUS_NONE
+		mb.pressed.connect(_on_map_next.bind(map_kind))
+		row.add_child(mb)
+	return row
+
+
+## Тип режима похода -> тип карты в реестре (assets/data/maps.json).
+func _map_kind(kind: String) -> String:
+	match kind:
+		"knife":
+			return "target"
+		"dungeons":
+			return "dungeon"
+		"td", "rts", "survival", "arena", "duel":
+			return kind
+		_:
+			return ""
+
+
+func _on_map_next(map_kind: String) -> void:
+	AudioManager.play("click")
+	GameState.map_cycle(map_kind)
+	_rebuild_panel()
+
+
+func _on_mode(point: Dictionary, m: Dictionary, certify: bool) -> void:
+	AudioManager.play("click")
+	var pid := str(point.get("id", ""))
+	if certify:
+		GameState.route_mark(pid, str(m.get("id", "")))
+		_rebuild_panel()
+		queue_redraw()
+		return
+	GameState.route_launch(pid, m)
+
+
+func _on_claim(point: Dictionary) -> void:
+	var reward := GameState.route_claim_quest(point)
+	if reward > 0:
+		AudioManager.play("level")
+		Toast.show("+" + str(reward) + " монет за квест")
+	_rebuild_panel()
+
+
+# ---------- карта ----------
+
+func _map_rect() -> Rect2:
+	var area_h: float = size.y - 128.0 - 372.0
+	var side: float = minf(size.x - 24.0, area_h)
+	return Rect2(Vector2((size.x - side) * 0.5, 128.0 + (area_h - side) * 0.5), Vector2(side, side))
+
+
+func _cell_pos(cell: Array) -> Vector2:
+	var r := _map_rect()
+	var cell_px := r.size.x / float(CELLS)
+	var cx := float(cell[0]) if cell.size() > 0 else 0.0
+	var cy := float(cell[1]) if cell.size() > 1 else 0.0
+	return r.position + (Vector2(cx, cy) + Vector2(0.5, 0.5)) * cell_px
+
+
+func _draw() -> void:
+	var s := GameState.route_season(_season)
+	var pts: Array = s.get("points", [])
+	if pts.is_empty():
+		return
+	var r := _map_rect()
+	var cell_px := r.size.x / float(CELLS)
+	# сетка
+	for i in range(CELLS + 1):
+		var x := r.position.x + i * cell_px
+		var y := r.position.y + i * cell_px
+		draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), Color(1, 1, 1, 0.05))
+		draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), Color(1, 1, 1, 0.05))
+	# дорога между точками
+	var prev := Vector2.ZERO
+	for i in pts.size():
+		var p: Dictionary = pts[i]
+		var pos := _cell_pos(p.get("cell", [0, 0]))
+		if i > 0:
+			var unlocked := GameState.route_point_unlocked(_season, i)
+			draw_line(prev, pos, Color(0.85, 0.72, 0.4, 0.55 if unlocked else 0.25), 3.0)
+		prev = pos
+	# маркеры
+	for i in pts.size():
+		var p: Dictionary = pts[i]
+		var pos := _cell_pos(p.get("cell", [0, 0]))
+		var unlocked := GameState.route_point_unlocked(_season, i)
+		var done := GameState.route_point_done(p) >= GameState.route_point_total(p)
+		var selected := str(p.get("id", "")) == _sel
+		var col := Color(0.55, 0.55, 0.55, 0.9)
+		if done:
+			col = Color(0.45, 0.85, 0.5, 0.95)
+		elif unlocked:
+			col = Color(0.95, 0.8, 0.4, 0.95)
+		draw_circle(pos, cell_px * 0.34, Color(0.06, 0.05, 0.04, 0.9))
+		draw_arc(pos, cell_px * 0.34, 0, TAU, 32, col, 3.0)
+		if selected:
+			draw_arc(pos, cell_px * 0.42, 0, TAU, 32, Color(1, 0.97, 0.8, 0.9), 2.0)
+		var f := ThemeDB.fallback_font
+		var label := "×" if not unlocked else str(i + 1)
+		draw_string(f, pos + Vector2(-6, 7), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, col)
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if not (e is InputEventMouseButton):
+		return
+	var mb := e as InputEventMouseButton
+	if mb.button_index != MOUSE_BUTTON_LEFT or not mb.pressed:
+		return
+	if mb.position.y > size.y - 380.0:
+		return
+	var s := GameState.route_season(_season)
+	var pts: Array = s.get("points", [])
+	var cell_px := _map_rect().size.x / float(CELLS)
+	for i in pts.size():
+		var p: Dictionary = pts[i]
+		if not GameState.route_point_unlocked(_season, i):
+			continue
+		if mb.position.distance_to(_cell_pos(p.get("cell", [0, 0]))) <= cell_px * 0.45:
+			AudioManager.play("click")
+			_sel = str(p.get("id", ""))
+			_rebuild_panel()
+			queue_redraw()
 			return
-		tex.texture = load(pages[page_i[0]])
-		hdr.text = "%s · %s · КОМИКС %d/%d" % [str(e["ep"]), tr(str(e["title"])), page_i[0] + 1, pages.size()]
-	upd.call()
-	# тап по картинке: справа — далее, слева — назад
-	tex.mouse_filter = Control.MOUSE_FILTER_STOP
-	tex.gui_input.connect(func(ev: InputEvent) -> void:
-		var pos := Vector2.ZERO
-		var hit := false
-		if ev is InputEventScreenTouch and ev.pressed:
-			pos = ev.position
-			hit = true
-		elif ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-			pos = ev.position
-			hit = true
-		if not hit or pages.is_empty():
-			return
-		if pos.x > tex.size.x * 0.5:
-			if page_i[0] < pages.size() - 1:
-				page_i[0] += 1
-				upd.call()
-		elif page_i[0] > 0:
-			page_i[0] -= 1
-			upd.call())
-	var dalee := Button.new()
-	dalee.text = tr("ДАЛЕЕ →")
-	dalee.custom_minimum_size = Vector2(240, 60)
-	dalee.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	dalee.offset_left = -120.0
-	dalee.offset_right = 120.0
-	dalee.offset_top = -92.0
-	dalee.offset_bottom = -28.0
-	dalee.pressed.connect(func() -> void:
-		if page_i[0] < pages.size() - 1:
-			page_i[0] += 1
-			upd.call()
-		else:
-			p1.visible = false
-			p2.visible = true)
-	p1.add_child(dalee)
-
-	# СТРАНИЦА 2 — ТЕКСТ + НАЧАТЬ
-	var vb := VBoxContainer.new()
-	vb.set_anchors_preset(Control.PRESET_FULL_RECT)
-	vb.offset_left = 40.0
-	vb.offset_right = -40.0
-	vb.offset_top = 16.0
-	vb.offset_bottom = -96.0
-	vb.add_theme_constant_override("separation", 10)
-	p2.add_child(vb)
-	var mode := Label.new()
-	mode.text = "РЕЖИМ: %s" % _mode_badge(str(e["scene"]))
-	mode.add_theme_font_size_override("font_size", 15)
-	mode.add_theme_color_override("font_color", Color(0.17, 0.83, 0.78))
-	vb.add_child(mode)
-	var goal := Label.new()
-	goal.text = "ЦЕЛЬ: " + _goal(str(e["scene"]))
-	goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	goal.add_theme_font_size_override("font_size", 15)
-	goal.add_theme_color_override("font_color", Color(0.83, 0.66, 0.26))
-	vb.add_child(goal)
-	var sum := Label.new()
-	sum.text = str(e.get("summary", ""))
-	sum.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sum.add_theme_font_size_override("font_size", 18)
-	sum.add_theme_color_override("font_color", Color(0.95, 0.88, 0.72))
-	vb.add_child(sum)
-	var chh := _chapter(int(e.get("chapter", idx + 1)))
-	var ex := str(chh.get("excerpt", "")).strip_edges()
-	if ex != "":
-		var exl := Label.new()
-		exl.text = "— ИЗ КНИГИ —\n" + ex
-		exl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		exl.add_theme_font_size_override("font_size", 12)
-		exl.add_theme_color_override("font_color", Color(0.78, 0.82, 0.9))
-		vb.add_child(exl)
-	var bar := HBoxContainer.new()
-	bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	bar.offset_left = -300.0
-	bar.offset_right = 300.0
-	bar.offset_top = -84.0
-	bar.offset_bottom = -24.0
-	bar.add_theme_constant_override("separation", 12)
-	p2.add_child(bar)
-	var bback := Button.new()
-	bback.text = tr("← КОМИКС")
-	bback.custom_minimum_size = Vector2(190, 58)
-	bback.pressed.connect(func() -> void: p2.visible = false; p1.visible = true)
-	bar.add_child(bback)
-	var vbtn := Button.new()
-	vbtn.text = tr("ГОЛОС")
-	vbtn.custom_minimum_size = Vector2(140, 58)
-	vbtn.pressed.connect(func() -> void:
-		var ap := AudioStreamPlayer.new()
-		var apath := "res://assets/audio/chapter-intros/ch%02d.ogg" % int(e.get("chapter", 1))
-		if ResourceLoader.exists(apath):
-			ap.stream = load(apath)
-			add_child(ap)
-			ap.finished.connect(ap.queue_free)
-			ap.play())
-	vbtn.visible = false
-	bar.add_child(vbtn)
-	var bgo := Button.new()
-	bgo.text = tr("НАЧАТЬ")
-	bgo.custom_minimum_size = Vector2(220, 58)
-	bgo.pressed.connect(func() -> void:
-		_story_open = false
-		cl.queue_free()
-		GameState.campaign_launch(idx))
-	bar.add_child(bgo)
-	var close_btn := Button.new()
-	close_btn.text = "✕"
-	close_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	close_btn.offset_left = -56.0
-	close_btn.offset_right = -12.0
-	close_btn.offset_top = 10.0
-	close_btn.offset_bottom = 52.0
-	close_btn.pressed.connect(func() -> void: _story_open = false; cl.queue_free())
-	root.add_child(close_btn)
-
-
-func _goal(scene: String) -> String:
-	match scene:
-		"res://scenes/mob_arena.tscn":
-			return "Победи волны и сохрани жизнь."
-		"res://scenes/td.tscn":
-			return "Не пропусти врагов к ядру."
-		"res://scenes/rts.tscn":
-			return "Собери армию и снеси врага."
-		"res://scenes/survival.tscn":
-			return "Продержись до утра."
-		"res://scenes/quiz.tscn":
-			return "Ответь на 4 из 5."
-		"res://scenes/adventure.tscn":
-			return "Иди по меткам, говори с NPC, собери искры."
-		"res://scenes/locations.tscn":
-			return "Выбери сторону — это повлияет на финал."
-	return "Пройди главу."
-
-
-var _back: Button = null
-var _back_y := 0.0
-
-
-func set_dock_inset(px: float) -> void:
-	if _back != null and is_instance_valid(_back):
-		_back.position.y = _back_y - px
-
-
-func _mode_badge(scene: String) -> String:
-	match scene:
-		"res://scenes/mob_arena.tscn":
-			return tr("АРЕНА")
-		"res://scenes/td.tscn":
-			return tr("ОБОРОНА")
-		"res://scenes/rts.tscn":
-			return tr("СТРАТЕГИЯ")
-		"res://scenes/adventure.tscn":
-			return tr("ПРИКЛЮЧЕНИЕ")
-		"res://scenes/survival.tscn":
-			return tr("ВЫЖИВАНИЕ")
-		"res://scenes/quiz.tscn":
-			return tr("ВИКТОРИНА")
-		"res://scenes/locations.tscn":
-			return tr("ВЫБОР")
-		"res://scenes/main_menu.tscn":
-			return tr("ЭПИЛОГ")
-	return ""

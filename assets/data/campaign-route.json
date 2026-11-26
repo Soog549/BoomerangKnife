@@ -1,0 +1,3036 @@
+{
+  "version": 1,
+  "note": "6 сезонов × 12 точек × 3 режима; S1 — по главе, S0/S2-S5 — по две точки на главу.",
+  "mode_kinds": {
+    "knife": {
+      "title": "НОЖ",
+      "scene": "res://scenes/game.tscn",
+      "icon": "hero"
+    },
+    "td": {
+      "title": "ОБОРОНА",
+      "scene": "res://scenes/td.tscn",
+      "icon": "citadel"
+    },
+    "rts": {
+      "title": "СТРАТЕГИЯ",
+      "scene": "res://scenes/rts.tscn",
+      "icon": "blockpost"
+    },
+    "survival": {
+      "title": "ВЫЖИВАНИЕ",
+      "scene": "res://scenes/survival.tscn",
+      "icon": "gate"
+    },
+    "arena": {
+      "title": "АРЕНА",
+      "scene": "res://scenes/arena.tscn",
+      "icon": "tower_fire"
+    },
+    "duel": {
+      "title": "ДУЭЛЬ",
+      "scene": "res://scenes/duel.tscn",
+      "icon": "tower_arrow"
+    },
+    "quiz": {
+      "title": "ИСПЫТАНИЕ",
+      "scene": "res://scenes/quiz.tscn",
+      "icon": "worker"
+    },
+    "dungeons": {
+      "title": "ПОДЗЕМЕЛЬЕ",
+      "scene": "res://scenes/dungeons.tscn",
+      "icon": "tower_frost"
+    }
+  },
+  "seasons": [
+    {
+      "id": "s0",
+      "title": "СЕЗОН 0 · ПРОЛОГ",
+      "points": [
+        {
+          "id": "s0-p1",
+          "title": "Пролог · I · начало",
+          "cell": [
+            1,
+            1
+          ],
+          "chapters": [
+            1
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Пролог · I · начало",
+            "need": 2,
+            "reward": 100
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "knife",
+              "title": "Пролог · I · начало · 1",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m2",
+              "kind": "quiz",
+              "title": "Пролог · I · начало · 2",
+              "map": null,
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "survival",
+              "title": "Пролог · I · начало · 3",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s0-p2",
+          "title": "Пролог · I · исход",
+          "cell": [
+            3,
+            1
+          ],
+          "chapters": [
+            1
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Пролог · I · исход",
+            "need": 2,
+            "reward": 120
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "quiz",
+              "title": "Пролог · I · исход · 1",
+              "map": null,
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "survival",
+              "title": "Пролог · I · исход · 2",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "knife",
+              "title": "Пролог · I · исход · 3",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s0-p3",
+          "title": "Пролог · II · начало",
+          "cell": [
+            5,
+            1
+          ],
+          "chapters": [
+            2
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Пролог · II · начало",
+            "need": 2,
+            "reward": 140
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "td",
+              "title": "Пролог · II · начало · 1",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m2",
+              "kind": "knife",
+              "title": "Пролог · II · начало · 2",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "survival",
+              "title": "Пролог · II · начало · 3",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s0-p4",
+          "title": "Пролог · II · исход",
+          "cell": [
+            7,
+            1
+          ],
+          "chapters": [
+            2
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Пролог · II · исход",
+            "need": 2,
+            "reward": 160
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "knife",
+              "title": "Пролог · II · исход · 1",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m2",
+              "kind": "survival",
+              "title": "Пролог · II · исход · 2",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "td",
+              "title": "Пролог · II · исход · 3",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s0-p5",
+          "title": "Пролог · III · начало",
+          "cell": [
+            1,
+            3
+          ],
+          "chapters": [
+            3
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Пролог · III · начало",
+            "need": 2,
+            "reward": 180
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "quiz",
+              "title": "Пролог · III · начало · 1",
+              "map": null,
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "duel",
+              "title": "Пролог · III · начало · 2",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "arena",
+              "title": "Пролог · III · начало · 3",
+              "map": "arena-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s0-p6",
+          "title": "Пролог · III · исход",
+          "cell": [
+            3,
+            3
+          ],
+          "chapters": [
+            3
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Пролог · III · исход",
+            "need": 2,
+            "reward": 200
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "duel",
+              "title": "Пролог · III · исход · 1",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "arena",
+              "title": "Пролог · III · исход · 2",
+              "map": "arena-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "quiz",
+              "title": "Пролог · III · исход · 3",
+              "map": null,
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s0-p7",
+          "title": "Пролог · IV · начало",
+          "cell": [
+            5,
+            3
+          ],
+          "chapters": [
+            4
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Пролог · IV · начало",
+            "need": 2,
+            "reward": 220
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "quiz",
+              "title": "Пролог · IV · начало · 1",
+              "map": null,
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "rts",
+              "title": "Пролог · IV · начало · 2",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "duel",
+              "title": "Пролог · IV · начало · 3",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s0-p8",
+          "title": "Пролог · IV · исход",
+          "cell": [
+            7,
+            3
+          ],
+          "chapters": [
+            4
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Пролог · IV · исход",
+            "need": 2,
+            "reward": 240
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "rts",
+              "title": "Пролог · IV · исход · 1",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "duel",
+              "title": "Пролог · IV · исход · 2",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "quiz",
+              "title": "Пролог · IV · исход · 3",
+              "map": null,
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s0-p9",
+          "title": "Пролог · V · начало",
+          "cell": [
+            1,
+            5
+          ],
+          "chapters": [
+            5
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Пролог · V · начало",
+            "need": 2,
+            "reward": 260
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "survival",
+              "title": "Пролог · V · начало · 1",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "td",
+              "title": "Пролог · V · начало · 2",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "rts",
+              "title": "Пролог · V · начало · 3",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s0-p10",
+          "title": "Пролог · V · исход",
+          "cell": [
+            3,
+            5
+          ],
+          "chapters": [
+            5
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Пролог · V · исход",
+            "need": 2,
+            "reward": 280
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "td",
+              "title": "Пролог · V · исход · 1",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m2",
+              "kind": "rts",
+              "title": "Пролог · V · исход · 2",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "survival",
+              "title": "Пролог · V · исход · 3",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s0-p11",
+          "title": "Пролог · VI · начало",
+          "cell": [
+            5,
+            5
+          ],
+          "chapters": [
+            6
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Пролог · VI · начало",
+            "need": 2,
+            "reward": 300
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "arena",
+              "title": "Пролог · VI · начало · 1",
+              "map": "arena-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "knife",
+              "title": "Пролог · VI · начало · 2",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "survival",
+              "title": "Пролог · VI · начало · 3",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s0-p12",
+          "title": "Пролог · VI · исход",
+          "cell": [
+            7,
+            5
+          ],
+          "chapters": [
+            6
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Пролог · VI · исход",
+            "need": 2,
+            "reward": 320
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "knife",
+              "title": "Пролог · VI · исход · 1",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m2",
+              "kind": "survival",
+              "title": "Пролог · VI · исход · 2",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "arena",
+              "title": "Пролог · VI · исход · 3",
+              "map": "arena-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "druzhiny"
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "title": "СЕЗОН I · ЭХО",
+      "points": [
+        {
+          "id": "s1-p1",
+          "title": "Эхо",
+          "cell": [
+            1,
+            1
+          ],
+          "chapters": [
+            1
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Эхо",
+            "need": 2,
+            "reward": 100
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "knife",
+              "title": "Эхо · 1",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m2",
+              "kind": "quiz",
+              "title": "Эхо · 2",
+              "map": null,
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "survival",
+              "title": "Эхо · 3",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s1-p2",
+          "title": "Кузня",
+          "cell": [
+            3,
+            1
+          ],
+          "chapters": [
+            2
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Кузня",
+            "need": 2,
+            "reward": 120
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "td",
+              "title": "Кузня · 1",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m2",
+              "kind": "knife",
+              "title": "Кузня · 2",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "survival",
+              "title": "Кузня · 3",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s1-p3",
+          "title": "Рынок имён",
+          "cell": [
+            5,
+            1
+          ],
+          "chapters": [
+            3
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Рынок имён",
+            "need": 2,
+            "reward": 140
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "quiz",
+              "title": "Рынок имён · 1",
+              "map": null,
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "duel",
+              "title": "Рынок имён · 2",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "arena",
+              "title": "Рынок имён · 3",
+              "map": "arena-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s1-p4",
+          "title": "Совет",
+          "cell": [
+            7,
+            1
+          ],
+          "chapters": [
+            4
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Совет",
+            "need": 2,
+            "reward": 160
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "quiz",
+              "title": "Совет · 1",
+              "map": null,
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "rts",
+              "title": "Совет · 2",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "duel",
+              "title": "Совет · 3",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s1-p5",
+          "title": "Удар с тыла",
+          "cell": [
+            1,
+            3
+          ],
+          "chapters": [
+            5
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Удар с тыла",
+            "need": 2,
+            "reward": 180
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "survival",
+              "title": "Удар с тыла · 1",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "td",
+              "title": "Удар с тыла · 2",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "rts",
+              "title": "Удар с тыла · 3",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s1-p6",
+          "title": "Пустая кузня",
+          "cell": [
+            3,
+            3
+          ],
+          "chapters": [
+            6
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Пустая кузня",
+            "need": 2,
+            "reward": 200
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "arena",
+              "title": "Пустая кузня · 1",
+              "map": "arena-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "knife",
+              "title": "Пустая кузня · 2",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "survival",
+              "title": "Пустая кузня · 3",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s1-p7",
+          "title": "Союз",
+          "cell": [
+            5,
+            3
+          ],
+          "chapters": [
+            7
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Союз",
+            "need": 2,
+            "reward": 220
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "rts",
+              "title": "Союз · 1",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "duel",
+              "title": "Союз · 2",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "quiz",
+              "title": "Союз · 3",
+              "map": null,
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s1-p8",
+          "title": "Разлом",
+          "cell": [
+            7,
+            3
+          ],
+          "chapters": [
+            8
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Разлом",
+            "need": 2,
+            "reward": 240
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "survival",
+              "title": "Разлом · 1",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "rts",
+              "title": "Разлом · 2",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "td",
+              "title": "Разлом · 3",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s1-p9",
+          "title": "Цена",
+          "cell": [
+            1,
+            5
+          ],
+          "chapters": [
+            9
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Цена",
+            "need": 2,
+            "reward": 260
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "duel",
+              "title": "Цена · 1",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "arena",
+              "title": "Цена · 2",
+              "map": "arena-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "rts",
+              "title": "Цена · 3",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s1-p10",
+          "title": "Выбор",
+          "cell": [
+            3,
+            5
+          ],
+          "chapters": [
+            10
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Выбор",
+            "need": 2,
+            "reward": 280
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "quiz",
+              "title": "Выбор · 1",
+              "map": null,
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "duel",
+              "title": "Выбор · 2",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "rts",
+              "title": "Выбор · 3",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s1-p11",
+          "title": "Битва",
+          "cell": [
+            5,
+            5
+          ],
+          "chapters": [
+            11
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Битва",
+            "need": 2,
+            "reward": 300
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "rts",
+              "title": "Битва · 1",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "td",
+              "title": "Битва · 2",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "arena",
+              "title": "Битва · 3",
+              "map": "arena-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s1-p12",
+          "title": "Круг",
+          "cell": [
+            7,
+            5
+          ],
+          "chapters": [
+            12
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Круг",
+            "need": 2,
+            "reward": 320
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "knife",
+              "title": "Круг · 1",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m2",
+              "kind": "quiz",
+              "title": "Круг · 2",
+              "map": null,
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "duel",
+              "title": "Круг · 3",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "krug"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "СЕЗОН II · ЛЕСНОЙ КРУГ",
+      "points": [
+        {
+          "id": "s2-p1",
+          "title": "Тень · начало",
+          "cell": [
+            1,
+            1
+          ],
+          "chapters": [
+            13
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Тень · начало",
+            "need": 2,
+            "reward": 100
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "survival",
+              "title": "Тень · начало · 1",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "knife",
+              "title": "Тень · начало · 2",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "duel",
+              "title": "Тень · начало · 3",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s2-p2",
+          "title": "Тень · исход",
+          "cell": [
+            3,
+            1
+          ],
+          "chapters": [
+            13
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Тень · исход",
+            "need": 2,
+            "reward": 120
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "knife",
+              "title": "Тень · исход · 1",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m2",
+              "kind": "duel",
+              "title": "Тень · исход · 2",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "survival",
+              "title": "Тень · исход · 3",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s2-p3",
+          "title": "Глава 14 · начало",
+          "cell": [
+            5,
+            1
+          ],
+          "chapters": [
+            14
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Глава 14 · начало",
+            "need": 2,
+            "reward": 140
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "rts",
+              "title": "Глава 14 · начало · 1",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "td",
+              "title": "Глава 14 · начало · 2",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "quiz",
+              "title": "Глава 14 · начало · 3",
+              "map": null,
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s2-p4",
+          "title": "Глава 14 · исход",
+          "cell": [
+            7,
+            1
+          ],
+          "chapters": [
+            14
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Глава 14 · исход",
+            "need": 2,
+            "reward": 160
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "td",
+              "title": "Глава 14 · исход · 1",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m2",
+              "kind": "quiz",
+              "title": "Глава 14 · исход · 2",
+              "map": null,
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "rts",
+              "title": "Глава 14 · исход · 3",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s2-p5",
+          "title": "Глава 15 · начало",
+          "cell": [
+            1,
+            3
+          ],
+          "chapters": [
+            15
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Глава 15 · начало",
+            "need": 2,
+            "reward": 180
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "survival",
+              "title": "Глава 15 · начало · 1",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "arena",
+              "title": "Глава 15 · начало · 2",
+              "map": "arena-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "knife",
+              "title": "Глава 15 · начало · 3",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s2-p6",
+          "title": "Глава 15 · исход",
+          "cell": [
+            3,
+            3
+          ],
+          "chapters": [
+            15
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Глава 15 · исход",
+            "need": 2,
+            "reward": 200
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "arena",
+              "title": "Глава 15 · исход · 1",
+              "map": "arena-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "knife",
+              "title": "Глава 15 · исход · 2",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "survival",
+              "title": "Глава 15 · исход · 3",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s2-p7",
+          "title": "Глава 16 · начало",
+          "cell": [
+            5,
+            3
+          ],
+          "chapters": [
+            16
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Глава 16 · начало",
+            "need": 2,
+            "reward": 220
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "rts",
+              "title": "Глава 16 · начало · 1",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "duel",
+              "title": "Глава 16 · начало · 2",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "quiz",
+              "title": "Глава 16 · начало · 3",
+              "map": null,
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s2-p8",
+          "title": "Глава 16 · исход",
+          "cell": [
+            7,
+            3
+          ],
+          "chapters": [
+            16
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Глава 16 · исход",
+            "need": 2,
+            "reward": 240
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "duel",
+              "title": "Глава 16 · исход · 1",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "quiz",
+              "title": "Глава 16 · исход · 2",
+              "map": null,
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "rts",
+              "title": "Глава 16 · исход · 3",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s2-p9",
+          "title": "Глава 17 · начало",
+          "cell": [
+            1,
+            5
+          ],
+          "chapters": [
+            17
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Глава 17 · начало",
+            "need": 2,
+            "reward": 260
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "td",
+              "title": "Глава 17 · начало · 1",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m2",
+              "kind": "survival",
+              "title": "Глава 17 · начало · 2",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "rts",
+              "title": "Глава 17 · начало · 3",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s2-p10",
+          "title": "Глава 17 · исход",
+          "cell": [
+            3,
+            5
+          ],
+          "chapters": [
+            17
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Глава 17 · исход",
+            "need": 2,
+            "reward": 280
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "survival",
+              "title": "Глава 17 · исход · 1",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "rts",
+              "title": "Глава 17 · исход · 2",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "td",
+              "title": "Глава 17 · исход · 3",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s2-p11",
+          "title": "Глава 18 · начало",
+          "cell": [
+            5,
+            5
+          ],
+          "chapters": [
+            18
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Глава 18 · начало",
+            "need": 2,
+            "reward": 300
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "arena",
+              "title": "Глава 18 · начало · 1",
+              "map": "arena-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "duel",
+              "title": "Глава 18 · начало · 2",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "knife",
+              "title": "Глава 18 · начало · 3",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s2-p12",
+          "title": "Глава 18 · исход",
+          "cell": [
+            7,
+            5
+          ],
+          "chapters": [
+            18
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Глава 18 · исход",
+            "need": 2,
+            "reward": 320
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "duel",
+              "title": "Глава 18 · исход · 1",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "knife",
+              "title": "Глава 18 · исход · 2",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "arena",
+              "title": "Глава 18 · исход · 3",
+              "map": "arena-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "СЕЗОН III · ПОДХОДЫ К ЦИТАДЕЛИ",
+      "points": [
+        {
+          "id": "s3-p1",
+          "title": "Пробуждение · начало",
+          "cell": [
+            1,
+            1
+          ],
+          "chapters": [
+            19
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Пробуждение · начало",
+            "need": 2,
+            "reward": 100
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "quiz",
+              "title": "Пробуждение · начало · 1",
+              "map": null,
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "survival",
+              "title": "Пробуждение · начало · 2",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "knife",
+              "title": "Пробуждение · начало · 3",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s3-p2",
+          "title": "Пробуждение · исход",
+          "cell": [
+            3,
+            1
+          ],
+          "chapters": [
+            19
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Пробуждение · исход",
+            "need": 2,
+            "reward": 120
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "survival",
+              "title": "Пробуждение · исход · 1",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "knife",
+              "title": "Пробуждение · исход · 2",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "quiz",
+              "title": "Пробуждение · исход · 3",
+              "map": null,
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s3-p3",
+          "title": "Чужое имя · начало",
+          "cell": [
+            5,
+            1
+          ],
+          "chapters": [
+            20
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Чужое имя · начало",
+            "need": 2,
+            "reward": 140
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "quiz",
+              "title": "Чужое имя · начало · 1",
+              "map": null,
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "duel",
+              "title": "Чужое имя · начало · 2",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "arena",
+              "title": "Чужое имя · начало · 3",
+              "map": "arena-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s3-p4",
+          "title": "Чужое имя · исход",
+          "cell": [
+            7,
+            1
+          ],
+          "chapters": [
+            20
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Чужое имя · исход",
+            "need": 2,
+            "reward": 160
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "duel",
+              "title": "Чужое имя · исход · 1",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "arena",
+              "title": "Чужое имя · исход · 2",
+              "map": "arena-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "quiz",
+              "title": "Чужое имя · исход · 3",
+              "map": null,
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s3-p5",
+          "title": "Долг света · начало",
+          "cell": [
+            1,
+            3
+          ],
+          "chapters": [
+            21
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Долг света · начало",
+            "need": 2,
+            "reward": 180
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "rts",
+              "title": "Долг света · начало · 1",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "td",
+              "title": "Долг света · начало · 2",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "survival",
+              "title": "Долг света · начало · 3",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s3-p6",
+          "title": "Долг света · исход",
+          "cell": [
+            3,
+            3
+          ],
+          "chapters": [
+            21
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Долг света · исход",
+            "need": 2,
+            "reward": 200
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "td",
+              "title": "Долг света · исход · 1",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m2",
+              "kind": "survival",
+              "title": "Долг света · исход · 2",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "rts",
+              "title": "Долг света · исход · 3",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s3-p7",
+          "title": "Песнь кузни · начало",
+          "cell": [
+            5,
+            3
+          ],
+          "chapters": [
+            22
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Песнь кузни · начало",
+            "need": 2,
+            "reward": 220
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "td",
+              "title": "Песнь кузни · начало · 1",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m2",
+              "kind": "quiz",
+              "title": "Песнь кузни · начало · 2",
+              "map": null,
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "knife",
+              "title": "Песнь кузни · начало · 3",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s3-p8",
+          "title": "Песнь кузни · исход",
+          "cell": [
+            7,
+            3
+          ],
+          "chapters": [
+            22
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Песнь кузни · исход",
+            "need": 2,
+            "reward": 240
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "quiz",
+              "title": "Песнь кузни · исход · 1",
+              "map": null,
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "knife",
+              "title": "Песнь кузни · исход · 2",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "td",
+              "title": "Песнь кузни · исход · 3",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s3-p9",
+          "title": "Тихий совет · начало",
+          "cell": [
+            1,
+            5
+          ],
+          "chapters": [
+            23
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Тихий совет · начало",
+            "need": 2,
+            "reward": 260
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "quiz",
+              "title": "Тихий совет · начало · 1",
+              "map": null,
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "rts",
+              "title": "Тихий совет · начало · 2",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "duel",
+              "title": "Тихий совет · начало · 3",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s3-p10",
+          "title": "Тихий совет · исход",
+          "cell": [
+            3,
+            5
+          ],
+          "chapters": [
+            23
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Тихий совет · исход",
+            "need": 2,
+            "reward": 280
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "rts",
+              "title": "Тихий совет · исход · 1",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "duel",
+              "title": "Тихий совет · исход · 2",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "quiz",
+              "title": "Тихий совет · исход · 3",
+              "map": null,
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s3-p11",
+          "title": "Третий разлом · начало",
+          "cell": [
+            5,
+            5
+          ],
+          "chapters": [
+            24
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Третий разлом · начало",
+            "need": 2,
+            "reward": 300
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "survival",
+              "title": "Третий разлом · начало · 1",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "rts",
+              "title": "Третий разлом · начало · 2",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "arena",
+              "title": "Третий разлом · начало · 3",
+              "map": "arena-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s3-p12",
+          "title": "Третий разлом · исход",
+          "cell": [
+            7,
+            5
+          ],
+          "chapters": [
+            24
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Третий разлом · исход",
+            "need": 2,
+            "reward": 320
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "rts",
+              "title": "Третий разлом · исход · 1",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "arena",
+              "title": "Третий разлом · исход · 2",
+              "map": "arena-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "survival",
+              "title": "Третий разлом · исход · 3",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "druzhiny"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "СЕЗОН IV · ПРОМЗОНА",
+      "points": [
+        {
+          "id": "s4-p1",
+          "title": "Пепел · начало",
+          "cell": [
+            1,
+            1
+          ],
+          "chapters": [
+            25
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Пепел · начало",
+            "need": 2,
+            "reward": 100
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "survival",
+              "title": "Пепел · начало · 1",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "arena",
+              "title": "Пепел · начало · 2",
+              "map": "arena-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "knife",
+              "title": "Пепел · начало · 3",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s4-p2",
+          "title": "Пепел · исход",
+          "cell": [
+            3,
+            1
+          ],
+          "chapters": [
+            25
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Пепел · исход",
+            "need": 2,
+            "reward": 120
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "arena",
+              "title": "Пепел · исход · 1",
+              "map": "arena-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "knife",
+              "title": "Пепел · исход · 2",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "survival",
+              "title": "Пепел · исход · 3",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s4-p3",
+          "title": "Голос пепла · начало",
+          "cell": [
+            5,
+            1
+          ],
+          "chapters": [
+            26
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Голос пепла · начало",
+            "need": 2,
+            "reward": 140
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "quiz",
+              "title": "Голос пепла · начало · 1",
+              "map": null,
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "survival",
+              "title": "Голос пепла · начало · 2",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "duel",
+              "title": "Голос пепла · начало · 3",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s4-p4",
+          "title": "Голос пепла · исход",
+          "cell": [
+            7,
+            1
+          ],
+          "chapters": [
+            26
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Голос пепла · исход",
+            "need": 2,
+            "reward": 160
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "survival",
+              "title": "Голос пепла · исход · 1",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "duel",
+              "title": "Голос пепла · исход · 2",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "quiz",
+              "title": "Голос пепла · исход · 3",
+              "map": null,
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s4-p5",
+          "title": "Белый шторм · начало",
+          "cell": [
+            1,
+            3
+          ],
+          "chapters": [
+            27
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Белый шторм · начало",
+            "need": 2,
+            "reward": 180
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "survival",
+              "title": "Белый шторм · начало · 1",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "td",
+              "title": "Белый шторм · начало · 2",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "rts",
+              "title": "Белый шторм · начало · 3",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s4-p6",
+          "title": "Белый шторм · исход",
+          "cell": [
+            3,
+            3
+          ],
+          "chapters": [
+            27
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Белый шторм · исход",
+            "need": 2,
+            "reward": 200
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "td",
+              "title": "Белый шторм · исход · 1",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m2",
+              "kind": "rts",
+              "title": "Белый шторм · исход · 2",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "survival",
+              "title": "Белый шторм · исход · 3",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s4-p7",
+          "title": "Пустой горн · начало",
+          "cell": [
+            5,
+            3
+          ],
+          "chapters": [
+            28
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Пустой горн · начало",
+            "need": 2,
+            "reward": 220
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "td",
+              "title": "Пустой горн · начало · 1",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m2",
+              "kind": "knife",
+              "title": "Пустой горн · начало · 2",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "survival",
+              "title": "Пустой горн · начало · 3",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s4-p8",
+          "title": "Пустой горн · исход",
+          "cell": [
+            7,
+            3
+          ],
+          "chapters": [
+            28
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Пустой горн · исход",
+            "need": 2,
+            "reward": 240
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "knife",
+              "title": "Пустой горн · исход · 1",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m2",
+              "kind": "survival",
+              "title": "Пустой горн · исход · 2",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "td",
+              "title": "Пустой горн · исход · 3",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s4-p9",
+          "title": "Совет из пепла · начало",
+          "cell": [
+            1,
+            5
+          ],
+          "chapters": [
+            29
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Совет из пепла · начало",
+            "need": 2,
+            "reward": 260
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "quiz",
+              "title": "Совет из пепла · начало · 1",
+              "map": null,
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "rts",
+              "title": "Совет из пепла · начало · 2",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "duel",
+              "title": "Совет из пепла · начало · 3",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s4-p10",
+          "title": "Совет из пепла · исход",
+          "cell": [
+            3,
+            5
+          ],
+          "chapters": [
+            29
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Совет из пепла · исход",
+            "need": 2,
+            "reward": 280
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "rts",
+              "title": "Совет из пепла · исход · 1",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "duel",
+              "title": "Совет из пепла · исход · 2",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "quiz",
+              "title": "Совет из пепла · исход · 3",
+              "map": null,
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s4-p11",
+          "title": "Пепельный круг · начало",
+          "cell": [
+            5,
+            5
+          ],
+          "chapters": [
+            30
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Пепельный круг · начало",
+            "need": 2,
+            "reward": 300
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "arena",
+              "title": "Пепельный круг · начало · 1",
+              "map": "arena-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "rts",
+              "title": "Пепельный круг · начало · 2",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "td",
+              "title": "Пепельный круг · начало · 3",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s4-p12",
+          "title": "Пепельный круг · исход",
+          "cell": [
+            7,
+            5
+          ],
+          "chapters": [
+            30
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Пепельный круг · исход",
+            "need": 2,
+            "reward": 320
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "rts",
+              "title": "Пепельный круг · исход · 1",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "td",
+              "title": "Пепельный круг · исход · 2",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "arena",
+              "title": "Пепельный круг · исход · 3",
+              "map": "arena-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "krug"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "СЕЗОН V · ФИНАЛ",
+      "points": [
+        {
+          "id": "s5-p1",
+          "title": "Чужое горло · начало",
+          "cell": [
+            1,
+            1
+          ],
+          "chapters": [
+            31
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Чужое горло · начало",
+            "need": 2,
+            "reward": 100
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "duel",
+              "title": "Чужое горло · начало · 1",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "knife",
+              "title": "Чужое горло · начало · 2",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "arena",
+              "title": "Чужое горло · начало · 3",
+              "map": "arena-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s5-p2",
+          "title": "Чужое горло · исход",
+          "cell": [
+            3,
+            1
+          ],
+          "chapters": [
+            31
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Чужое горло · исход",
+            "need": 2,
+            "reward": 120
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "knife",
+              "title": "Чужое горло · исход · 1",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m2",
+              "kind": "arena",
+              "title": "Чужое горло · исход · 2",
+              "map": "arena-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "duel",
+              "title": "Чужое горло · исход · 3",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s5-p3",
+          "title": "Цена имени · начало",
+          "cell": [
+            5,
+            1
+          ],
+          "chapters": [
+            32
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Цена имени · начало",
+            "need": 2,
+            "reward": 140
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "quiz",
+              "title": "Цена имени · начало · 1",
+              "map": null,
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "duel",
+              "title": "Цена имени · начало · 2",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "rts",
+              "title": "Цена имени · начало · 3",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s5-p4",
+          "title": "Цена имени · исход",
+          "cell": [
+            7,
+            1
+          ],
+          "chapters": [
+            32
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Цена имени · исход",
+            "need": 2,
+            "reward": 160
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "duel",
+              "title": "Цена имени · исход · 1",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "rts",
+              "title": "Цена имени · исход · 2",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "quiz",
+              "title": "Цена имени · исход · 3",
+              "map": null,
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s5-p5",
+          "title": "Ночь имён · начало",
+          "cell": [
+            1,
+            3
+          ],
+          "chapters": [
+            33
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Ночь имён · начало",
+            "need": 2,
+            "reward": 180
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "survival",
+              "title": "Ночь имён · начало · 1",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "arena",
+              "title": "Ночь имён · начало · 2",
+              "map": "arena-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "knife",
+              "title": "Ночь имён · начало · 3",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s5-p6",
+          "title": "Ночь имён · исход",
+          "cell": [
+            3,
+            3
+          ],
+          "chapters": [
+            33
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Ночь имён · исход",
+            "need": 2,
+            "reward": 200
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "arena",
+              "title": "Ночь имён · исход · 1",
+              "map": "arena-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "knife",
+              "title": "Ночь имён · исход · 2",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "survival",
+              "title": "Ночь имён · исход · 3",
+              "map": "survival-forest-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s5-p7",
+          "title": "Молот имени · начало",
+          "cell": [
+            5,
+            3
+          ],
+          "chapters": [
+            34
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Молот имени · начало",
+            "need": 2,
+            "reward": 220
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "td",
+              "title": "Молот имени · начало · 1",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m2",
+              "kind": "knife",
+              "title": "Молот имени · начало · 2",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m3",
+              "kind": "rts",
+              "title": "Молот имени · начало · 3",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s5-p8",
+          "title": "Молот имени · исход",
+          "cell": [
+            7,
+            3
+          ],
+          "chapters": [
+            34
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Молот имени · исход",
+            "need": 2,
+            "reward": 240
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "knife",
+              "title": "Молот имени · исход · 1",
+              "map": "target-range-01",
+              "difficulty": "easy"
+            },
+            {
+              "id": "m2",
+              "kind": "rts",
+              "title": "Молот имени · исход · 2",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "td",
+              "title": "Молот имени · исход · 3",
+              "map": "td-battlefield-01",
+              "difficulty": "easy"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s5-p9",
+          "title": "Совет имён · начало",
+          "cell": [
+            1,
+            5
+          ],
+          "chapters": [
+            35
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Совет имён · начало",
+            "need": 2,
+            "reward": 260
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "quiz",
+              "title": "Совет имён · начало · 1",
+              "map": null,
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "rts",
+              "title": "Совет имён · начало · 2",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "duel",
+              "title": "Совет имён · начало · 3",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        },
+        {
+          "id": "s5-p10",
+          "title": "Совет имён · исход",
+          "cell": [
+            3,
+            5
+          ],
+          "chapters": [
+            35
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Совет имён · исход",
+            "need": 2,
+            "reward": 280
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "rts",
+              "title": "Совет имён · исход · 1",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "duel",
+              "title": "Совет имён · исход · 2",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "quiz",
+              "title": "Совет имён · исход · 3",
+              "map": null,
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "druzhiny"
+        },
+        {
+          "id": "s5-p11",
+          "title": "Имя · начало",
+          "cell": [
+            5,
+            5
+          ],
+          "chapters": [
+            36
+          ],
+          "part": 0,
+          "quest": {
+            "title": "Закрыть: Имя · начало",
+            "need": 2,
+            "reward": 300
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "rts",
+              "title": "Имя · начало · 1",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "arena",
+              "title": "Имя · начало · 2",
+              "map": "arena-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "duel",
+              "title": "Имя · начало · 3",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "krug"
+        },
+        {
+          "id": "s5-p12",
+          "title": "Имя · исход",
+          "cell": [
+            7,
+            5
+          ],
+          "chapters": [
+            36
+          ],
+          "part": 1,
+          "quest": {
+            "title": "Закрыть: Имя · исход",
+            "need": 2,
+            "reward": 320
+          },
+          "modes": [
+            {
+              "id": "m1",
+              "kind": "arena",
+              "title": "Имя · исход · 1",
+              "map": "arena-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m2",
+              "kind": "duel",
+              "title": "Имя · исход · 2",
+              "map": "duel-pit-01",
+              "difficulty": "normal"
+            },
+            {
+              "id": "m3",
+              "kind": "rts",
+              "title": "Имя · исход · 3",
+              "map": "rts-battlefield-01",
+              "difficulty": "normal"
+            }
+          ],
+          "faction": "promzona"
+        }
+      ]
+    }
+  ]
+}

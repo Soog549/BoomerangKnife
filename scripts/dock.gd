@@ -70,7 +70,7 @@ func _build_bar() -> void:
 	var hb := HBoxContainer.new()
 	hb.position = Vector2(134, y + 2)
 	hb.size = Vector2(UIKit.W - 140, BAR_H - 4)
-	hb.add_theme_constant_override("separation", 6)
+	hb.add_theme_constant_override("separation", 4)
 	layer.add_child(hb)
 	_hb = hb
 	_mini = Button.new()
@@ -105,7 +105,7 @@ func _build_bar() -> void:
 		b.custom_minimum_size = Vector2(0, BAR_H - 4)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 14)
+		b.add_theme_font_size_override("font_size", 12)
 		b.add_theme_color_override("font_color", Color(0.95, 0.88, 0.7))
 		b.tooltip_text = str(d[2])
 		b.pressed.connect(d[1])
@@ -213,13 +213,9 @@ func _apply_mode(path: String) -> void:
 			_compact = true
 			_is_battle = true
 	_is_menu = _compact
-	if path.find("chapter_intro") >= 0 or path.find("chapter_outro") >= 0 or path.find("cutscene") >= 0 or path.find("tv_cutscene") >= 0 or path.find("comic_reader") >= 0 or path.find("campaign") >= 0 or path.find("mission") >= 0:
+	if path.find("chapter_intro") >= 0 or path.find("chapter_outro") >= 0 or path.find("cutscene") >= 0 or path.find("tv_cutscene") >= 0 or path.find("comic_reader") >= 0 or path.find("campaign") >= 0 or path.find("mission") >= 0 or path.find("narrative") >= 0:
 		_set_expanded(false)
 		return
-	if not _is_battle:
-		if layer: layer.visible = false
-		return
-	if layer: layer.visible = true
 	_set_expanded(not _is_menu)
 
 
@@ -241,9 +237,9 @@ func _set_expanded(v: bool) -> void:
 		if _is_menu:
 			_mini.visible = true
 			if _is_battle:
-				_mini.position = Vector2(UIKit.W - 132.0, UIKit.H - 148.0)
-				_mini.size = Vector2(118, 28)
-				_mini.text = "HUD"
+				_mini.position = Vector2(UIKit.W * 0.5 - 59.0, UIKit.H - 196.0)
+				_mini.size = Vector2(118, BAR_H - 4)
+				_mini.text = "▼ HUD" if v else "◆ HUD"
 			elif v:
 				_mini.text = "▼ СКРЫТЬ"
 				_mini.position = Vector2(UIKit.W - 176, y - BAR_H - 6)
